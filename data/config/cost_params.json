@@ -1,0 +1,22 @@
+{
+  "hourly_wage": 60000,
+  "travel_time_hours": 1.0,
+  "service_cost": 25000,
+  "fee_default": 100000,
+  "investment_default": 30000000,
+  "risk_default": 0,
+  "informal_default": 0,
+  "action_params": {
+    "ReportingAction":          {"prep_hours": 4.0,  "external": 0},
+    "FilingAction":             {"prep_hours": 3.0,  "external": 80000},
+    "RegistrationAction":       {"prep_hours": 8.0,  "external": 200000},
+    "DisclosureAction":         {"prep_hours": 2.0,  "external": 0},
+    "RecordKeepingAction":      {"prep_hours": 2.5,  "external": 50000},
+    "PermitApplicationAction":  {"prep_hours": 16.0, "external": 800000},
+    "InspectionAction":         {"prep_hours": 10.0, "external": 1500000},
+    "TrainingAction":           {"prep_hours": 6.0,  "external": 200000},
+    "FeePaymentAction":         {"prep_hours": 1.0,  "external": 0},
+    "InvestmentAction":         {"prep_hours": 0.0,  "external": 0, "investment_amount": 30000000},
+    "AdministrativeAction":     {"prep_hours": 3.0,  "external": 100000}
+  }
+}

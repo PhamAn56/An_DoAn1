@@ -1,0 +1,68 @@
+Four baselines were used for comparison: keyword matching, TF-IDF with
+SVM, zero-shot LLM-direct prediction, and PhoBERT embeddings with SVM.
+The keyword method served as a simple rule-based baseline, while TF-IDF with
+SVM represented a traditional supervised classifier. PhoBERT was used as the
+Vietnamese pretrained language model baseline \cite{nguyen2020phobert}. In the LLM-direct baseline,
+the model predicted labels from the legal provision without ontology mapping
+or rule-based inference \cite{deepseek_api_docs}. The model used was \texttt{deepseek-chat}
+with temperature set to zero. For the SVM-based baselines, the scores are
+evaluated using stratified cross-validation (five-fold for binary identification and
+stratified splits for cost types). For VieCCE and LLM-direct, the scores are
+reported on the same evaluation set. VieCCE then added ontology mapping,
+cost-component rules, and knowledge graph storage to the extraction output \cite{hogan2021knowledge}.
+Scores for all methods were computed from pooled out-of-fold predictions.
+
+Cost-type mapping was evaluated on 84 reference-positive
+provisions, while E2E covered all 179 provisions. Predictions
+and reference labels were restricted to the three evaluated
+cost classes. In E2E, a negative binary prediction produces an
+empty label set. Exact Match requires the whole label set to
+match; macro-F1 averages the three class F1 scores. E2E here
+measures classification, not monetary accuracy.
+
+\begin{table}[t]
+\centering
+\caption{Baseline results (\%). EM: Exact Match; E2E: end-to-end.
+Type F1 and E2E F1 are macro-F1 over the three evaluated cost classes.}
+\label{tab:model-comparison}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\hline
+\textbf{Method} & \textbf{Bin. F1} & \textbf{Type EM} &
+\textbf{Type F1} & \textbf{E2E EM} & \textbf{E2E F1} \\
+\hline
+Keyword-Based & 68.06 & 59.52 & 51.19 & 56.42 & 34.98 \\
+TF-IDF+SVM & 84.02 & 83.33 & 45.92 & 79.33 & 41.01 \\
+LLM-Direct & 75.64 & 86.90 & 79.47 & 75.98 & 57.31 \\
+PhoBERT+SVM & 82.76 & 82.14 & 47.76 & 75.42 & 46.18 \\
+VieCCE & \textbf{89.01} & \textbf{88.10} & \textbf{91.00} & \textbf{84.92} & \textbf{71.63} \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+For binary identification, VieCCE achieved 88.83\% accuracy,
+82.65\% precision, 96.43\% recall, and
+89.01\% F1-score. It identified 81 of the 84
+cost-bearing provisions in this dataset. For cost-type mapping,
+it obtained 88.10\% Exact Match, 92.26\%
+average Jaccard similarity, and 91.00\% macro-F1.
+Its E2E Exact Match and macro-F1 were 84.92\%
+and 71.63\%, respectively. LLM-Direct reached
+57.31\% E2E macro-F1.
+The lower SVM macro-F1 scores may reflect the small and
+imbalanced dataset, with 77 administrative, 15 investment,
+and only two fee examples. PhoBERT was used as a frozen
+feature extractor rather than fine-tuned for this task.
+
+The current experiment evaluates three cost classes; the
+other two ontology classes are outside its scope. Random
+folds contain provisions from the same documents. The saved
+VieCCE outputs may also reflect earlier prompt or rule
+development on this corpus, and their extraction-model version
+has not been independently verified. The results should therefore
+be read as a within-corpus comparison, not an evaluation on
+an untouched external test set.
+
