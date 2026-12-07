@@ -1,0 +1,17 @@
+{
+  "default": {
+    "Enterprise": 1000,
+    "Individual": 50000,
+    "GovernmentAgency": 1,
+    "Organization": 1000,
+    "Hybrid": 500
+  },
+  "specific_subjects": {
+    "Tập_đoàn_Điện_lực_Việt_Nam": 1,
+    "Bộ_Công_Thương": 1,
+    "Ủy_ban_nhân_dân_các_tỉnh": 63,
+    "Các_dự_án_điện_mặt_trời_nối_lưới": 150,
+    "Chủ_đầu_tư_dự_án": 150,
+    "Bên_bán_điện": 150
+  }
+}

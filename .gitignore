@@ -1,0 +1,94 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env
+
+# Data files (optional - uncomment nếu không muốn commit data)
+# data/input/*.xlsx
+# data/output/*.xlsx
+# data/output/*.csv
+# data/output/*.json
+# data/output/*.owl
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.cache
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyinstaller
+*.spec
+
+# Coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+
+# pytest
+.pytest_cache/
+
+# Local archives and working files (not part of the public release)
+.local_archive/
+tmp/
+scratch/
+~$*
+.env.*
+!.env.example
+/Do_an_NguyenHoangHuy.zip
+/docs/*.zip
+/docs/supervisor_skills/
+/docs/GSEACT_V1.pdf
+/result/pipeline_runs/
+/result/service_cost_review/
+/result/ablation_trial/
+/result/baselines_reviewed/backup_*/
+/result/baselines_reviewed/before_*/
+/result/baselines_reviewed/main_before_*.tex

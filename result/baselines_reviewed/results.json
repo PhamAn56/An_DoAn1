@@ -1,0 +1,543 @@
+{
+  "created_utc": "2026-09-28T02:02:24.981979+00:00",
+  "n": 179,
+  "positive": 84,
+  "classes": [
+    "AdministrativeCost",
+    "InvestmentCost",
+    "FeeCost"
+  ],
+  "support": {
+    "AdministrativeCost": 77,
+    "InvestmentCost": 15,
+    "FeeCost": 2
+  },
+  "model_requested": "deepseek-chat",
+  "bootstrap": "2000 paired ordinary provision resamples; absent-class F1=0; no model refitting or API reruns",
+  "versions": {
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.0",
+    "torch": "2.12.0+cpu",
+    "transformers": "5.12.0",
+    "pyvi": "0.1.1",
+    "openai": "2.37.0"
+  },
+  "input_sha256": {
+    "data\\input\\dataset.xlsx": "8dd108123d196ee04988475e21400b0a67fcb1952e160916948ef9e1a51aaedd",
+    "data\\output\\evaluation_data.json": "464683e68de548aaf68ea12c31e64f1fc05e2483f561ed34d7f90c1a35282107",
+    "data\\output\\step4_labeled_kg.owl": "4c964a3b3e59281ef93c9b496b96605e5ca86d1bb892e7265a05f6bd56ae8e9d",
+    "src\\baselines\\run_reviewed_baselines.py": "6daf6a781cce69441108a3c129c5d7fd51a56b287cb805b29a2079815b740be6"
+  },
+  "methods": {
+    "keyword": {
+      "binary": {
+        "binary_f1": 68.06282722513089,
+        "binary_accuracy": 65.92178770949721,
+        "binary_precision": 60.747663551401864,
+        "binary_recall": 77.38095238095238,
+        "confusion_tn_fp_fn_tp": [
+          53,
+          42,
+          19,
+          65
+        ]
+      },
+      "type": {
+        "exact_match": 59.523809523809526,
+        "macro_f1": 51.18680724520141,
+        "average_jaccard": 67.65873015873017,
+        "per_class": {
+          "AdministrativeCost": {
+            "precision": 96.66666666666667,
+            "recall": 75.32467532467533,
+            "f1": 84.67153284671532,
+            "support": 77
+          },
+          "InvestmentCost": {
+            "precision": 46.666666666666664,
+            "recall": 46.666666666666664,
+            "f1": 46.666666666666664,
+            "support": 15
+          },
+          "FeeCost": {
+            "precision": 14.285714285714285,
+            "recall": 50.0,
+            "f1": 22.22222222222222,
+            "support": 2
+          }
+        }
+      },
+      "e2e": {
+        "exact_match": 56.424581005586596,
+        "macro_f1": 34.98412698412699,
+        "average_jaccard": 59.68342644320298,
+        "per_class": {
+          "AdministrativeCost": {
+            "precision": 59.79381443298969,
+            "recall": 75.32467532467533,
+            "f1": 66.66666666666666,
+            "support": 77
+          },
+          "InvestmentCost": {
+            "precision": 30.0,
+            "recall": 20.0,
+            "f1": 24.0,
+            "support": 15
+          },
+          "FeeCost": {
+            "precision": 8.333333333333332,
+            "recall": 50.0,
+            "f1": 14.285714285714285,
+            "support": 2
+          }
+        }
+      },
+      "ci95": {
+        "binary_f1": [
+          60.33519553072626,
+          75.25773195876289
+        ],
+        "type_macro_f1": [
+          37.792450365726225,
+          64.30700039287825
+        ],
+        "e2e_macro_f1": [
+          23.686620137154176,
+          46.24386986384192
+        ],
+        "type_exact_match": [
+          48.80952380952381,
+          70.23809523809523
+        ],
+        "e2e_exact_match": [
+          49.162011173184354,
+          64.24581005586593
+        ]
+      }
+    },
+    "tfidf_svm": {
+      "binary": {
+        "binary_f1": 84.02366863905326,
+        "binary_accuracy": 84.91620111731844,
+        "binary_precision": 83.52941176470588,
+        "binary_recall": 84.52380952380952,
+        "confusion_tn_fp_fn_tp": [
+          81,
+          14,
+          13,
+          71
+        ]
+      },
+      "type": {
+        "exact_match": 83.33333333333334,
+        "macro_f1": 45.91914569031274,
+        "average_jaccard": 88.09523809523809,
+        "per_class": {
+          "AdministrativeCost": {
+            "precision": 91.66666666666666,
+            "recall": 100.0,
+            "f1": 95.65217391304348,
+            "support": 77
+          },
+          "InvestmentCost": {
+            "precision": 100.0,
+            "recall": 26.666666666666668,
+            "f1": 42.10526315789473,
+            "support": 15
+          },
+          "FeeCost": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          }
+        }
+      },
+      "e2e": {
+        "exact_match": 79.3296089385475,
+        "macro_f1": 41.00628930817611,
+        "average_jaccard": 81.00558659217877,
+        "per_class": {
+          "AdministrativeCost": {
+            "precision": 80.48780487804879,
+            "recall": 85.71428571428571,
+            "f1": 83.01886792452831,
+            "support": 77
+          },
+          "InvestmentCost": {
+            "precision": 50.0,
+            "recall": 33.33333333333333,
+            "f1": 40.0,
+            "support": 15
+          },
+          "FeeCost": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          }
+        }
+      },
+      "ci95": {
+        "binary_f1": [
+          77.54974489795919,
+          89.28571428571429
+        ],
+        "type_macro_f1": [
+          35.58822345363266,
+          54.523703875191316
+        ],
+        "e2e_macro_f1": [
+          31.881332055303826,
+          49.35461831559584
+        ],
+        "type_exact_match": [
+          75.0,
+          90.47619047619048
+        ],
+        "e2e_exact_match": [
+          73.18435754189943,
+          84.91620111731844
+        ]
+      }
+    },
+    "phobert_svm": {
+      "binary": {
+        "binary_f1": 82.75862068965517,
+        "binary_accuracy": 83.24022346368714,
+        "binary_precision": 80.0,
+        "binary_recall": 85.71428571428571,
+        "confusion_tn_fp_fn_tp": [
+          77,
+          18,
+          12,
+          72
+        ]
+      },
+      "type": {
+        "exact_match": 82.14285714285714,
+        "macro_f1": 47.75707384403036,
+        "average_jaccard": 88.09523809523809,
+        "per_class": {
+          "AdministrativeCost": {
+            "precision": 91.66666666666666,
+            "recall": 100.0,
+            "f1": 95.65217391304348,
+            "support": 77
+          },
+          "InvestmentCost": {
+            "precision": 83.33333333333334,
+            "recall": 33.33333333333333,
+            "f1": 47.61904761904761,
+            "support": 15
+          },
+          "FeeCost": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          }
+        }
+      },
+      "e2e": {
+        "exact_match": 75.41899441340783,
+        "macro_f1": 46.1758691206544,
+        "average_jaccard": 78.2122905027933,
+        "per_class": {
+          "AdministrativeCost": {
+            "precision": 74.4186046511628,
+            "recall": 83.11688311688312,
+            "f1": 78.52760736196319,
+            "support": 77
+          },
+          "InvestmentCost": {
+            "precision": 60.0,
+            "recall": 60.0,
+            "f1": 60.0,
+            "support": 15
+          },
+          "FeeCost": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          }
+        }
+      },
+      "ci95": {
+        "binary_f1": [
+          76.2485119047619,
+          88.37273544905563
+        ],
+        "type_macro_f1": [
+          37.43952062430324,
+          55.43245981830888
+        ],
+        "e2e_macro_f1": [
+          37.45425628451172,
+          52.6829268292683
+        ],
+        "type_exact_match": [
+          73.80952380952381,
+          90.47619047619048
+        ],
+        "e2e_exact_match": [
+          69.27374301675978,
+          81.56424581005587
+        ]
+      }
+    },
+    "llm_direct": {
+      "binary": {
+        "binary_f1": 75.64102564102564,
+        "binary_accuracy": 78.77094972067039,
+        "binary_precision": 81.94444444444444,
+        "binary_recall": 70.23809523809523,
+        "confusion_tn_fp_fn_tp": [
+          82,
+          13,
+          25,
+          59
+        ]
+      },
+      "type": {
+        "exact_match": 86.90476190476191,
+        "macro_f1": 79.46623093681917,
+        "average_jaccard": 91.66666666666666,
+        "per_class": {
+          "AdministrativeCost": {
+            "precision": 97.36842105263158,
+            "recall": 96.1038961038961,
+            "f1": 96.73202614379085,
+            "support": 77
+          },
+          "InvestmentCost": {
+            "precision": 100.0,
+            "recall": 60.0,
+            "f1": 75.0,
+            "support": 15
+          },
+          "FeeCost": {
+            "precision": 100.0,
+            "recall": 50.0,
+            "f1": 66.66666666666666,
+            "support": 2
+          }
+        }
+      },
+      "e2e": {
+        "exact_match": 75.97765363128491,
+        "macro_f1": 57.31481481481482,
+        "average_jaccard": 77.09497206703911,
+        "per_class": {
+          "AdministrativeCost": {
+            "precision": 79.1044776119403,
+            "recall": 68.83116883116884,
+            "f1": 73.61111111111111,
+            "support": 77
+          },
+          "InvestmentCost": {
+            "precision": 77.77777777777779,
+            "recall": 46.666666666666664,
+            "f1": 58.333333333333336,
+            "support": 15
+          },
+          "FeeCost": {
+            "precision": 33.33333333333333,
+            "recall": 50.0,
+            "f1": 40.0,
+            "support": 2
+          }
+        }
+      },
+      "ci95": {
+        "binary_f1": [
+          67.71535137055237,
+          82.89553915275994
+        ],
+        "type_macro_f1": [
+          51.53680004945828,
+          94.88216285768596
+        ],
+        "e2e_macro_f1": [
+          37.02958091553836,
+          76.02927278395914
+        ],
+        "type_exact_match": [
+          79.76190476190477,
+          94.04761904761905
+        ],
+        "e2e_exact_match": [
+          69.27374301675978,
+          82.12290502793296
+        ]
+      }
+    },
+    "viecce": {
+      "binary": {
+        "binary_f1": 89.01098901098901,
+        "binary_accuracy": 88.8268156424581,
+        "binary_precision": 82.6530612244898,
+        "binary_recall": 96.42857142857143,
+        "confusion_tn_fp_fn_tp": [
+          78,
+          17,
+          3,
+          81
+        ]
+      },
+      "type": {
+        "exact_match": 88.09523809523809,
+        "macro_f1": 91.00441501103754,
+        "average_jaccard": 92.26190476190477,
+        "per_class": {
+          "AdministrativeCost": {
+            "precision": 100.0,
+            "recall": 96.1038961038961,
+            "f1": 98.01324503311258,
+            "support": 77
+          },
+          "InvestmentCost": {
+            "precision": 70.58823529411765,
+            "recall": 80.0,
+            "f1": 75.0,
+            "support": 15
+          },
+          "FeeCost": {
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 2
+          }
+        }
+      },
+      "e2e": {
+        "exact_match": 84.91620111731844,
+        "macro_f1": 71.62766909602352,
+        "average_jaccard": 86.87150837988827,
+        "per_class": {
+          "AdministrativeCost": {
+            "precision": 91.35802469135803,
+            "recall": 96.1038961038961,
+            "f1": 93.67088607594937,
+            "support": 77
+          },
+          "InvestmentCost": {
+            "precision": 41.37931034482759,
+            "recall": 80.0,
+            "f1": 54.54545454545454,
+            "support": 15
+          },
+          "FeeCost": {
+            "precision": 50.0,
+            "recall": 100.0,
+            "f1": 66.66666666666666,
+            "support": 2
+          }
+        }
+      },
+      "ci95": {
+        "binary_f1": [
+          83.51620029455081,
+          93.53273952816562
+        ],
+        "type_macro_f1": [
+          54.75526022306603,
+          95.8486289534971
+        ],
+        "e2e_macro_f1": [
+          46.77143703296044,
+          85.84714123106558
+        ],
+        "type_exact_match": [
+          80.95238095238095,
+          94.04761904761905
+        ],
+        "e2e_exact_match": [
+          79.3296089385475,
+          89.94413407821229
+        ]
+      }
+    }
+  },
+  "leave_one_document_out_supervised": {
+    "tfidf_svm": {
+      "binary_f1": 49.6,
+      "binary_accuracy": 64.80446927374301,
+      "binary_precision": 75.60975609756098,
+      "binary_recall": 36.904761904761905,
+      "confusion_tn_fp_fn_tp": [
+        85,
+        10,
+        53,
+        31
+      ],
+      "exact_match": 60.33519553072626,
+      "macro_f1": 25.780553077609277,
+      "average_jaccard": 61.731843575419,
+      "per_class": {
+        "AdministrativeCost": {
+          "precision": 65.85365853658537,
+          "recall": 35.064935064935064,
+          "f1": 45.76271186440678,
+          "support": 77
+        },
+        "InvestmentCost": {
+          "precision": 75.0,
+          "recall": 20.0,
+          "f1": 31.57894736842105,
+          "support": 15
+        },
+        "FeeCost": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        }
+      }
+    },
+    "phobert_svm": {
+      "binary_f1": 79.04191616766467,
+      "binary_accuracy": 80.44692737430168,
+      "binary_precision": 79.51807228915662,
+      "binary_recall": 78.57142857142857,
+      "confusion_tn_fp_fn_tp": [
+        78,
+        17,
+        18,
+        66
+      ],
+      "exact_match": 69.83240223463687,
+      "macro_f1": 36.451836451836456,
+      "average_jaccard": 74.02234636871509,
+      "per_class": {
+        "AdministrativeCost": {
+          "precision": 75.9493670886076,
+          "recall": 77.92207792207793,
+          "f1": 76.92307692307693,
+          "support": 77
+        },
+        "InvestmentCost": {
+          "precision": 27.27272727272727,
+          "recall": 40.0,
+          "f1": 32.432432432432435,
+          "support": 15
+        },
+        "FeeCost": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Frozen VieCCE predictions may reflect prior corpus-based prompt/rule development.",
+    "No untouched external test set; random folds contain provisions from the same documents.",
+    "LLM-Direct is freshly queried; model/version provenance of frozen VieCCE extraction is not established.",
+    "Operational FeeCost includes payments/taxes; scope follows current pipeline and needs author confirmation.",
+    "Type CV is stratified on FeeCost presence, not claimed to be iterative multilabel stratification.",
+    "Bootstrap intervals describe fixed predictions and not repeated LLM sampling or training variability."
+  ]
+}
