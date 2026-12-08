@@ -19,7 +19,7 @@ python -m venv .venv
 .\.venv\bin\python.exe -m pip install -r ontology\cces_tbox_v1\requirements-ontology.txt
 
 # 1. Xây dựng lại cces_tbox.owl + archive + 14 RDF structural/matching tests (chọn thư mục --out mới)
-.\.venv\bin\python.exe ontology\cces_tbox_v1\build_cces_ontology.py --source data\output\step6_calculated_kg.owl --out ontology\cces_tbox_v1\rebuilt_01
+.\.venv\bin\python.exe ontology\cces_tbox_v1\build_cces_ontology.py --source legacy\viecce_reference\data\output\step6_calculated_kg.owl --out ontology\cces_tbox_v1\rebuilt_01
 
 # 2. Chạy 14 Actual Pellet Reasoner tests (không cần sửa Java toàn hệ thống)
 $env:PATH = "D:\Protege-5.6.9\jre\bin;" + $env:PATH

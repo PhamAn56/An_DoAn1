@@ -1,3 +1,6 @@
+> [!NOTE]
+> **LEGACY_REFERENCE (VieCCE gốc):** Tài liệu và kết quả mẫu dưới đây thuộc hệ thống VieCCE cũ (`data/output/step6_calculated_kg.owl`, namespace `https://example.org/viecce.owl#`), **không phải** kết quả thực nghiệm của **CCES**. Xem [README.md](README.md) và [ontology/cces_tbox_v1/README.md](ontology/cces_tbox_v1/README.md) cho Ontology CCES hiện hành.
+
 # Demo Chạy Truy Vấn SPARQL (Knowledge Graph)
 
 Tài liệu này hướng dẫn cách chạy và giải thích chi tiết các câu truy vấn SPARQL minh họa trên Đồ thị Tri thức (Knowledge Graph - KG) được xây dựng từ các văn bản pháp luật về chi phí tuân thủ (VieCCE).

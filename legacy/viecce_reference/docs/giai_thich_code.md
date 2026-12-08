@@ -1,3 +1,6 @@
+> [!NOTE]
+> **LEGACY_REFERENCE (VieCCE gốc):** Tài liệu này được kế thừa nguyên bản từ repository nguồn VieCCE (`CygnuS2610/Doan_1`, commit `a4849ac`) chỉ nhằm mục đích tham khảo đối chiếu mã nguồn cũ trong `src/`. Một số chi tiết trong tài liệu này không phản ánh cấu trúc hoặc quy chuẩn hiện hành của **CCES** (xem [README.md](../README.md) và [docs/audit/VIECCE_REPOSITORY_AUDIT.md](audit/VIECCE_REPOSITORY_AUDIT.md)).
+
 # HƯỚNG DẪN CHI TIẾT VÀ GIẢI THÍCH MÃ NGUỒN HỆ THỐNG VIECCE
 
 Tài liệu này giải thích chi tiết toàn bộ mã nguồn của hệ thống **VieCCE (Vietnam Compliance Cost Estimation)**. Hệ thống kết hợp giữa Mô hình ngôn ngữ lớn (LLM), Đồ thị tri thức (Knowledge Graph - Ontology) và các luật lập luận SWRL để tự động trích xuất và lượng hóa chi phí tuân thủ pháp luật từ văn bản quy phạm pháp luật tiếng Việt.

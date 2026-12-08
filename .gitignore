@@ -75,6 +75,16 @@ coverage.xml
 # pytest
 .pytest_cache/
 
+# CCES official dataset (local only; do not publish to GitHub without explicit confirmation)
+/data/input/Legal_Compliance_Dataset_v2.xlsx
+
+# CCES Web App local dev artifacts (Django / SQLite)
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+staticfiles/
+media/
+
 # Local archives and working files (not part of the public release)
 .local_archive/
 tmp/
@@ -82,10 +92,6 @@ scratch/
 ~$*
 .env.*
 !.env.example
-/Do_an_NguyenHoangHuy.zip
-/docs/*.zip
-/docs/supervisor_skills/
-/docs/GSEACT_V1.pdf
 /result/pipeline_runs/
 /result/service_cost_review/
 /result/ablation_trial/
