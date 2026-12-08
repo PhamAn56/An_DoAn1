@@ -1,3 +1,6 @@
+> [!NOTE]
+> **LEGACY_REFERENCE (VieCCE gốc — Không áp dụng cho CCES):** Tài liệu này là hướng dẫn biên soạn báo cáo LaTeX của đồ án Toán ứng dụng trước đó trong repository nguồn VieCCE (`CygnuS2610/Doan_1`). **Không áp dụng** các yêu cầu này cho dự án **CCES** (Đồ án 1 — Hệ thống thông tin quản lý, ĐHBK Hà Nội).
+
 # YÊU CẦU BẮT BUỘC: HƯỚNG DẪN BIÊN SOẠN ĐỒ ÁN TOÁN ỨNG DỤNG
 
 Tài liệu này quy định các tiêu chuẩn bắt buộc phải tuân thủ khi viết, chỉnh sửa và cấu trúc nội dung LaTeX cho Đồ án Toán ứng dụng. AI Coding Assistant phải tham chiếu tài liệu này trước mỗi lần sửa đổi file LaTeX (`main.tex`).
