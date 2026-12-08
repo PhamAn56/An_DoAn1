@@ -1,0 +1,795 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+   xmlns:cces="https://example.org/cces/ontology#"
+   xmlns:owl="http://www.w3.org/2002/07/owl#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+   xmlns:swrl="http://www.w3.org/2003/11/swrl#"
+>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#affectedEntities">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#nonNegativeInteger"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc15bfc9aa6ad4791b1e0074b397b72f9">
+    <rdf:first rdf:resource="https://example.org/cces/ontology#FeeCost"/>
+    <rdf:rest rdf:nodeID="N61f2c809349a411bac212f3e036ae9e0"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#RegulatoryDocument">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#modelName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ExtractionRecord"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#var_v">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Variable"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#formulaVersion">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#extractionDecision">
+    <rdfs:comment>Initial raw LLM extraction classifier decision (immutable provenance; distinct from reviewed isImpactful).</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ExtractionRecord"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#hasCostComponent">
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#OneTimeFrequency">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#Frequency"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N419b55fd813c4b1ea7e66e0023a48b44">
+    <rdf:first rdf:nodeID="Ncceab202a8854fd6aca82a2e3a55bbac"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N73d50c0c011e4300834102452a58171c">
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#InvestmentCost"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#documentTitle">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#RegulatoryDocument"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ncceab202a8854fd6aca82a2e3a55bbac">
+    <swrl:propertyPredicate rdf:resource="https://example.org/cces/ontology#costBasisDocument"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <swrl:argument2 rdf:resource="https://example.org/cces/ontology#var_d"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#RegistrationObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#C03">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <rdfs:label>C03</rdfs:label>
+    <swrl:body rdf:nodeID="N35c178d86e354e838fb5d59896c2b8ff"/>
+    <swrl:head rdf:nodeID="N8b98de6e29044c3a84d07bf421e27940"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#PermitObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#legalReference">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#LegalProvision"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0c8647ee215e47ab88f98490ee794311">
+    <swrl:argument2 rdf:resource="https://example.org/cces/ontology#var_a"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_p"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/cces/ontology#hasAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N48d6a78147ec4a7bb7590c363025cbf8">
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    <rdf:first rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0</rdf:first>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#actionText">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#CostEstimate">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#parameterType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#provisionStatus">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#LegalProvision"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#deadline">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#TrainingAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#ComplianceObligation">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#ExtractionRecord">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N543ebe3f73f34d6e8d41f3b5b2d926c4">
+    <owl:members rdf:nodeID="Nfeba30f3212e46c5a74af78e3fc76b1c"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#parameterSource">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Na7178744d9a242a8a883f369e28c06d4">
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_p"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#Procedure"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#extractedBy">
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#ExtractionRecord"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#isImpactful">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:comment>Current reviewed compliance-cost relevance flag on ComplianceObligation after Analyst review.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#RegistrationAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#calculationBasis">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#hourlyWage">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#Procedure">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nff1a4e5acede45df9a7e895fe340aac9">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#BuiltinAtom"/>
+    <swrl:builtin rdf:resource="http://www.w3.org/2003/11/swrlb#greaterThan"/>
+    <swrl:arguments rdf:nodeID="Nf01d81d701644c44ad907bd6eba3f95d"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#usesCostParameter">
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8e074523576a4eb6b384fb13b2626216">
+    <rdf:first rdf:nodeID="N129c004ab1dc42718fa533734fd14da7"/>
+    <rdf:rest rdf:nodeID="N56c16a8254a9479f835089939918561b"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#sourceURL">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#RegulatoryDocument"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#anyURI"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#frequencyUsed">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:cces:test:conflict:c0">
+    <cces:evidenceText>Synthetic test evidence: conflict</cces:evidenceText>
+    <rdf:type rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <cces:costBasisDocument rdf:resource="urn:cces:test:conflict:d0"/>
+    <cces:officialFeeVND rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">100000</cces:officialFeeVND>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#ReportingObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#subjectText">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#Subject"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#SubmissionMethod">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N1889e44c5d294223a5ff057ba7bca59e">
+    <rdf:rest rdf:nodeID="Ne7bf3705284f40f9857d6a44111cd7c3"/>
+    <rdf:first rdf:nodeID="N6a70726f7a4a4d17bf4c5c7b04be4c2c"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#provisionCode">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#LegalProvision"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#DisclosureAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#frequencyPerYear">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#Frequency"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#C01">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="Nab0bb7e984b64759bbde77a60742545f"/>
+    <rdfs:label>C01</rdfs:label>
+    <swrl:head rdf:nodeID="Naecb7f19708e46acbfcb45803d6ad6ca"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#Individual">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#Subject"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nee9204e1d6294792b2d6f7bbeb676570">
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#FeeCost"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#estimatesComponent">
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#officialFeeVND">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#usesDocument">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#Document"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#onceCostAmount">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N5fc0b707b5bc4cf39d4f683db9759fdc">
+    <swrl:argument2 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/cces/ontology#hasCostComponent"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N61f2c809349a411bac212f3e036ae9e0">
+    <rdf:rest rdf:nodeID="Nf75f413d42b249cfae3df6fcb848fe7e"/>
+    <rdf:first rdf:resource="https://example.org/cces/ontology#LegalRiskCost"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#AdHocFrequency">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#Frequency"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#analysisRunId">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:comment>Reference to Application DB AnalysisRun.analysis_run_id (not an OWL class).</rdfs:comment>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ExtractionRecord"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#documentNumber">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#RegulatoryDocument"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#FilingObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#hasAction">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#AnnualFrequency">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#Frequency"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#costAmount">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Naecb7f19708e46acbfcb45803d6ad6ca">
+    <rdf:first rdf:nodeID="N5f3e7f09c4774b5ba7f67748e7a4f7b2"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N9d990ae117ef446891b354d9ae32a417">
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_p"/>
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#Procedure"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N2847094c42504a79bd1617546cb36c4f">
+    <rdf:rest rdf:nodeID="Ne40716b6b9af41a6bd0cf32ad2f8a8ea"/>
+    <rdf:first rdf:nodeID="Ndc58fc50892b4a7990ab31d3ea479f52"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#preparationTimeHours">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N6d38fcbcb0aa4789970df3d39f64b96c">
+    <rdf:rest rdf:nodeID="N666d6a76ba8a49b58d63297d04fc3e50"/>
+    <rdf:first rdf:nodeID="Ndc81932848cb437f83a9fcea8995e8c3"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#PermitApplicationAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8b98de6e29044c3a84d07bf421e27940">
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    <rdf:first rdf:nodeID="Nee9204e1d6294792b2d6f7bbeb676570"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#var_c">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Variable"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:cces:test:conflict:d0">
+    <rdf:type rdf:resource="https://example.org/cces/ontology#Document"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0fba71835e6a4ed48da7360c89ea0c67">
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <swrl:argument2 rdf:resource="https://example.org/cces/ontology#var_v"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/cces/ontology#officialFeeVND"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#CostParameter">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#C02">
+    <rdfs:label>C02</rdfs:label>
+    <swrl:body rdf:nodeID="N6d38fcbcb0aa4789970df3d39f64b96c"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:head rdf:nodeID="Nddc6b39ad31742f2a6f0865a1d42f460"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#MonthlyFrequency">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#Frequency"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3c5fd68530ba416184712322e5f6ac81">
+    <rdf:rest rdf:nodeID="N419b55fd813c4b1ea7e66e0023a48b44"/>
+    <rdf:first rdf:nodeID="Nb04c29059fdd4d0f844bdecf194d183c"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N56c16a8254a9479f835089939918561b">
+    <rdf:rest rdf:nodeID="N5788cb34240149ea86e5df562065e6af"/>
+    <rdf:first rdf:nodeID="N564cdd91cf364b4abc698d8a759facd8"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#parameterNotes">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#derivedFromProvision">
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#LegalProvision"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N564cdd91cf364b4abc698d8a759facd8">
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_c"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#Organization">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#Subject"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#travelTimeHours">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#extractionRunId">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ExtractionRecord"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:comment>Identifier of an individual LLM extraction attempt (distinct from analysisRunId).</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#justificationText">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ExtractionRecord"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#calculationRunId">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N98f95ed4fe5944808a3c6965c4e76d8f">
+    <swrl:propertyPredicate rdf:resource="https://example.org/cces/ontology#costBasisAction"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <swrl:argument2 rdf:resource="https://example.org/cces/ontology#var_a"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#provisionText">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#LegalProvision"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N129c004ab1dc42718fa533734fd14da7">
+    <swrl:argument2 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/cces/ontology#hasCostComponent"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#promptVersion">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ExtractionRecord"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#evidenceText">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#GovernmentAgency">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#Subject"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#hasSubmissionMethod">
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#SubmissionMethod"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#containsProvision">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#LegalProvision"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#RegulatoryDocument"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N5f3e7f09c4774b5ba7f67748e7a4f7b2">
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#AdministrativeCost"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:cces:test:conflict:p">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="https://example.org/cces/ontology#Procedure"/>
+    <cces:usesDocument rdf:resource="urn:cces:test:conflict:d0"/>
+    <cces:hasCostComponent rdf:resource="urn:cces:test:conflict:c0"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ndc81932848cb437f83a9fcea8995e8c3">
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_p"/>
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#Procedure"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#legalConditionText">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#informalAmount">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N5788cb34240149ea86e5df562065e6af">
+    <rdf:first rdf:nodeID="N12d6352933cc45e6a195d4ce7e871ac8"/>
+    <rdf:rest rdf:nodeID="N3c5fd68530ba416184712322e5f6ac81"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#riskAmount">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#createsObligation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#LegalProvision"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#calculationStatus">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#hasCostEstimate">
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#calculationFormula">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#InvestmentAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology">
+    <rdfs:comment>Compliance Cost Estimation System (CCES) TBox ontology migrated from VieCCE schema to https://example.org/cces/ontology#. Keeps 49 classes, 16 object properties, 46 datatype properties, 5-way CostComponent disjointness, and active SWRL rules C01-C03.</rdfs:comment>
+    <owl:versionInfo>1.0.0</owl:versionInfo>
+    <rdfs:label>CCES Production TBox Ontology v1.0.0</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N57a820c2748e42d48f7f4b794d87d276">
+    <rdf:first rdf:resource="https://example.org/cces/ontology#InvestmentCost"/>
+    <rdf:rest rdf:nodeID="Nc15bfc9aa6ad4791b1e0074b397b72f9"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#InspectionAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#InformalObligation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceActivityType"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#annualCostAmount">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N12d6352933cc45e6a195d4ce7e871ac8">
+    <swrl:argument2 rdf:resource="https://example.org/cces/ontology#var_d"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_p"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/cces/ontology#usesDocument"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#FeeObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#LegalRiskCost">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N35c178d86e354e838fb5d59896c2b8ff">
+    <rdf:first rdf:nodeID="Na7178744d9a242a8a883f369e28c06d4"/>
+    <rdf:rest rdf:nodeID="N2847094c42504a79bd1617546cb36c4f"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#hasFrequency">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#Frequency"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#serviceCost">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ndb2d88d3288640a683ab8e4eeeea5b18">
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#Hybrid">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#Subject"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#var_p">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Variable"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N05577428146a406482392e4bac19a599">
+    <rdf:rest rdf:nodeID="N62cff385388c44b5a34b66c1a12aefc2"/>
+    <rdf:first rdf:nodeID="Na97ada80854b4b44851df1bd6750604c"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Na97ada80854b4b44851df1bd6750604c">
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#InvestmentAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#Frequency">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N55a710cc1d3f473e82a894a73ed3e3dc">
+    <rdf:first rdf:nodeID="N0fba71835e6a4ed48da7360c89ea0c67"/>
+    <rdf:rest rdf:nodeID="N3d18a44a04b34bd1bc0850eccba4a821"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#var_d">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Variable"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#FilingAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#costBasisAction">
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#AdministrativeObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne40716b6b9af41a6bd0cf32ad2f8a8ea">
+    <rdf:rest rdf:nodeID="N55a710cc1d3f473e82a894a73ed3e3dc"/>
+    <rdf:first rdf:nodeID="Ndb2d88d3288640a683ab8e4eeeea5b18"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N6a70726f7a4a4d17bf4c5c7b04be4c2c">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nf75f413d42b249cfae3df6fcb848fe7e">
+    <rdf:first rdf:resource="https://example.org/cces/ontology#InformalCost"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#Enterprise">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#Subject"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#investmentAmount">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#versionId">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#LegalProvision"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne7bf3705284f40f9857d6a44111cd7c3">
+    <rdf:first rdf:nodeID="N0c8647ee215e47ab88f98490ee794311"/>
+    <rdf:rest rdf:nodeID="N05577428146a406482392e4bac19a599"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N666d6a76ba8a49b58d63297d04fc3e50">
+    <rdf:first rdf:nodeID="N5fc0b707b5bc4cf39d4f683db9759fdc"/>
+    <rdf:rest rdf:nodeID="N1889e44c5d294223a5ff057ba7bca59e"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#QuarterlyFrequency">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#Frequency"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#CostComponent">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3d18a44a04b34bd1bc0850eccba4a821">
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    <rdf:first rdf:nodeID="Nff1a4e5acede45df9a7e895fe340aac9"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#RecordKeepingAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#InvestmentCost">
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#currency">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb04c29059fdd4d0f844bdecf194d183c">
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_d"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/cces/ontology#Document"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#includeInCostCalculation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ndc58fc50892b4a7990ab31d3ea479f52">
+    <swrl:argument2 rdf:resource="https://example.org/cces/ontology#var_c"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/cces/ontology#hasCostComponent"/>
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:argument1 rdf:resource="https://example.org/cces/ontology#var_p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#feeAmount">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostParameter"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#ComplianceActivityType">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N62cff385388c44b5a34b66c1a12aefc2">
+    <rdf:first rdf:nodeID="N98f95ed4fe5944808a3c6965c4e76d8f"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#costBasisDocument">
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#Document"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nfeba30f3212e46c5a74af78e3fc76b1c">
+    <rdf:rest rdf:nodeID="N57a820c2748e42d48f7f4b794d87d276"/>
+    <rdf:first rdf:resource="https://example.org/cces/ontology#AdministrativeCost"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#knowledgeRevisionId">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#CostEstimate"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#FeePaymentAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#var_a">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Variable"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#LegalProvision">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#hasSubject">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#Subject"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#InvestmentObligation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceActivityType"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#ReportingAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#AdministrativeAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#Document">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#Subject">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nf01d81d701644c44ad907bd6eba3f95d">
+    <rdf:first rdf:resource="https://example.org/cces/ontology#var_v"/>
+    <rdf:rest rdf:nodeID="N48d6a78147ec4a7bb7590c363025cbf8"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#AdministrativeAction">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#managedBy">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/cces/ontology#GovernmentAgency"/>
+    <rdfs:domain rdf:resource="https://example.org/cces/ontology#ComplianceObligation"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#AdministrativeCost">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#LegalRiskObligation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceActivityType"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nab0bb7e984b64759bbde77a60742545f">
+    <rdf:first rdf:nodeID="N9d990ae117ef446891b354d9ae32a417"/>
+    <rdf:rest rdf:nodeID="N8e074523576a4eb6b384fb13b2626216"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#InformalCost">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nddc6b39ad31742f2a6f0865a1d42f460">
+    <rdf:first rdf:nodeID="N73d50c0c011e4300834102452a58171c"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#InspectionObligation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#ComplianceActivityType"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/cces/ontology#FeeCost">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/cces/ontology#CostComponent"/>
+  </rdf:Description>
+</rdf:RDF>

@@ -1,0 +1,311 @@
+{
+  "status": "PASS",
+  "passed": 14,
+  "total": 14,
+  "ontology_iri": "https://example.org/cces/ontology",
+  "namespace": "https://example.org/cces/ontology#",
+  "schema_version": "1.0.0",
+  "owlready2_version": "0.47",
+  "rdflib_version": "7.6.0",
+  "cases": [
+    {
+      "case": "admin",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:admin:c0",
+          "types": [
+            "https://example.org/cces/ontology#AdministrativeCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:admin:c0",
+          "https://example.org/cces/ontology#AdministrativeCost"
+        ]
+      ],
+      "output_sha256": "d201f05eba87982cb9796cfc735f3a91bf2c4b36f7d454b15a3cdce1aae8442c"
+    },
+    {
+      "case": "investment",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:investment:c0",
+          "types": [
+            "https://example.org/cces/ontology#InvestmentCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:investment:c0",
+          "https://example.org/cces/ontology#InvestmentCost"
+        ]
+      ],
+      "output_sha256": "58946dbbfd035583b95d770e4b22f441819eb188adc73f69212d8eb7bf3e4112"
+    },
+    {
+      "case": "fee",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:fee:c0",
+          "types": [
+            "https://example.org/cces/ontology#FeeCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:fee:c0",
+          "https://example.org/cces/ontology#FeeCost"
+        ]
+      ],
+      "output_sha256": "19fe49b425896d31b2d31c594d6f274aa8e01358a6d2cfe46997b1f9b946c184"
+    },
+    {
+      "case": "multi",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:multi:c0",
+          "types": [
+            "https://example.org/cces/ontology#AdministrativeCost"
+          ],
+          "status": "CLASSIFIED"
+        },
+        {
+          "component": "urn:cces:test:multi:c1",
+          "types": [
+            "https://example.org/cces/ontology#InvestmentCost"
+          ],
+          "status": "CLASSIFIED"
+        },
+        {
+          "component": "urn:cces:test:multi:c2",
+          "types": [
+            "https://example.org/cces/ontology#FeeCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:multi:c0",
+          "https://example.org/cces/ontology#AdministrativeCost"
+        ],
+        [
+          "urn:cces:test:multi:c1",
+          "https://example.org/cces/ontology#InvestmentCost"
+        ],
+        [
+          "urn:cces:test:multi:c2",
+          "https://example.org/cces/ontology#FeeCost"
+        ]
+      ],
+      "output_sha256": "5f5d83fab0ddbf4e5142dac7a70c177b84dd5264739764c20e9634461a1c83af"
+    },
+    {
+      "case": "missing",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:missing:c0",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [],
+      "output_sha256": "66e0ebc7392bd889f5d5241ed0864b016b0e0874e5f57a08a32bf6647e6bda7f"
+    },
+    {
+      "case": "insufficient",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:insufficient:c0",
+          "types": [],
+          "status": "UNRESOLVED"
+        },
+        {
+          "component": "urn:cces:test:insufficient:c1",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [],
+      "output_sha256": "f790e56491da7d0892841f8ee3498fb340b888640901f4af6736f70a845a1bdd"
+    },
+    {
+      "case": "cross_component",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:cross_component:c0",
+          "types": [
+            "https://example.org/cces/ontology#AdministrativeCost"
+          ],
+          "status": "CLASSIFIED"
+        },
+        {
+          "component": "urn:cces:test:cross_component:c1",
+          "types": [
+            "https://example.org/cces/ontology#InvestmentCost"
+          ],
+          "status": "CLASSIFIED"
+        },
+        {
+          "component": "urn:cces:test:cross_component:c2",
+          "types": [
+            "https://example.org/cces/ontology#FeeCost"
+          ],
+          "status": "CLASSIFIED"
+        },
+        {
+          "component": "urn:cces:test:cross_component:c3",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:cross_component:c0",
+          "https://example.org/cces/ontology#AdministrativeCost"
+        ],
+        [
+          "urn:cces:test:cross_component:c1",
+          "https://example.org/cces/ontology#InvestmentCost"
+        ],
+        [
+          "urn:cces:test:cross_component:c2",
+          "https://example.org/cces/ontology#FeeCost"
+        ]
+      ],
+      "output_sha256": "46287c6099955774beed737d5a265b01f3b6dd150d291749573a955f54ae1012"
+    },
+    {
+      "case": "wrong_procedure",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:wrong_procedure:c0",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [],
+      "output_sha256": "c29132a34f4a79d7494e5b542b93e687302ccc02f03955d985030fc14b5beca6"
+    },
+    {
+      "case": "conflict",
+      "status": "PASS",
+      "result": "Expected OWL inconsistency detected by Pellet",
+      "classification_status": "REJECTED_INCONSISTENT"
+    },
+    {
+      "case": "revision_removed",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:revision_removed:c0",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [],
+      "output_sha256": "7a6b314fe2c80014c0613c44215b996cc448c22f3e650274ad308cfcdd12d23e"
+    },
+    {
+      "case": "run1_trace",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:revision1:c0",
+          "types": [
+            "https://example.org/cces/ontology#AdministrativeCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:revision1:c0",
+          "https://example.org/cces/ontology#AdministrativeCost"
+        ]
+      ],
+      "output_sha256": "500f223fd4d99810d63ff948c7f07ba556770fa4c0578aff2535d1cc66197d75"
+    },
+    {
+      "case": "run2_trace",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:revision1:c0",
+          "types": [
+            "https://example.org/cces/ontology#AdministrativeCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:revision1:c0",
+          "https://example.org/cces/ontology#AdministrativeCost"
+        ]
+      ],
+      "output_sha256": "c42160b3c52bcc360709ca214527afc922fab792c26a772c62882dd4f322eb64"
+    },
+    {
+      "case": "revision_before",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:stable_revision:c0",
+          "types": [
+            "https://example.org/cces/ontology#InvestmentCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:stable_revision:c0",
+          "https://example.org/cces/ontology#InvestmentCost"
+        ]
+      ],
+      "output_sha256": "d7cba49dc3a594773312c911fdb5a20b8c443d8fef1108300466267383e2928c"
+    },
+    {
+      "case": "revision_after",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:stable_revision:c0",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [],
+      "output_sha256": "c38b5ecb0cd28dab95f967e1ff71b7cb995b3c2a1c299f6361b204024d36de00"
+    }
+  ],
+  "scope": "Synthetic fixture validation on production CCES namespace; C01-C03 only; not dataset accuracy"
+}

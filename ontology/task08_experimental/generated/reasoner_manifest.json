@@ -1,0 +1,205 @@
+{
+  "admin": {
+    "file": "fixtures/admin.owl",
+    "expected": [
+      [
+        "urn:cces:test:admin:c0",
+        "https://example.org/viecce.owl#AdministrativeCost"
+      ]
+    ],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:admin:c0"
+    ]
+  },
+  "investment": {
+    "file": "fixtures/investment.owl",
+    "expected": [
+      [
+        "urn:cces:test:investment:c0",
+        "https://example.org/viecce.owl#InvestmentCost"
+      ]
+    ],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:investment:c0"
+    ]
+  },
+  "fee": {
+    "file": "fixtures/fee.owl",
+    "expected": [
+      [
+        "urn:cces:test:fee:c0",
+        "https://example.org/viecce.owl#FeeCost"
+      ]
+    ],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:fee:c0"
+    ]
+  },
+  "multi": {
+    "file": "fixtures/multi.owl",
+    "expected": [
+      [
+        "urn:cces:test:multi:c0",
+        "https://example.org/viecce.owl#AdministrativeCost"
+      ],
+      [
+        "urn:cces:test:multi:c1",
+        "https://example.org/viecce.owl#InvestmentCost"
+      ],
+      [
+        "urn:cces:test:multi:c2",
+        "https://example.org/viecce.owl#FeeCost"
+      ]
+    ],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:multi:c0",
+      "urn:cces:test:multi:c1",
+      "urn:cces:test:multi:c2"
+    ]
+  },
+  "missing": {
+    "file": "fixtures/missing.owl",
+    "expected": [],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:missing:c0"
+    ]
+  },
+  "insufficient": {
+    "file": "fixtures/insufficient.owl",
+    "expected": [],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:insufficient:c0",
+      "urn:cces:test:insufficient:c1"
+    ]
+  },
+  "cross_component": {
+    "file": "fixtures/cross_component.owl",
+    "expected": [
+      [
+        "urn:cces:test:cross_component:c0",
+        "https://example.org/viecce.owl#AdministrativeCost"
+      ],
+      [
+        "urn:cces:test:cross_component:c1",
+        "https://example.org/viecce.owl#InvestmentCost"
+      ],
+      [
+        "urn:cces:test:cross_component:c2",
+        "https://example.org/viecce.owl#FeeCost"
+      ]
+    ],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:cross_component:c0",
+      "urn:cces:test:cross_component:c1",
+      "urn:cces:test:cross_component:c2",
+      "urn:cces:test:cross_component:c3"
+    ]
+  },
+  "wrong_procedure": {
+    "file": "fixtures/wrong_procedure.owl",
+    "expected": [],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:wrong_procedure:c0"
+    ]
+  },
+  "conflict": {
+    "file": "fixtures/conflict.owl",
+    "expected": [
+      [
+        "urn:cces:test:conflict:c0",
+        "https://example.org/viecce.owl#AdministrativeCost"
+      ],
+      [
+        "urn:cces:test:conflict:c0",
+        "https://example.org/viecce.owl#FeeCost"
+      ]
+    ],
+    "inconsistent": true,
+    "components": [
+      "urn:cces:test:conflict:c0"
+    ]
+  },
+  "revision_removed": {
+    "file": "fixtures/revision_removed.owl",
+    "expected": [],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:revision_removed:c0"
+    ]
+  },
+  "run1_trace": {
+    "file": "fixtures/run1_asserted.owl",
+    "expected": [
+      [
+        "urn:cces:test:revision1:c0",
+        "https://example.org/viecce.owl#AdministrativeCost"
+      ]
+    ],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:revision1:c0"
+    ],
+    "trace": {
+      "estimate": "urn:cces:test:revision1:run1",
+      "component": "urn:cces:test:revision1:c0",
+      "provision": "urn:cces:test:revision1:provision",
+      "law": "urn:cces:test:revision1:law",
+      "run": "run1",
+      "wage": 60000,
+      "amount": 240000,
+      "revision": "revision1"
+    }
+  },
+  "run2_trace": {
+    "file": "fixtures/run2_asserted.owl",
+    "expected": [
+      [
+        "urn:cces:test:revision1:c0",
+        "https://example.org/viecce.owl#AdministrativeCost"
+      ]
+    ],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:revision1:c0"
+    ],
+    "trace": {
+      "estimate": "urn:cces:test:revision1:run2",
+      "component": "urn:cces:test:revision1:c0",
+      "provision": "urn:cces:test:revision1:provision",
+      "law": "urn:cces:test:revision1:law",
+      "run": "run2",
+      "wage": 80000,
+      "amount": 320000,
+      "revision": "revision1"
+    }
+  },
+  "revision_before": {
+    "file": "fixtures/revision_before.owl",
+    "expected": [
+      [
+        "urn:cces:test:stable_revision:c0",
+        "https://example.org/viecce.owl#InvestmentCost"
+      ]
+    ],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:stable_revision:c0"
+    ]
+  },
+  "revision_after": {
+    "file": "fixtures/revision_after.owl",
+    "expected": [],
+    "inconsistent": false,
+    "components": [
+      "urn:cces:test:stable_revision:c0"
+    ]
+  }
+}

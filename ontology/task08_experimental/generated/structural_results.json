@@ -1,0 +1,23 @@
+{
+  "passed": 14,
+  "tests": [
+    "schema_and_archive",
+    "rule_matching_admin",
+    "rule_matching_investment",
+    "rule_matching_fee",
+    "rule_matching_multi",
+    "rule_matching_missing",
+    "rule_matching_insufficient",
+    "rule_matching_cross_component",
+    "rule_matching_wrong_procedure",
+    "rule_matching_conflict",
+    "rule_matching_revision_removed",
+    "revision_and_trace_roundtrip",
+    "asserted_revision_identity_and_recompute",
+    "multiple_obligations_scope"
+  ],
+  "source_sha256": "3236f7c57edaa0b549e2dbd2bd9b1acc0263abf327c4ce64e98b5b30d2c656f9",
+  "schema_triples": 426,
+  "archive_triples": 598,
+  "reasoner_status": "NOT_RUN"
+}

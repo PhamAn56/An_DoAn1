@@ -1,0 +1,4 @@
+property,domain,range,decision
+costBasisDocument,CostComponent,Document,APPROVED
+costBasisAction,CostComponent,AdministrativeAction,APPROVED
+estimatesComponent,CostEstimate,CostComponent,APPROVED

@@ -1,0 +1,29 @@
+{
+  "ontology_iri": "https://example.org/cces/ontology",
+  "namespace": "https://example.org/cces/ontology#",
+  "schema_version": "1.0.0",
+  "passed": 14,
+  "tests": [
+    "schema_and_archive",
+    "rule_matching_admin",
+    "rule_matching_investment",
+    "rule_matching_fee",
+    "rule_matching_multi",
+    "rule_matching_missing",
+    "rule_matching_insufficient",
+    "rule_matching_cross_component",
+    "rule_matching_wrong_procedure",
+    "rule_matching_conflict",
+    "rule_matching_revision_removed",
+    "revision_and_trace_roundtrip",
+    "asserted_revision_identity_and_recompute",
+    "multiple_obligations_scope"
+  ],
+  "source_sha256": "6253ea27cc0bb4c6b2b5676d838a46b038e2bc4d7c60512bc832a42c12e38409",
+  "cces_tbox_sha256": "fbc98063017195aa6729044ef90aa8c11477ba72e08dddf199ee200c95cf7051",
+  "archive_sha256": "4793e029f5d848d2570ef3da7172299b96182dcb2e8e0ca9c1f1f007af9314cf",
+  "schema_triples": 433,
+  "archive_triples": 598,
+  "legacy_viecce_iris_in_tbox": 0,
+  "reasoner_status": "NOT_RUN"
+}
