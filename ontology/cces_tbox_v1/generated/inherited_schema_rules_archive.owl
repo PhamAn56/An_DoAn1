@@ -1,0 +1,1078 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+   xmlns:owl="http://www.w3.org/2002/07/owl#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+   xmlns:swrl="http://www.w3.org/2003/11/swrl#"
+>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#MonthlyFrequency">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#Frequency"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N06ea07b5a8994ad38afe7e12e16f606e">
+    <rdf:first rdf:nodeID="N09b27e47432049feb89442523701f748"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0b486a52dae343d9a90af6768db7650f">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N4e91049b13d84dfab33534a7a7038d75">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N40c210fbc87d44d1a7937681eb2c1e65"/>
+    <swrl:head rdf:nodeID="N0522ee300cff44778e1f0553d2dffc57"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nba2bca157a1f4c2ab6730fcd81ebb328">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N9056cad50a864af4a66f1daf98a78446">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#InvestmentObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nbf70bc6c76d14e4aa11b9914e1c5c065">
+    <rdf:first rdf:nodeID="N8be1417f42fe4a9697c0990e840e220f"/>
+    <rdf:rest rdf:nodeID="N06ea07b5a8994ad38afe7e12e16f606e"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb185e259e689463089693f296f953fa5">
+    <rdf:first rdf:nodeID="N61b9a5e3ef8546ea8944d778deff0a79"/>
+    <rdf:rest rdf:nodeID="Nf64d929cb7b44780bb9698921111a33c"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N010aa4e9f64b4fbd907681e20e1a1eca">
+    <rdf:first rdf:nodeID="N4fb65463cabb44b392683544254bdd67"/>
+    <rdf:rest rdf:nodeID="N0574cb32f0fe42e38c2f66110ba56038"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc8f64e63c62141119515bd3f971ba37f">
+    <rdf:first rdf:nodeID="N91e1111d959b4263b974b57fd677eaef"/>
+    <rdf:rest rdf:nodeID="N3866c8918e6b441ea526edc3470b4a19"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#modelName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ExtractionRecord"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#Procedure">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#Organization">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#Subject"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#derivedFromProvision">
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#LegalProvision"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne98f019c446b4669855d754c0abd1c75">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N4b2bc9301fd247c8b8fa8eb152d4e2c7">
+    <rdf:first rdf:nodeID="N5cb165256ec641e4a604b1a5025647d9"/>
+    <rdf:rest rdf:nodeID="N97bc0de5a6e7444b82a1d2ed6748bd2c"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N320d20399d7846c58d35d31cf75dfb6d">
+    <rdf:first rdf:nodeID="N91fa0dd43dac4c2aa216e7f5cd7a37ad"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#hasCostEstimate">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#CostEstimate"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N4fb65463cabb44b392683544254bdd67">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd6f0e93d79f841c7994a70575be8c5ce">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#extractedBy">
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#ExtractionRecord"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N40c210fbc87d44d1a7937681eb2c1e65">
+    <rdf:first rdf:nodeID="N0b486a52dae343d9a90af6768db7650f"/>
+    <rdf:rest rdf:nodeID="Na380fb66f48d47d7bc16d779aff0af7e"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd78d6cf451784bada195a389d0a03573">
+    <rdf:first rdf:nodeID="N049dcf74eb154c4fb09bd6b4ad4f240d"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8f4e8ecb246048a8bda6986b65bf03f3">
+    <rdf:first rdf:resource="https://example.org/viecce.owl#FeeCost"/>
+    <rdf:rest rdf:nodeID="N55835e1869874477860d7d5e3d0d64c1"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nccb662f40daa45e5b320c217151ef056">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#PermitApplicationAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N1345b049f2564878adf24d860f469a24">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#RecordKeepingAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#CostParameter">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#InspectionObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#createsObligation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#LegalProvision"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#documentTitle">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#RegulatoryDocument"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N049dcf74eb154c4fb09bd6b4ad4f240d">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#ReportingAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N924035efa4a3494daacf8a553b6f34b9">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#OneTimeFrequency">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#Frequency"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N27eba5ed2aee4cd49812ef74bd858eb1">
+    <rdf:first rdf:nodeID="Nb3235ab4bfdb487fa1af400d83549a13"/>
+    <rdf:rest rdf:nodeID="N22a9bf5521744abb8a8dbda4b66db6ce"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#hasCostComponent">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#CostComponent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nee392eaa542c4e89bd612ce54f94b822">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#AdministrativeObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N455f4002f88e4c84ba210d3d44f87c7b">
+    <rdf:first rdf:nodeID="N9451479cdcee4f2084f4898fcb22b8a4"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Na093d5ae8c2842a38d3288bfdd845e82">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#InvestmentAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#serviceCost">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostParameter"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N61b9a5e3ef8546ea8944d778deff0a79">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#managedBy">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#GovernmentAgency"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#informalAmount">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostParameter"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N5367513d813c4d2597c1a6270ce3d0e7">
+    <rdf:first rdf:nodeID="N5fe4997297874228afa51f75ec65df35"/>
+    <rdf:rest rdf:nodeID="N7b954c285b6a488cb16658c32cfde2f8"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nbf3d2abf82d947ab97837ce8ab4da9ef">
+    <rdf:first rdf:nodeID="Nd7c2d377aa3d4de691622f343791351a"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N16eae356f7b54a3e8a4ce4dba2e18e2e">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#AdministrativeObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N5fe4997297874228afa51f75ec65df35">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ned4f0c27951d47a28bf0ce63d61e5e95">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N7a163e932bc149c385b76167ef9d6b35"/>
+    <swrl:head rdf:nodeID="Nfb062a4765da437a8c7e93542cc1fe50"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8db570da81aa4add98ac5f0198d82662">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#FeeObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb3235ab4bfdb487fa1af400d83549a13">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd57d16cb15434fbc9c3966974ca94e40">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#FeePaymentAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#PermitApplicationAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nfa5e4147380a48fe81d2d0120157f0c3">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3892ca26a00c486da9c4cad26cb18e9c">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#InspectionAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc2c7c154821e476d98816e0d0ea04636">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="Nc8f64e63c62141119515bd3f971ba37f"/>
+    <swrl:head rdf:nodeID="Ndc70b8f705844a2f92fd50194453caa1"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#annualCostAmount">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostEstimate"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#InformalObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nad4a02a4f4c64efdad69d5bf1b7d92e7">
+    <rdf:first rdf:nodeID="N20d0dac79a25444793b54ff01fe86fc5"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3dbc774f60b349118120f0e28ffe2673">
+    <rdf:first rdf:nodeID="N16eae356f7b54a3e8a4ce4dba2e18e2e"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#ComplianceObligation">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#hourlyWage">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostParameter"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#hasSubmissionMethod">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#SubmissionMethod"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N9451479cdcee4f2084f4898fcb22b8a4">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#AdministrativeObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0233df89f7fa47129a4b9b64b6672feb">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#AdministrativeObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N4c6bee8043cd46e68799f1a0be2fdaee">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="Nc7eb8bc7f08047b1be75613038f5d795"/>
+    <swrl:head rdf:nodeID="Nf3e4756a6d9f45059fbb5803960f86ce"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0574cb32f0fe42e38c2f66110ba56038">
+    <rdf:first rdf:nodeID="Nb586fd2d04014c7283bddbe859db1850"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nce8b79862885403a84d19a176f11200f">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N02c158ceb16f44d6929623be7602921b"/>
+    <swrl:head rdf:nodeID="N191a6e0692ca419faa015bc31291d543"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Na380fb66f48d47d7bc16d779aff0af7e">
+    <rdf:first rdf:nodeID="Nf3a2f4dcd77741eaac8794efaba6fdfd"/>
+    <rdf:rest rdf:nodeID="Nd78d6cf451784bada195a389d0a03573"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#FeePaymentAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nf238e0b187ff4ff48e9bc4c73426d12b">
+    <rdf:first rdf:nodeID="N112b3cdb6d01443290883ee91949ad6d"/>
+    <rdf:rest rdf:nodeID="Nb2fbf392e7a747f1948092293f56f30f"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#onceCostAmount">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostEstimate"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N97bc0de5a6e7444b82a1d2ed6748bd2c">
+    <rdf:first rdf:nodeID="N1345b049f2564878adf24d860f469a24"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#FeeCost">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#CostComponent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N2cba8a860ec94d2ea2bcbba7ab97e087">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#PermitObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb586fd2d04014c7283bddbe859db1850">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#TrainingAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#ReportingObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Na02ff34364eb49d89e54791990a00604">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="Nd2f1bc72910e4b0284d42a7dbfbf287b"/>
+    <swrl:head rdf:nodeID="Nee6a7012f92046f39c83a7529438f556"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3cadfec00c9f4b148e7afc2e2f5e91f0">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#AdministrativeObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne0b63d4d504a4cb5bd016538539a5edb">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N611eb5fa40f64085b5cfa7a8ee45326a"/>
+    <swrl:head rdf:nodeID="N3dbc774f60b349118120f0e28ffe2673"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N44b1d68d328b48e79b6b503350884b61">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#containsProvision">
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#LegalProvision"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#RegulatoryDocument"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N9bd2df84f75440719b71c81a0e907bab">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#PermitApplicationAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd98680882fe94724a7c471e7f547b800">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#InformalCost">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#CostComponent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N30d4f167b82c4d7698e02d79e4fa46e8">
+    <rdf:first rdf:nodeID="N9e0987b5e2f6449881f46d1967a65b62"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb2fbf392e7a747f1948092293f56f30f">
+    <rdf:first rdf:nodeID="Na093d5ae8c2842a38d3288bfdd845e82"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N22a9bf5521744abb8a8dbda4b66db6ce">
+    <rdf:first rdf:nodeID="Nccb662f40daa45e5b320c217151ef056"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N644f649494474deca48557629488e85a">
+    <rdf:first rdf:nodeID="N4e41842a05ad4c58838f13df07813042"/>
+    <rdf:rest rdf:nodeID="Nf238e0b187ff4ff48e9bc4c73426d12b"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nbff4994792c340949b12aa32c4b68943">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#feeAmount">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostParameter"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N81e7d169a8b240998ddca3f7e8f56d75">
+    <rdf:first rdf:nodeID="Nb3a85ef472574f1c8e272e9c3523df50"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc4e72d8eb93c49fca9c41ecf64701405">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc9b9dfaa2f2b428e9220cbb8451338a0">
+    <rdf:rest rdf:nodeID="N8f4e8ecb246048a8bda6986b65bf03f3"/>
+    <rdf:first rdf:resource="https://example.org/viecce.owl#InvestmentCost"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N9b18d62249224220b061a05f90850932">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#usesDocument"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#d"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#FilingObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#CostEstimate">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N1cbdeab7632a46499db710a41f31eb74">
+    <rdf:first rdf:nodeID="N924035efa4a3494daacf8a553b6f34b9"/>
+    <rdf:rest rdf:nodeID="Nad4a02a4f4c64efdad69d5bf1b7d92e7"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#documentNumber">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#RegulatoryDocument"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#hasFrequency">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#Frequency"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd01518d712f6454586691b7c2d3c180e">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8be1417f42fe4a9697c0990e840e220f">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nef95fd4c82794816900005da0fb02cd9">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#FilingAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Neebcf679da5c4732aac08aa26dbe9f87">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="Nc196155aa26a433bbe6daeb7fd095ad5"/>
+    <swrl:head rdf:nodeID="N30d4f167b82c4d7698e02d79e4fa46e8"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N5cb165256ec641e4a604b1a5025647d9">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N72c4ac6a992e478f8c97cd6954ca0045">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#FilingObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N91fa0dd43dac4c2aa216e7f5cd7a37ad">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#AdministrativeObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#usesCostParameter">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostEstimate"/>
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#CostParameter"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:swrl#p">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Variable"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#usesDocument">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#Document"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N323c592b7be74b7da1fc2284e9dbb379">
+    <rdf:first rdf:nodeID="Ne3171d60fe7248d38f3962eb2b7583d2"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#LegalRiskObligation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceActivityType"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N41dc22689d474c01aa36cfb913a4d41a">
+    <rdf:first rdf:nodeID="Nb9fec3aecd6d4ea8b3e6fafb4eb0a364"/>
+    <rdf:rest rdf:nodeID="N4841a9cad23543f78e3a566a293b6f35"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nfb062a4765da437a8c7e93542cc1fe50">
+    <rdf:first rdf:nodeID="N8db570da81aa4add98ac5f0198d82662"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N9185accbd027415ca635985e404c1f61">
+    <rdf:first rdf:nodeID="N9056cad50a864af4a66f1daf98a78446"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nf18fb9f168994f9bae18f9d743a8539b">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+    <owl:members rdf:nodeID="N78af16bf3ae6465bbdafd119580b645f"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N9f5e934f00b148c290227803f5c93565">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#AdministrativeObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N112b3cdb6d01443290883ee91949ad6d">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:swrl#a">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Variable"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N286c54df25724702af4fe32b84eea4a5">
+    <rdf:first rdf:nodeID="N3892ca26a00c486da9c4cad26cb18e9c"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#PermitObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#costAmount">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostEstimate"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N20d0dac79a25444793b54ff01fe86fc5">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#RegistrationAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N919753d3ccdc4a8ba67b4adfaa232954">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N611eb5fa40f64085b5cfa7a8ee45326a">
+    <rdf:first rdf:nodeID="Nb6ed8fac77994fbebefe5a7dbc130b6c"/>
+    <rdf:rest rdf:nodeID="Nda6179b0b2624373a2a68fe381a982fc"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#isImpactful">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N67641d56144648eaa2d8d3b52ccd7978">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N5367513d813c4d2597c1a6270ce3d0e7"/>
+    <swrl:head rdf:nodeID="Ne3436016325940f2b20c3443d3d52ea4"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#FeeObligation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceActivityType"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nf64d929cb7b44780bb9698921111a33c">
+    <rdf:first rdf:nodeID="N2a42107fbb2842148b5dffad1b7b86c6"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nfb43181134564464a7101ff25359fa59">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#ExtractionRecord">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nf3a2f4dcd77741eaac8794efaba6fdfd">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/viecce.owl#hasAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+    <swrl:argument2 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#preparationTimeHours">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostParameter"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#Individual">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#Subject"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N75a47e74132c4e4d879ae5aeb0eb53ac">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#AdministrativeObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N9e0987b5e2f6449881f46d1967a65b62">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#RegistrationObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nff6755e424174be0afc5f62a6f93cabe">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#AdministrativeObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#AdministrativeCost">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#CostComponent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ndc70b8f705844a2f92fd50194453caa1">
+    <rdf:first rdf:nodeID="N7e98355b7b844b47b3a357611568de07"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nda6179b0b2624373a2a68fe381a982fc">
+    <rdf:first rdf:nodeID="Nd6f0e93d79f841c7994a70575be8c5ce"/>
+    <rdf:rest rdf:nodeID="Nbf3d2abf82d947ab97837ce8ab4da9ef"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#AdministrativeObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#investmentAmount">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostParameter"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N4e41842a05ad4c58838f13df07813042">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc7eb8bc7f08047b1be75613038f5d795">
+    <rdf:first rdf:nodeID="Nd3188b5a63984bcfb3c3777f43803c79"/>
+    <rdf:rest rdf:nodeID="N8db12b18bdfd4ee49b2eed4baf08fbe8"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N09b27e47432049feb89442523701f748">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#FilingAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nbc4e023e8a5749e4930ff4151fc33832">
+    <rdf:first rdf:nodeID="Nd57d16cb15434fbc9c3966974ca94e40"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0390dad512924ea4b8533ff0f2e4cecb">
+    <rdf:first rdf:resource="https://example.org/viecce.owl#InformalCost"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#CostComponent">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N55835e1869874477860d7d5e3d0d64c1">
+    <rdf:rest rdf:nodeID="N0390dad512924ea4b8533ff0f2e4cecb"/>
+    <rdf:first rdf:resource="https://example.org/viecce.owl#LegalRiskCost"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nae0fff16e23e4e6dabe613ea976efe30">
+    <rdf:first rdf:nodeID="Nd01518d712f6454586691b7c2d3c180e"/>
+    <rdf:rest rdf:nodeID="N200ffb3ccb8947e2979a021abf00fcb4"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N4841a9cad23543f78e3a566a293b6f35">
+    <rdf:first rdf:nodeID="N9b18d62249224220b061a05f90850932"/>
+    <rdf:rest rdf:nodeID="N323c592b7be74b7da1fc2284e9dbb379"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd3188b5a63984bcfb3c3777f43803c79">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#AnnualFrequency">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#Frequency"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#calculationFormula">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostEstimate"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N7b954c285b6a488cb16658c32cfde2f8">
+    <rdf:first rdf:nodeID="Nbff4994792c340949b12aa32c4b68943"/>
+    <rdf:rest rdf:nodeID="N7ec4f264c4e544fcb0ce2b7b2d0fe464"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#SubmissionMethod">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#Frequency">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N1541bf51ff124a26a4439e3bee39f7c9">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="Na2bd26fdeb35437d82d9017b9b49bc92"/>
+    <swrl:head rdf:nodeID="N70d4a19a708f4169bc273516894d8065"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nbf5eaf4cd56a4bceac1e6532b20bfd50">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#InspectionAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nae90084a8b604a8fa940623ab8f4f193">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#ReportingObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0522ee300cff44778e1f0553d2dffc57">
+    <rdf:first rdf:nodeID="Nae90084a8b604a8fa940623ab8f4f193"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb3a85ef472574f1c8e272e9c3523df50">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#DisclosureAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N91f013e859024bfeaf72750a74983484">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N437e69aa86a848b593073e2446bc4c50"/>
+    <swrl:head rdf:nodeID="N18e74e48c22740909c37e7f90ff459ca"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd78693d94b9b4c49a259796492b10ce0">
+    <rdf:first rdf:nodeID="Nba2bca157a1f4c2ab6730fcd81ebb328"/>
+    <rdf:rest rdf:nodeID="Nbf70bc6c76d14e4aa11b9914e1c5c065"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb6ed8fac77994fbebefe5a7dbc130b6c">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N191a6e0692ca419faa015bc31291d543">
+    <rdf:first rdf:nodeID="N75a47e74132c4e4d879ae5aeb0eb53ac"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#RecordKeepingAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#RegulatoryDocument">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N94b3d860c4f441b59696cae0a4f9989e">
+    <rdf:first rdf:nodeID="Nbf5eaf4cd56a4bceac1e6532b20bfd50"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#currency">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostEstimate"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#Enterprise">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#Subject"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N02c158ceb16f44d6929623be7602921b">
+    <rdf:first rdf:nodeID="N697d26ee1af24ba78868264c69b3e849"/>
+    <rdf:rest rdf:nodeID="N4b2bc9301fd247c8b8fa8eb152d4e2c7"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N70d4a19a708f4169bc273516894d8065">
+    <rdf:first rdf:nodeID="N2cba8a860ec94d2ea2bcbba7ab97e087"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#hasAction">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N2c9bebf9785e459fb11b579f4781278d">
+    <rdf:first rdf:nodeID="Nc4e72d8eb93c49fca9c41ecf64701405"/>
+    <rdf:rest rdf:nodeID="N286c54df25724702af4fe32b84eea4a5"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N4a5474295a4d4f00b4ac44db53acb7df">
+    <rdf:first rdf:nodeID="Ne98f019c446b4669855d754c0abd1c75"/>
+    <rdf:rest rdf:nodeID="Nbc4e023e8a5749e4930ff4151fc33832"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nfe55770e4e264befa2f05e1d57fd957c">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N644f649494474deca48557629488e85a"/>
+    <swrl:head rdf:nodeID="N9185accbd027415ca635985e404c1f61"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#TrainingAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8db12b18bdfd4ee49b2eed4baf08fbe8">
+    <rdf:first rdf:nodeID="Nd98680882fe94724a7c471e7f547b800"/>
+    <rdf:rest rdf:nodeID="N81e7d169a8b240998ddca3f7e8f56d75"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nf3e4756a6d9f45059fbb5803960f86ce">
+    <rdf:first rdf:nodeID="Nee392eaa542c4e89bd612ce54f94b822"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#travelTimeHours">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostParameter"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N697d26ee1af24ba78868264c69b3e849">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N57e94e3742cc4ae2b35a2eced489e21c">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#provisionCode">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#LegalProvision"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N538964b9695a4407bd83867b81b88a09">
+    <rdf:first rdf:nodeID="Nfa5e4147380a48fe81d2d0120157f0c3"/>
+    <rdf:rest rdf:nodeID="Nae0fff16e23e4e6dabe613ea976efe30"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#LegalRiskCost">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#CostComponent"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd2f1bc72910e4b0284d42a7dbfbf287b">
+    <rdf:first rdf:nodeID="N879a4c75f47746bf88453869110bb4ac"/>
+    <rdf:rest rdf:nodeID="N010aa4e9f64b4fbd907681e20e1a1eca"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nee6a7012f92046f39c83a7529438f556">
+    <rdf:first rdf:nodeID="Nff6755e424174be0afc5f62a6f93cabe"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Na2bd26fdeb35437d82d9017b9b49bc92">
+    <rdf:first rdf:nodeID="N57e94e3742cc4ae2b35a2eced489e21c"/>
+    <rdf:rest rdf:nodeID="N27eba5ed2aee4cd49812ef74bd858eb1"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#frequencyPerYear">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#Frequency"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N2a42107fbb2842148b5dffad1b7b86c6">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#RegistrationAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#RegistrationObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N879a4c75f47746bf88453869110bb4ac">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#InvestmentObligation">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#ComplianceActivityType"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#riskAmount">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#CostParameter"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb9fec3aecd6d4ea8b3e6fafb4eb0a364">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#AdHocFrequency">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#Frequency"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#Hybrid">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#Subject"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#FilingAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N1af3a09b2e514f50878318f3d0866bd0">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#justificationText">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ExtractionRecord"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne3436016325940f2b20c3443d3d52ea4">
+    <rdf:first rdf:nodeID="N72c4ac6a992e478f8c97cd6954ca0045"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N91e1111d959b4263b974b57fd677eaef">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#QuarterlyFrequency">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#Frequency"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb2d70e90cd364ecc8815d0ddca84800d">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="Nd78693d94b9b4c49a259796492b10ce0"/>
+    <swrl:head rdf:nodeID="N320d20399d7846c58d35d31cf75dfb6d"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd7c2d377aa3d4de691622f343791351a">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#ReportingAction"/>
+    <swrl:argument1 rdf:resource="urn:swrl#a"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#GovernmentAgency">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#Subject"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N7e98355b7b844b47b3a357611568de07">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#InspectionObligation"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#Subject">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc196155aa26a433bbe6daeb7fd095ad5">
+    <rdf:first rdf:nodeID="N8890d7d9833c46af9c2d6ee6960c5bbe"/>
+    <rdf:rest rdf:nodeID="Nb185e259e689463089693f296f953fa5"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N437e69aa86a848b593073e2446bc4c50">
+    <rdf:first rdf:nodeID="N919753d3ccdc4a8ba67b4adfaa232954"/>
+    <rdf:rest rdf:nodeID="N1cbdeab7632a46499db710a41f31eb74"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#Document">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N7a163e932bc149c385b76167ef9d6b35">
+    <rdf:first rdf:nodeID="N1af3a09b2e514f50878318f3d0866bd0"/>
+    <rdf:rest rdf:nodeID="N4a5474295a4d4f00b4ac44db53acb7df"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N68bcc71eabc74d148f9b3ccacba8a006">
+    <rdf:first rdf:nodeID="Nfb43181134564464a7101ff25359fa59"/>
+    <rdf:rest rdf:nodeID="N2c9bebf9785e459fb11b579f4781278d"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#LegalProvision">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N7ec4f264c4e544fcb0ce2b7b2d0fe464">
+    <rdf:first rdf:nodeID="Nef95fd4c82794816900005da0fb02cd9"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N174cb12d37c446e8ab34b90d83914b98">
+    <rdf:first rdf:nodeID="N0233df89f7fa47129a4b9b64b6672feb"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#InvestmentAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd627cf33d21b4edda914cf5c5a0d0f2f">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N41dc22689d474c01aa36cfb913a4d41a"/>
+    <swrl:head rdf:nodeID="Nc65edf0d7f584a23a257b31b134221af"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#InspectionAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#DisclosureAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N18e74e48c22740909c37e7f90ff459ca">
+    <rdf:first rdf:nodeID="N9f5e934f00b148c290227803f5c93565"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#RegistrationAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ncdeddc106a3f4d60aa856c0f4ad5f9f9">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N538964b9695a4407bd83867b81b88a09"/>
+    <swrl:head rdf:nodeID="N455f4002f88e4c84ba210d3d44f87c7b"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#ComplianceActivityType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne3171d60fe7248d38f3962eb2b7583d2">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Document"/>
+    <swrl:argument1 rdf:resource="urn:swrl#d"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#hasSubject">
+    <rdfs:domain rdf:resource="https://example.org/viecce.owl#ComplianceObligation"/>
+    <rdfs:range rdf:resource="https://example.org/viecce.owl#Subject"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#AdministrativeAction">
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#InvestmentCost">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#CostComponent"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N200ffb3ccb8947e2979a021abf00fcb4">
+    <rdf:first rdf:nodeID="N9bd2df84f75440719b71c81a0e907bab"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nda423915072048fbbb7abd9e1d388263">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N68bcc71eabc74d148f9b3ccacba8a006"/>
+    <swrl:head rdf:nodeID="N174cb12d37c446e8ab34b90d83914b98"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:swrl#d">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Variable"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N78af16bf3ae6465bbdafd119580b645f">
+    <rdf:first rdf:resource="https://example.org/viecce.owl#AdministrativeCost"/>
+    <rdf:rest rdf:nodeID="Nc9b9dfaa2f2b428e9220cbb8451338a0"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/viecce.owl#ReportingAction">
+    <rdfs:subClassOf rdf:resource="https://example.org/viecce.owl#AdministrativeAction"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8890d7d9833c46af9c2d6ee6960c5bbe">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/viecce.owl#Procedure"/>
+    <swrl:argument1 rdf:resource="urn:swrl#p"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3866c8918e6b441ea526edc3470b4a19">
+    <rdf:first rdf:nodeID="N44b1d68d328b48e79b6b503350884b61"/>
+    <rdf:rest rdf:nodeID="N94b3d860c4f441b59696cae0a4f9989e"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc65edf0d7f584a23a257b31b134221af">
+    <rdf:first rdf:nodeID="N3cadfec00c9f4b148e7afc2e2f5e91f0"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+</rdf:RDF>

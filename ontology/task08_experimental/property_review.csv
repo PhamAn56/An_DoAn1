@@ -1,0 +1,30 @@
+﻿property,domain,range,experiment_decision,review_note,reasoner_effect
+costBasisDocument,CostComponent,Document,CORE_RULE,Join same document in Procedure and component; C01.,Rule atom
+costBasisAction,CostComponent,AdministrativeAction,CORE_RULE,Join same action in Procedure and component; C02.,Rule atom
+estimatesComponent,CostEstimate,CostComponent,CORE,Trace estimate to stable component; no inference rule uses it.,OWL domain/range typing only; no direct cost rule
+versionId,LegalProvision,string,CORE,Scope queries and distinct provision URIs; not a substitute for unique identifier.,OWL domain/range typing only; no direct cost rule
+provisionText,LegalProvision,string,CORE,Source text as supplied; legal text fidelity requires separate review.,OWL domain/range typing only; no direct cost rule
+legalReference,LegalProvision,string,CORE,Human-readable legal citation; use URI of source provision for navigation.,OWL domain/range typing only; no direct cost rule
+provisionStatus,LegalProvision,string,CORE,Application filter; not OWL negation or automatic repeal reasoning.,OWL domain/range typing only; no direct cost rule
+sourceURL,RegulatoryDocument,anyURI,CORE,Source document reference; xsd:anyURI is not evidence that URL is accessible.,OWL domain/range typing only; no direct cost rule
+deadline,ComplianceObligation,string,KEEP,Text preserves relative deadlines; no automatic temporal reasoning.,OWL domain/range typing only; no direct cost rule
+legalConditionText,ComplianceObligation,string,CORE,Text scoped to obligation; applicability reviewed by Analyst.,OWL domain/range typing only; no direct cost rule
+actionText,AdministrativeAction,string,KEEP,Preserve extracted action wording separate from class.,OWL domain/range typing only; no direct cost rule
+subjectText,Subject,string,KEEP,Preserve actor wording; not identity or deduplication key.,OWL domain/range typing only; no direct cost rule
+evidenceText,CostComponent,string,CORE,"Component-specific evidence quotation; validate against provision, not a cost label.",OWL domain/range typing only; no direct cost rule
+officialFeeVND,CostComponent,decimal,CORE_RULE,Only verified positive official legal fee; decimal; unknown omitted; not scenario feeAmount.,Rule atom
+affectedEntities,CostParameter,nonNegativeInteger,CORE,Snapshot population; non-negative integer; missing omitted; zero only if evidenced.,OWL domain/range typing only; no direct cost rule
+parameterSource,CostParameter,string,CORE,Snapshot provenance; per-field provenance may require separate parameter nodes/DB metadata.,OWL domain/range typing only; no direct cost rule
+parameterType,CostParameter,string,KEEP,Provenance category; validate allowed values in Python/DB.,OWL domain/range typing only; no direct cost rule
+parameterNotes,CostParameter,string,KEEP,Assumptions and unit notes; not machine-enforced provenance.,OWL domain/range typing only; no direct cost rule
+frequencyUsed,CostParameter,decimal,CORE,Actual frequency used in calculation snapshot; not default 1 for missing.,OWL domain/range typing only; no direct cost rule
+calculationRunId,CostEstimate,string,CORE,"Reference to Application DB, not an OWL class.",OWL domain/range typing only; no direct cost rule
+analysisRunId,ExtractionRecord,string,KEEP,ExtractionRecord references DB analysis; no duplicate run state.,OWL domain/range typing only; no direct cost rule
+knowledgeRevisionId,CostEstimate,string,CORE,Estimate reference to immutable revision; graph storage index in DB.,OWL domain/range typing only; no direct cost rule
+promptVersion,ExtractionRecord,string,KEEP,Extraction provenance; no reasoning role.,OWL domain/range typing only; no direct cost rule
+extractionRunId,ExtractionRecord,string,KEEP_REVIEW,"Could overlap analysisRunId; retain experiment, confirm separate extraction attempt ID with DB.",OWL domain/range typing only; no direct cost rule
+calculationStatus,CostEstimate,string,CORE,Application status; missing and unresolved distinct from no cost; not inferred by absence.,OWL domain/range typing only; no direct cost rule
+calculationBasis,CostEstimate,string,CORE,"Unit, per-event, recurring, scenario; no automatic arithmetic.",OWL domain/range typing only; no direct cost rule
+formulaVersion,CostEstimate,string,KEEP,"Reproducibility, distinguish formula version from calculationFormula.",OWL domain/range typing only; no direct cost rule
+includeInCostCalculation,CostComponent,boolean,CORE,Reviewed aggregation decision; never infer from ground truth label; no rule uses it.,OWL domain/range typing only; no direct cost rule
+extractionDecision,ExtractionRecord,boolean,KEEP_REVIEW,ExtractionRecord classifier output vs isImpactful on obligation; avoid contradictory duplicate authorities.,OWL domain/range typing only; no direct cost rule

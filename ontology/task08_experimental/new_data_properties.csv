@@ -1,0 +1,27 @@
+﻿property,domain,range_xsd,decision
+versionId,LegalProvision,string,ADD proposed
+provisionText,LegalProvision,string,ADD proposed
+legalReference,LegalProvision,string,ADD proposed
+provisionStatus,LegalProvision,string,ADD proposed
+sourceURL,RegulatoryDocument,anyURI,ADD proposed
+deadline,ComplianceObligation,string,ADD proposed
+legalConditionText,ComplianceObligation,string,ADD proposed
+actionText,AdministrativeAction,string,ADD proposed
+subjectText,Subject,string,ADD proposed
+evidenceText,CostComponent,string,ADD proposed
+officialFeeVND,CostComponent,decimal,ADD proposed
+affectedEntities,CostParameter,nonNegativeInteger,ADD proposed
+parameterSource,CostParameter,string,ADD proposed
+parameterType,CostParameter,string,ADD proposed
+parameterNotes,CostParameter,string,ADD proposed
+frequencyUsed,CostParameter,decimal,ADD proposed
+calculationRunId,CostEstimate,string,ADD proposed
+analysisRunId,ExtractionRecord,string,ADD proposed
+knowledgeRevisionId,CostEstimate,string,ADD proposed
+promptVersion,ExtractionRecord,string,ADD proposed
+extractionRunId,ExtractionRecord,string,ADD proposed
+calculationStatus,CostEstimate,string,ADD proposed
+calculationBasis,CostEstimate,string,ADD proposed
+formulaVersion,CostEstimate,string,ADD proposed
+includeInCostCalculation,CostComponent,boolean,ADD proposed
+extractionDecision,ExtractionRecord,boolean,ADD proposed

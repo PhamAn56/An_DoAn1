@@ -1,0 +1,15 @@
+PASS schema_and_archive
+PASS rule_matching_admin
+PASS rule_matching_investment
+PASS rule_matching_fee
+PASS rule_matching_multi
+PASS rule_matching_missing
+PASS rule_matching_insufficient
+PASS rule_matching_cross_component
+PASS rule_matching_wrong_procedure
+PASS rule_matching_conflict
+PASS rule_matching_revision_removed
+PASS revision_and_trace_roundtrip
+PASS asserted_revision_identity_and_recompute
+PASS multiple_obligations_scope
+14 checks passed; actual Reasoner NOT RUN

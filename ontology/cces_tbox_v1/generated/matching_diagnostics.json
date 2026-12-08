@@ -1,0 +1,157 @@
+{
+  "admin": [
+    {
+      "component": "urn:cces:test:admin:c0",
+      "types": [
+        "https://example.org/cces/ontology#AdministrativeCost"
+      ],
+      "status": "CLASSIFIED"
+    }
+  ],
+  "investment": [
+    {
+      "component": "urn:cces:test:investment:c0",
+      "types": [
+        "https://example.org/cces/ontology#InvestmentCost"
+      ],
+      "status": "CLASSIFIED"
+    }
+  ],
+  "fee": [
+    {
+      "component": "urn:cces:test:fee:c0",
+      "types": [
+        "https://example.org/cces/ontology#FeeCost"
+      ],
+      "status": "CLASSIFIED"
+    }
+  ],
+  "multi": [
+    {
+      "component": "urn:cces:test:multi:c0",
+      "types": [
+        "https://example.org/cces/ontology#AdministrativeCost"
+      ],
+      "status": "CLASSIFIED"
+    },
+    {
+      "component": "urn:cces:test:multi:c1",
+      "types": [
+        "https://example.org/cces/ontology#InvestmentCost"
+      ],
+      "status": "CLASSIFIED"
+    },
+    {
+      "component": "urn:cces:test:multi:c2",
+      "types": [
+        "https://example.org/cces/ontology#FeeCost"
+      ],
+      "status": "CLASSIFIED"
+    }
+  ],
+  "missing": [
+    {
+      "component": "urn:cces:test:missing:c0",
+      "types": [],
+      "status": "UNRESOLVED"
+    }
+  ],
+  "insufficient": [
+    {
+      "component": "urn:cces:test:insufficient:c0",
+      "types": [],
+      "status": "UNRESOLVED"
+    },
+    {
+      "component": "urn:cces:test:insufficient:c1",
+      "types": [],
+      "status": "UNRESOLVED"
+    }
+  ],
+  "cross_component": [
+    {
+      "component": "urn:cces:test:cross_component:c0",
+      "types": [
+        "https://example.org/cces/ontology#AdministrativeCost"
+      ],
+      "status": "CLASSIFIED"
+    },
+    {
+      "component": "urn:cces:test:cross_component:c1",
+      "types": [
+        "https://example.org/cces/ontology#InvestmentCost"
+      ],
+      "status": "CLASSIFIED"
+    },
+    {
+      "component": "urn:cces:test:cross_component:c2",
+      "types": [
+        "https://example.org/cces/ontology#FeeCost"
+      ],
+      "status": "CLASSIFIED"
+    },
+    {
+      "component": "urn:cces:test:cross_component:c3",
+      "types": [],
+      "status": "UNRESOLVED"
+    }
+  ],
+  "wrong_procedure": [
+    {
+      "component": "urn:cces:test:wrong_procedure:c0",
+      "types": [],
+      "status": "UNRESOLVED"
+    }
+  ],
+  "conflict": [
+    {
+      "component": "urn:cces:test:conflict:c0",
+      "types": [
+        "https://example.org/cces/ontology#AdministrativeCost",
+        "https://example.org/cces/ontology#FeeCost"
+      ],
+      "status": "CONFLICT"
+    }
+  ],
+  "revision_removed": [
+    {
+      "component": "urn:cces:test:revision_removed:c0",
+      "types": [],
+      "status": "UNRESOLVED"
+    }
+  ],
+  "run1_trace": [
+    {
+      "component": "urn:cces:test:revision1:c0",
+      "types": [
+        "https://example.org/cces/ontology#AdministrativeCost"
+      ],
+      "status": "CLASSIFIED"
+    }
+  ],
+  "run2_trace": [
+    {
+      "component": "urn:cces:test:revision1:c0",
+      "types": [
+        "https://example.org/cces/ontology#AdministrativeCost"
+      ],
+      "status": "CLASSIFIED"
+    }
+  ],
+  "revision_before": [
+    {
+      "component": "urn:cces:test:stable_revision:c0",
+      "types": [
+        "https://example.org/cces/ontology#InvestmentCost"
+      ],
+      "status": "CLASSIFIED"
+    }
+  ],
+  "revision_after": [
+    {
+      "component": "urn:cces:test:stable_revision:c0",
+      "types": [],
+      "status": "UNRESOLVED"
+    }
+  ]
+}

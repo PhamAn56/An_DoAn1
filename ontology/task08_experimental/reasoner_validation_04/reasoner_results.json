@@ -1,0 +1,307 @@
+{
+  "status": "PASS",
+  "passed": 14,
+  "total": 14,
+  "owlready2_version": "0.47",
+  "cases": [
+    {
+      "case": "admin",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:admin:c0",
+          "types": [
+            "https://example.org/viecce.owl#AdministrativeCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:admin:c0",
+          "https://example.org/viecce.owl#AdministrativeCost"
+        ]
+      ],
+      "output_sha256": "7fcb700935105fc4050e3afea5e09bb44bf4aae672f4ebca767ac68fbcffc24e"
+    },
+    {
+      "case": "investment",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:investment:c0",
+          "types": [
+            "https://example.org/viecce.owl#InvestmentCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:investment:c0",
+          "https://example.org/viecce.owl#InvestmentCost"
+        ]
+      ],
+      "output_sha256": "a845c743196e03f832654cf44fe5b145750b2aba332670226ac36701abb1d57f"
+    },
+    {
+      "case": "fee",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:fee:c0",
+          "types": [
+            "https://example.org/viecce.owl#FeeCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:fee:c0",
+          "https://example.org/viecce.owl#FeeCost"
+        ]
+      ],
+      "output_sha256": "8690b217edaa8640ea1f3b2b0875f81b91238387ca0145d0fed2e25ab9fb28ca"
+    },
+    {
+      "case": "multi",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:multi:c0",
+          "types": [
+            "https://example.org/viecce.owl#AdministrativeCost"
+          ],
+          "status": "CLASSIFIED"
+        },
+        {
+          "component": "urn:cces:test:multi:c1",
+          "types": [
+            "https://example.org/viecce.owl#InvestmentCost"
+          ],
+          "status": "CLASSIFIED"
+        },
+        {
+          "component": "urn:cces:test:multi:c2",
+          "types": [
+            "https://example.org/viecce.owl#FeeCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:multi:c0",
+          "https://example.org/viecce.owl#AdministrativeCost"
+        ],
+        [
+          "urn:cces:test:multi:c1",
+          "https://example.org/viecce.owl#InvestmentCost"
+        ],
+        [
+          "urn:cces:test:multi:c2",
+          "https://example.org/viecce.owl#FeeCost"
+        ]
+      ],
+      "output_sha256": "0ed7e2c3ed78a3d8403e39ffceddab578154b1e23f410e2dc8a78285d6abfdd1"
+    },
+    {
+      "case": "missing",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:missing:c0",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [],
+      "output_sha256": "aa020fdde71b9e253f166cf40a48b3374b3430841aaa97a9bd0ceea917104d5c"
+    },
+    {
+      "case": "insufficient",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:insufficient:c0",
+          "types": [],
+          "status": "UNRESOLVED"
+        },
+        {
+          "component": "urn:cces:test:insufficient:c1",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [],
+      "output_sha256": "74b40dcb374ae270ed3d77dafac54624b770d4d9ea1ca8325d87480b1a88d0e5"
+    },
+    {
+      "case": "cross_component",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:cross_component:c0",
+          "types": [
+            "https://example.org/viecce.owl#AdministrativeCost"
+          ],
+          "status": "CLASSIFIED"
+        },
+        {
+          "component": "urn:cces:test:cross_component:c1",
+          "types": [
+            "https://example.org/viecce.owl#InvestmentCost"
+          ],
+          "status": "CLASSIFIED"
+        },
+        {
+          "component": "urn:cces:test:cross_component:c2",
+          "types": [
+            "https://example.org/viecce.owl#FeeCost"
+          ],
+          "status": "CLASSIFIED"
+        },
+        {
+          "component": "urn:cces:test:cross_component:c3",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:cross_component:c0",
+          "https://example.org/viecce.owl#AdministrativeCost"
+        ],
+        [
+          "urn:cces:test:cross_component:c1",
+          "https://example.org/viecce.owl#InvestmentCost"
+        ],
+        [
+          "urn:cces:test:cross_component:c2",
+          "https://example.org/viecce.owl#FeeCost"
+        ]
+      ],
+      "output_sha256": "83ab555650a673125767c5264b7600fa7afbc5a2d0cb637954c7c3e572826da6"
+    },
+    {
+      "case": "wrong_procedure",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:wrong_procedure:c0",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [],
+      "output_sha256": "44c93b018603435513260e31813272ee1052feb42a1dd9fae6a3a58aa3357816"
+    },
+    {
+      "case": "conflict",
+      "status": "PASS",
+      "result": "Expected OWL inconsistency detected by Pellet",
+      "classification_status": "REJECTED_INCONSISTENT"
+    },
+    {
+      "case": "revision_removed",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:revision_removed:c0",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [],
+      "output_sha256": "31e41d673b807531154c32891eadc74d5f4ba2a46d3ec4d3dfc70d2dc9171e03"
+    },
+    {
+      "case": "run1_trace",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:revision1:c0",
+          "types": [
+            "https://example.org/viecce.owl#AdministrativeCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:revision1:c0",
+          "https://example.org/viecce.owl#AdministrativeCost"
+        ]
+      ],
+      "output_sha256": "f5929ee1af252348a53a69d719730320683df2eac685fe4d031bb7172c837654"
+    },
+    {
+      "case": "run2_trace",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:revision1:c0",
+          "types": [
+            "https://example.org/viecce.owl#AdministrativeCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:revision1:c0",
+          "https://example.org/viecce.owl#AdministrativeCost"
+        ]
+      ],
+      "output_sha256": "ec279b69195bccae32858f757286e0f484dffb77a949a7e2671758a2aee540a4"
+    },
+    {
+      "case": "revision_before",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:stable_revision:c0",
+          "types": [
+            "https://example.org/viecce.owl#InvestmentCost"
+          ],
+          "status": "CLASSIFIED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [
+        [
+          "urn:cces:test:stable_revision:c0",
+          "https://example.org/viecce.owl#InvestmentCost"
+        ]
+      ],
+      "output_sha256": "7277e8db5867515d0c7f42539bf0f35071dacd64b9c50ab044c3a435c12c767c"
+    },
+    {
+      "case": "revision_after",
+      "status": "PASS",
+      "components": [
+        {
+          "component": "urn:cces:test:stable_revision:c0",
+          "types": [],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "result": "Exact expected materialized cost types after save and reopen",
+      "types": [],
+      "output_sha256": "e8ae9439a20c611ff7395cedb27f5c4b862abf568bc2891852db42ebfc3116da"
+    }
+  ],
+  "scope": "Synthetic fixture validation only; not dataset accuracy or system acceptance"
+}

@@ -1,0 +1,5 @@
+{
+  "status": "BLOCKED",
+  "reason": "No module named 'owlready2'",
+  "passed": 0
+}
