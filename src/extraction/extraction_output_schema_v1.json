@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CCES_LLM_Extraction_Output_v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "is_compliance_cost",
+    "justification",
+    "needs_context",
+    "cross_references",
+    "obligations"
+  ],
+  "properties": {
+    "is_compliance_cost": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "justification": {
+      "type": "string",
+      "minLength": 1
+    },
+    "needs_context": {
+      "type": "boolean"
+    },
+    "cross_references": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subjects",
+          "actions",
+          "frequency_raw",
+          "frequency_standard",
+          "documents",
+          "submission_methods",
+          "deadline",
+          "legal_conditions",
+          "official_fee_vnd",
+          "evidence_text",
+          "is_compliance_cost"
+        ],
+        "properties": {
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "raw",
+                "standard"
+              ],
+              "properties": {
+                "raw": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "standard": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "Enterprise",
+                    "GovernmentAgency",
+                    "Hybrid",
+                    "Individual",
+                    "Organization",
+                    null
+                  ]
+                }
+              }
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "raw",
+                "standard"
+              ],
+              "properties": {
+                "raw": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "standard": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "DisclosureAction",
+                    "FeePaymentAction",
+                    "FilingAction",
+                    "InspectionAction",
+                    "InvestmentAction",
+                    "PermitApplicationAction",
+                    "RecordKeepingAction",
+                    "RegistrationAction",
+                    "ReportingAction",
+                    "TrainingAction",
+                    null
+                  ]
+                }
+              }
+            }
+          },
+          "frequency_raw": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "frequency_standard": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "AdHocFrequency",
+              "AnnualFrequency",
+              "MonthlyFrequency",
+              "OneTimeFrequency",
+              "QuarterlyFrequency",
+              null
+            ]
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "submission_methods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "legal_conditions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "official_fee_vnd": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "evidence_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "is_compliance_cost": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "actor_role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "REGULATED_ENTITY",
+              "GOVERNMENT_ENFORCEMENT",
+              "MIXED",
+              null
+            ]
+          }
+        }
+      }
+    }
+  }
+}
