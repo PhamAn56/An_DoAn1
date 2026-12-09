@@ -80,8 +80,7 @@ CCES/
 │   └── input/                                  # [CCES_ACTIVE] Khu vực đặt dataset CCES chính thức (Legal_Compliance_Dataset_v2.xlsx — giữ cục bộ, chưa công khai khi chưa xác nhận)
 ├── ontology/                                   # [CCES_ACTIVE] Sản phẩm Task 08
 │   ├── cces_tbox_v1/                           # Ontology sản xuất v1.0.0, script build/test & bằng chứng Pellet
-│   ├── task08_experimental/                    # Bản thử nghiệm v0.3 được bảo toàn đối chiếu
-│   └── CCES_Task08_Final_Acceptance_v1.0.zip   # Gói đóng gói sản phẩm nghiệm thu Task 08
+│   └── task08_experimental/                    # Bản thử nghiệm v0.3 được bảo toàn đối chiếu
 ├── docs/
 │   ├── audit/                                  # [CCES_ACTIVE] Báo cáo audit nguồn VieCCE & Reuse Mapping
 │   └── DEPLOYMENT.md                           # [CCES_ACTIVE] Hướng dẫn môi trường cục bộ hiện hành

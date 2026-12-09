@@ -1,0 +1,76 @@
+{
+  "pilot_id": "task09_pilot_v1",
+  "workbook": "data/input/Legal_Compliance_Dataset_v2.xlsx",
+  "workbook_sha256": "00666de1721c65d73892851f0dc1da8c2bbd0e851ff3995ed840d2a05e0cf51b",
+  "planned_provider": "gemini",
+  "planned_model": "gemini-2.5-flash",
+  "model_env_var": "GEMINI_MODEL",
+  "temperature": 0.0,
+  "max_retries_per_provision": 2,
+  "provision_count": 10,
+  "max_total_api_requests": 30,
+  "cache_strategy": "Append-only per-key JSON cache in tmp/task09_pilot_cache/ keyed by SHA-256(provider, provision_id, version_id, source_text_hash, model, prompt_version, schema_version, context_hash, temperature); never committed to Git.",
+  "label_leakage_policy": "Selected strictly from Legal_Provisions source text & metadata. Zero fields from Data_Annotation or Cost_Parameters are passed to the prompt.",
+  "provisions": [
+    {
+      "provision_id": "V1_ND135_2_7_6_0",
+      "version_id": "V1_ND135",
+      "category": "Administrative obligation + mandatory documents + capacity condition",
+      "selection_reason": "Quy định nộp Thông báo Mẫu số 04 kèm hồ sơ thiết kế với điều kiện công suất 100 kW đến dưới 1.000 kW."
+    },
+    {
+      "provision_id": "V3_ND58_3_17_0_0",
+      "version_id": "V3_ND58_POST243",
+      "category": "Administrative registration + submission methods + conditional document",
+      "selection_reason": "Quy định thành phần hồ sơ đăng ký phát triển, điều kiện PCCC và hình thức nộp trực tuyến."
+    },
+    {
+      "provision_id": "V1_ND135_2_7_4_0",
+      "version_id": "V1_ND135",
+      "category": "Investment obligation + capacity threshold condition",
+      "selection_reason": "Nghĩa vụ trang bị thiết bị kết nối hệ thống thu thập, giám sát, điều khiển cho hệ thống từ 100 kW trở lên."
+    },
+    {
+      "provision_id": "V3_ND58_3_10_5_c",
+      "version_id": "V3_ND58_POST243",
+      "category": "Investment obligation (Zero-Export) + voltage & surplus condition",
+      "selection_reason": "Nghĩa vụ trang bị thiết bị bật tắt phát ngược đối với nguồn đấu nối trung áp trở lên không bán điện dư."
+    },
+    {
+      "provision_id": "V1_ND135_2_8_2_0",
+      "version_id": "V1_ND135",
+      "category": "Permit/fee-related obligation without explicit official_fee_vnd in decree",
+      "selection_reason": "Kiểm chứng xử lý nghĩa vụ đề nghị cấp giấy phép hoạt động điện lực khi Nghị định không nêu số tiền lệ phí cụ thể (official_fee_vnd phải là null, không mặc định 0)."
+    },
+    {
+      "provision_id": "V3_ND58_3_15_1_0",
+      "version_id": "V3_ND58_POST243",
+      "category": "Multiple obligations & distinct subjects (regulated entity vs government agency)",
+      "selection_reason": "Chứa đồng thời nghĩa vụ gửi thông báo trực tuyến của tổ chức/cá nhân (>=100 kW không đấu nối) và nghĩa vụ tổng hợp báo cáo hằng năm của UBND cấp xã."
+    },
+    {
+      "provision_id": "V3_ND58_3_15_456_0",
+      "version_id": "V3_ND58_POST243",
+      "category": "Multi-actor workflow + deadlines + applicability conditions",
+      "selection_reason": "Điều khoản dài có nhiều chủ thể, thời hạn 03/05/10 ngày làm việc và điều kiện phân nhánh."
+    },
+    {
+      "provision_id": "V2_ND58_3_15_1_0",
+      "version_id": "V2_ND58_PRE",
+      "category": "Cross-reference with insufficient standalone context",
+      "selection_reason": "Điều khoản chỉ dẫn chiếu sang khoản 1 Điều 12 Nghị định này; kiểm chứng cờ needs_context=true và cross_references."
+    },
+    {
+      "provision_id": "V1_ND135_1_3_1_0",
+      "version_id": "V1_ND135",
+      "category": "Likely No-Cost (legal definition)",
+      "selection_reason": "Giải thích thuật ngữ 'Điện mặt trời mái nhà', kiểm chứng nhận diện không phát sinh nghĩa vụ tuân thủ (is_compliance_cost=false, obligations=[])."
+    },
+    {
+      "provision_id": "V3_ND58_5_34a_0_0",
+      "version_id": "V3_ND58_POST243",
+      "category": "Government enforcement / ambiguous compliance-cost scope",
+      "selection_reason": "Trách nhiệm quản lý nhà nước, kiểm tra và báo cáo theo Mẫu số 07 của UBND cấp xã; kiểm chứng phân biệt actor_role=GOVERNMENT_ENFORCEMENT và REVIEW_REQUIRED."
+    }
+  ]
+}

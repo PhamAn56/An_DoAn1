@@ -45,7 +45,5 @@
   - `C03` yêu cầu `officialFeeVND > 0` (`xsd:decimal`) → các nghĩa vụ phí chưa xác định được mức phí chính thức (`fee_amount = Unknown`) vẫn được đánh dấu `UNRESOLVED` (không gán mức phí giả định).
   - **Quy tắc bất biến:** `UNRESOLVED` là trạng thái chẩn đoán chưa đủ căn cứ phân loại, **tuyệt đối không coi là `No Cost`**.
 
-## 6. Gói sản phẩm nghiệm thu Task 08
-- Tệp đóng gói nhỏ gọn (không chứa `.venv`, thư viện cài đặt, credential hay toàn bộ repo):
-  - `CCES/ontology/CCES_Task08_Final_Acceptance_v1.0.zip`
-- Chỉ chuyển sang **Task 09** sau khi nhận được xác nhận nghiệm thu từ người dùng.
+## 6. Trạng thái nghiệm thu Task 08
+- Task 08 đã được nghiệm thu trong phạm vi MVP; toàn bộ sản phẩm nguồn (`cces_tbox.owl`, `inherited_schema_rules_archive.owl`, fixtures, scripts, `reasoner_results.json` và logs) được quản lý trực tiếp qua GitHub tại `ontology/cces_tbox_v1/`. *(Gói ZIP đóng gói trùng lặp đã được loại bỏ theo chính sách quản lý phiên bản qua GitHub.)*

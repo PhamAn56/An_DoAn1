@@ -53,4 +53,6 @@
 - Prefer minimal virtual environments inside CCES (do not install heavy ML/baseline packages like `torch`, `transformers`, `pyvi` unless explicitly required; keep `owlready2==0.47` when running under OpenJDK 11).
 - Do not modify system-wide Python or Java installations without approval.
 - Do not call LLM APIs or run legacy `run_all.py` unless explicitly requested.
+- **Official Task Workflow:** `Implementation → Testing → Security Check → Commit & Push → Review → Acceptance`.
+- **Versioning & Artifacts:** Use GitHub (`PhamAn56/An_DoAn1`) for source code and approved deliverables; keep unapproved experimental outputs/datasets local in `.gitignore`'d paths (`tmp/`, `data/input/Legal_Compliance_Dataset_v2.xlsx`). From Task 12 onward, do **NOT** create Acceptance ZIP files automatically unless explicitly requested by the user.
 - Clearly distinguish verified facts, technical observations, and recommendations. Stop at task review gates and wait for explicit user approval before advancing to the next task.
