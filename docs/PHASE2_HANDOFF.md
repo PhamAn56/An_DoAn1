@@ -5,7 +5,7 @@
 > - **Task 09 (LLM Extraction):** **ĐÃ NGHIỆM THU MVP** (`29/29` offline tests PASS; 8 điều khoản Gemini thực tế `gemini-3.6-flash`).
 > - **Task 10 (KG Construction):** **ĐÃ NGHIỆM THU MVP** (`22/22` tests PASS; 3 isolated Draft KGs).
 > - **Task 11 (SWRL Reasoning Integration):** **ĐÃ NGHIỆM THU MVP** (checkpoint `39f416e`; Actual Pellet 2.3.1 `3/3 CONSISTENT`, `5 AdministrativeCost`, `2 InvestmentCost`, `0 FeeCost`, `1 UNRESOLVED`, `20/20` tests PASS).
-> - **Task 12 (Compliance Cost Engine & Parameter Binding):** **HOÀN THÀNH IMPLEMENTATION, TESTING & TECHNICAL PREVIEW**. Đang dừng tại **Task 12 Review & Acceptance**.
+> - **Task 12 (Compliance Cost Engine & Parameter Binding):** **HOÀN THÀNH IMPLEMENTATION, AUDIT FIXES (P01–P09), 14/14 TESTS PASS & TECHNICAL PREVIEW (`pilot_02`)**. Đang dừng tại **Task 12 Final Acceptance**.
 > - **Task 13 (Reporting & Traceability):** Chưa bắt đầu.
 
 ---
@@ -27,18 +27,19 @@ Kế thừa **VieCCE — Section 3.5 (Rule-based Compliance Cost Calculation, Eq
   - **Bốn trạng thái `result_status`:** `Complete`, `Partial`, `No Cost`, `Insufficient Data` (tách biệt khỏi `execution_status`; không tạo `CostEstimate` placeholder giá trị `0`).
   - **Snapshot tham số bất biến theo `CalculationRun`:** Tạo `ParamSnap_<version>_<run>_<hash>` và `Est_<version>_<run>_<hash>` riêng cho mỗi lần chạy (không dùng `GlobalParam_2026` mutable), truy vết đầy đủ `CostEstimate → CostComponent → Procedure → LegalProvision → RegulatoryDocument` và `CostEstimate → CostParameter`.
 - `src/cost_engine/run_pilot_preview.py` — Runner chạy Technical Preview trên 3 Inferred KG Task 11 (`tmp/task11_inferred_kg_pilot_03/` → `tmp/task12_cost_engine_pilot_01/`).
-- `tests/test_task12_cost_engine.py` — Bộ **8 hàm test (bao phủ toàn bộ 32 kịch bản bắt buộc) PASS** (`2.562s`).
+- `tests/test_task12_cost_engine.py` — Bộ **14 hàm test (`unittest`) PASS** (`3.894s`), bao phủ toàn bộ 32 kịch bản cốt lõi và các failure-case regression cho **P01–P06** (empty confirmed KG không trả `No Cost`, không cộng gộp per-entity khác phạm vi áp dụng, provenance & conflict check cho KG-native `officialFeeVND`/`frequencyPerYear`, validation `allocation_rules`, `ParameterConfiguration` deep-frozen + canonical SHA-256, cross-file `analysis_run_id`/hash/target_uri/disjoint-class/formula/currency integrity).
+- `requirements-cces.txt` & `README.md` — Bổ sung manifest phụ thuộc tối thiểu đã kiểm chứng (`owlready2==0.47`, `rdflib==7.6.0`, `openpyxl==3.1.5`, `jsonschema==4.17.3`, `python-dotenv==1.2.4`) và hướng dẫn chạy test kèm điều kiện dữ liệu cục bộ.
 
 ---
 
-## 3. Kết quả Actual Pilot Technical Preview (`PREVIEW_UNCONFIRMED` — KHÔNG phải kết quả chính thức)
-Chạy tại `tmp/task12_cost_engine_pilot_01/` (đã gitignore, sử dụng tham số có căn cứ từ sheet `Cost_Parameters` cho các điều khoản có đúng 1 `CostComponent` đã phân loại):
+## 3. Kết quả Actual Pilot Technical Preview (`tmp/task12_cost_engine_pilot_02/`, `PREVIEW_UNCONFIRMED` — KHÔNG phải kết quả chính thức)
+*(Bảo toàn nguyên vẹn `tmp/task12_cost_engine_pilot_01/`; không chạy lại Gemini hay Pellet.)*
 
-| Phiên bản | Mode | `result_status` | Số `CostEstimate` | Tổng theo cơ sở tính (`VND`) | Các trường hợp chưa định lượng / cảnh báo |
+| Phiên bản | Mode | `result_status` | Số `CostEstimate` | Component-level estimates (`VND`) | Tổng hợp (`comparable_subtotals` / `non_aggregatable`) |
 |---|---|---|---:|---|---|
-| `V1_ND135` | `TECHNICAL_PREVIEW` | `Partial` | 1 | `PER_EVENT_PER_ENTITY\|PER_EVENT`: `320,000` (`V1_ND135_2_7_6_0__OBL_01`) | `V1_ND135_2_7_6_0` gắn `ALLOCATION_REQUIRED` (`Mẫu số 04` dùng chung `OBL_01..03`) + thiếu `f, N`; `V1_ND135_2_7_4_0` thiếu `investment_amount` (`Unknown`); `V1_ND135_2_8_2_0` `UNRESOLVED`; `V1_ND135_1_3_1_0` `FAILED` |
-| `V2_ND58_PRE` | `TECHNICAL_PREVIEW` | `Insufficient Data` | 0 | *(rỗng — không có `CostEstimate`)* | `V2_ND58_3_15_1_0` bị chặn thiếu context `Khoản 1 Điều 12` (không coi là `No Cost`) |
-| `V3_ND58_POST243` | `TECHNICAL_PREVIEW` | `Partial` | 2 | `PER_EVENT_PER_ENTITY\|PER_EVENT`: `660,000` (`V3_ND58_3_17_0_0`: `480,000` + `V3_ND58_3_15_1_0`: `180,000`) | Thiếu `f, N`; `V3_ND58_3_10_5_c` thiếu `investment_amount` (`Unknown`); `V3_ND58_3_15_456_0` (`OBL_01`, `OBL_04`) thiếu dòng `Cost_Parameters`; `V3_ND58_5_34a_0_0` `NOT_EXECUTED` |
+| `V1_ND135` | `TECHNICAL_PREVIEW` | `Partial` | 1 | `V1_ND135_2_7_6_0__OBL_01`: `320,000` (`PER_EVENT_PER_ENTITY`, `ALLOCATION_REQUIRED`) | `comparable_subtotals = {}`; `1` khoản `non_aggregatable` (`320,000`) |
+| `V2_ND58_PRE` | `TECHNICAL_PREVIEW` | `Insufficient Data` | 0 | *(rỗng — thiếu context `Khoản 1 Điều 12`, không phải `No Cost`)* | `comparable_subtotals = {}` |
+| `V3_ND58_POST243` | `TECHNICAL_PREVIEW` | `Partial` | 2 | `V3_ND58_3_17_0_0__OBL_01`: `480,000`; `V3_ND58_3_15_1_0__OBL_01`: `180,000` (`PER_EVENT_PER_ENTITY`) | `comparable_subtotals = {}`; **không cộng thành `660,000 VND`** do khác điều kiện áp dụng (`2` khoản `non_aggregatable`) |
 
 ---
 

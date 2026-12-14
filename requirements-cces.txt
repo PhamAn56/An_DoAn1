@@ -1,0 +1,9 @@
+# Verified minimal runtime dependencies for CCES MVP (Task 08–12)
+# Verified on Python 3.12.7 + OpenJDK 11.0.25 (Pellet 2.3.1 bundled with owlready2==0.47).
+# Do NOT upgrade owlready2 under OpenJDK 11; do NOT install torch/transformers for CCES MVP.
+owlready2==0.47
+rdflib==7.6.0
+pyparsing==3.3.3
+openpyxl==3.1.5
+jsonschema==4.17.3
+python-dotenv==1.2.4

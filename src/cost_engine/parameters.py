@@ -2,16 +2,20 @@
 
 Reads sheet `Cost_Parameters` (56 rows) from `Legal_Compliance_Dataset_v2.xlsx`
 without mutating the workbook. Preserves `Unknown` / empty as `None` (distinct
-from explicit numeric `0`), validates units/currency/conflicts, and mirrors the
-Phase 1 ERD `ParameterConfiguration` + `ParameterValue(target_uri, parameter_key)`.
+from explicit numeric `0`), validates units/currency/conflicts/allocation rules,
+deep-freezes configuration snapshots, and mirrors Phase 1 ERD
+`ParameterConfiguration` + `ParameterValue(target_uri, parameter_key)`.
 """
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 import hashlib
+import json
 from pathlib import Path
-from typing import Any, Optional
+from types import MappingProxyType
+from typing import Any, Mapping, Optional
 
 import openpyxl
 
@@ -43,12 +47,36 @@ PARAMETER_UNITS: dict[str, str] = {
     "investment_amount": "VND",
 }
 
-VALID_SOURCE_TYPES = frozenset({"WORKBOOK_REFERENCE", "DEFAULT_PARAMETER", "USER_SCENARIO"})
+VALID_SOURCE_TYPES = frozenset({"WORKBOOK_REFERENCE", "DEFAULT_PARAMETER", "USER_SCENARIO", "KG_ASSERTED"})
+VALID_ALLOCATION_METHODS = frozenset({
+    "SHARED_PREPARATION_ONLY",
+    "PROPORTIONAL_SPLIT",
+    "FULL_ASSIGNED_WITH_BASIS",
+})
 UNKNOWN_TOKENS = frozenset({"", "unknown", "n/a", "na", "none", "null", "chưa xác định", "-"})
 
 
 class ParameterValidationError(ValueError):
     """Raised when a ParameterConfiguration contains invalid, conflicting, or negative values."""
+
+
+def _deep_freeze(obj: Any) -> Any:
+    """Recursively freeze dicts/lists so callers cannot mutate configuration after creation."""
+    if isinstance(obj, Mapping):
+        return MappingProxyType({k: _deep_freeze(v) for k, v in obj.items()})
+    if isinstance(obj, list):
+        return tuple(_deep_freeze(v) for v in obj)
+    return copy.deepcopy(obj)
+
+
+def _to_jsonable(obj: Any) -> Any:
+    if isinstance(obj, Mapping):
+        return {str(k): _to_jsonable(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))}
+    if isinstance(obj, (list, tuple)):
+        return [_to_jsonable(v) for v in obj]
+    if isinstance(obj, Decimal):
+        return str(obj)
+    return obj
 
 
 def parse_optional_decimal(raw: Any) -> Optional[Decimal]:
@@ -204,7 +232,7 @@ class ParameterValueSpec:
     parameter_key: str
     value: Decimal | int
     unit: str
-    source_type: str  # WORKBOOK_REFERENCE | DEFAULT_PARAMETER | USER_SCENARIO
+    source_type: str  # WORKBOOK_REFERENCE | DEFAULT_PARAMETER | USER_SCENARIO | KG_ASSERTED
     parameter_source: str
     parameter_type: str = "Configured"
     currency: Optional[str] = None
@@ -217,8 +245,13 @@ class ParameterConfiguration:
     version_id: str
     currency: str = "VND"
     values: tuple[ParameterValueSpec, ...] = ()
-    allocation_rules: dict[str, dict[str, Any]] = field(default_factory=dict)
+    allocation_rules: Mapping[str, Any] = field(default_factory=dict)
     description: str = ""
+
+    def __post_init__(self) -> None:
+        # P05: Deep-freeze values & allocation_rules so external mutations cannot alter config state
+        object.__setattr__(self, "values", tuple(self.values))
+        object.__setattr__(self, "allocation_rules", _deep_freeze(self.allocation_rules or {}))
 
     def lookup(self, target_uri: str, parameter_key: str) -> Optional[ParameterValueSpec]:
         for spec in self.values:
@@ -229,9 +262,59 @@ class ParameterConfiguration:
     def values_for_target(self, target_uri: str) -> dict[str, ParameterValueSpec]:
         return {s.parameter_key: s for s in self.values if s.target_uri == target_uri}
 
+    def to_canonical_snapshot(self) -> tuple[dict[str, Any], str]:
+        """Return deterministic canonical snapshot dict and its SHA-256 hash."""
+        snap = {
+            "config_id": self.config_id,
+            "version_id": self.version_id,
+            "currency": self.currency,
+            "description": self.description,
+            "values": [
+                {
+                    "target_uri": s.target_uri,
+                    "parameter_key": s.parameter_key,
+                    "value": str(s.value),
+                    "unit": s.unit,
+                    "currency": s.currency,
+                    "source_type": s.source_type,
+                    "parameter_type": s.parameter_type,
+                    "parameter_source": s.parameter_source,
+                    "notes": s.notes,
+                }
+                for s in sorted(self.values, key=lambda x: (x.target_uri, x.parameter_key))
+            ],
+            "allocation_rules": _to_jsonable(self.allocation_rules),
+        }
+        digest = hashlib.sha256(
+            json.dumps(snap, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        ).hexdigest().lower()
+        return snap, digest
+
+
+def is_valid_approved_allocation_rule(component_uri: str, rule: Any) -> tuple[bool, str]:
+    """P04: Validate content, target, method, basis, and approval of an allocation rule."""
+    if not isinstance(rule, Mapping) or not rule:
+        return False, "Allocation rule must be a non-empty mapping"
+    if rule.get("approved") is not True:
+        return False, "Allocation rule is not explicitly approved (approved != True)"
+    method = rule.get("method")
+    if method not in VALID_ALLOCATION_METHODS:
+        return False, f"Invalid allocation method: {method!r}"
+    basis = rule.get("basis")
+    if not isinstance(basis, str) or not basis.strip():
+        return False, "Allocation rule missing non-empty 'basis'"
+    target = rule.get("target_component_uri")
+    if target != component_uri:
+        return False, f"Allocation rule target_component_uri {target!r} != {component_uri!r}"
+    if method == "PROPORTIONAL_SPLIT":
+        share = parse_optional_decimal(rule.get("share"))
+        if share is None or share <= 0 or share > 1:
+            return False, f"PROPORTIONAL_SPLIT requires 0 < share <= 1, got {rule.get('share')!r}"
+    return True, "OK"
+
 
 def validate_parameter_configuration(config: ParameterConfiguration) -> list[str]:
-    """Validate units, non-negativity, currency consistency, and conflict-free target bindings."""
+    """Validate units, non-negativity, currency consistency, allocation rules, and conflicts."""
     warnings: list[str] = []
     seen: dict[tuple[str, str], ParameterValueSpec] = {}
 
@@ -246,10 +329,16 @@ def validate_parameter_configuration(config: ParameterConfiguration) -> list[str
                 f"Unit mismatch for {spec.parameter_key} on {spec.target_uri}: "
                 f"expected {expected_unit!r}, got {spec.unit!r}"
             )
-        if "VND" in expected_unit and spec.currency and spec.currency != config.currency:
-            raise ParameterValidationError(
-                f"Currency mismatch for {spec.parameter_key}: expected {config.currency!r}, got {spec.currency!r}"
-            )
+        # P06: Reject currency contradicting VND unit
+        if "VND" in expected_unit:
+            if config.currency != "VND":
+                raise ParameterValidationError(
+                    f"Config currency {config.currency!r} conflicts with VND unit {expected_unit!r}"
+                )
+            if spec.currency and spec.currency != config.currency:
+                raise ParameterValidationError(
+                    f"Currency mismatch for {spec.parameter_key}: expected {config.currency!r}, got {spec.currency!r}"
+                )
         if not spec.parameter_source or not spec.parameter_source.strip():
             warnings.append(f"MISSING_SOURCE:{spec.target_uri}:{spec.parameter_key}")
 
@@ -274,5 +363,11 @@ def validate_parameter_configuration(config: ParameterConfiguration) -> list[str
                 )
         else:
             seen[pair] = spec
+
+    # P04: Validate allocation_rules structure (do not silently accept empty/malformed dicts)
+    for comp_uri, rule in config.allocation_rules.items():
+        ok, reason = is_valid_approved_allocation_rule(comp_uri, rule)
+        if not ok:
+            warnings.append(f"INVALID_OR_UNAPPROVED_ALLOCATION_RULE:{comp_uri}:{reason}")
 
     return warnings

@@ -56,13 +56,13 @@ CCES kế thừa phương pháp nền tảng của **VieCCE**, tích hợp chu�
 ## 5. Tiến độ thực hiện
 
 - **Phase 1 (Thiết kế hệ thống):** Hoàn thành thiết kế (BPM 3 biểu đồ, Use Case UC01–UC09, System Architecture, Sequence Diagrams SD01–SD06, ERD 8 bảng / 7 khóa ngoại).
-- **Phase 2 — Task 08 (Ontology Engineering & Reasoner Validation):**
-  - Đã kiểm toán mã nguồn VieCCE và lập kế hoạch tái sử dụng (`docs/audit/`).
-  - Đã xây dựng Ontology sản xuất `cces_tbox.owl` (`v1.0.0`, namespace `https://example.org/cces/ontology#`, 49 Classes, 16 Object Properties, 46 Data Properties, 3 luật SWRL hoạt động `C01`–`C03`, 16 luật kế thừa lưu riêng trong archive).
-  - Đạt **14/14 RDF Structural/Matching Tests** và **14/14 Actual Pellet Reasoner Tests** theo báo cáo kiểm thử (`ontology/cces_tbox_v1/`).
-  - Trạng thái hiện tại: **Đang chờ Final Acceptance** cho Task 08.
-- **Task 09–14 (Backend, Cost Engine, Integration, Frontend):** Chưa triển khai chính thức.
-- **Phase 3–4 (Kiểm thử tích hợp, đánh giá & hoàn thiện báo cáo):** Chưa hoàn thành.
+- **Task 08 (Ontology Engineering & Reasoner Validation):** **ĐÃ NGHIỆM THU MVP** (`cces_tbox.owl` v1.0.0, namespace `https://example.org/cces/ontology#`, 49 Classes, 16 Object Properties, 46 Data Properties, 3 luật SWRL `C01`–`C03`, 14/14 Structural + 14/14 Actual Pellet Tests PASS).
+- **Task 09 (LLM Information Extraction):** **ĐÃ NGHIỆM THU MVP** (tích hợp Google Gemini REST `v1beta` độc lập nhà cung cấp, 29/29 offline tests PASS, Actual Pilot 8/10 điều khoản thành công).
+- **Task 10 (Knowledge Graph Construction):** **ĐÃ NGHIỆM THU MVP** (3 Draft/Asserted KG snapshots cô lập theo phiên bản, 22/22 tests PASS).
+- **Task 11 (SWRL Reasoning Integration):** **ĐÃ NGHIỆM THU MVP** (Actual Pellet 2.3.1 `3/3 CONSISTENT`, `5 AdministrativeCost`, `2 InvestmentCost`, `0 FeeCost`, `1 UNRESOLVED`, 20/20 tests PASS).
+- **Task 12 (Compliance Cost Engine & Parameter Binding):** Đã hoàn thiện SCM Eq. (7)–(10), Parameter Binding, Technical Preview và các bản sửa lỗi audit (P01–P09); đang chờ Final Acceptance.
+- **Task 13–14 (Reporting, Traceability, Django Backend & Frontend):** Chưa triển khai.
+- **Phase 3–4 (Kiểm thử tích hợp & hoàn thiện báo cáo):** Chưa hoàn thành.
 
 ---
 
@@ -75,19 +75,26 @@ CCES/
 ├── LICENSE                                     # MIT License (bảo toàn gốc VieCCE + bổ sung thông báo đóng góp CCES)
 ├── .gitignore                                  # [CCES_ACTIVE] Quy tắc loại trừ file tạm, môi trường ảo, DB dev
 ├── .env.example                                # Mẫu biến môi trường (không chứa khóa thật)
-├── requirements.txt                            # [INHERITED_SOURCE] Phụ thuộc gốc VieCCE (tham chiếu)
+├── requirements-cces.txt                       # [CCES_ACTIVE] Phụ thuộc runtime tối thiểu đã kiểm chứng cho CCES MVP
+├── requirements.txt                            # [INHERITED_SOURCE] Phụ thuộc gốc VieCCE (chỉ dùng tham chiếu baselines cũ)
 ├── data/
-│   └── input/                                  # [CCES_ACTIVE] Khu vực đặt dataset CCES chính thức (Legal_Compliance_Dataset_v2.xlsx — giữ cục bộ, chưa công khai khi chưa xác nhận)
+│   └── input/                                  # [CCES_ACTIVE] Khu vực đặt dataset CCES chính thức (Legal_Compliance_Dataset_v2.xlsx — giữ cục bộ, không commit)
 ├── ontology/                                   # [CCES_ACTIVE] Sản phẩm Task 08
 │   ├── cces_tbox_v1/                           # Ontology sản xuất v1.0.0, script build/test & bằng chứng Pellet
 │   └── task08_experimental/                    # Bản thử nghiệm v0.3 được bảo toàn đối chiếu
 ├── docs/
+│   ├── PHASE2_HANDOFF.md                       # [CCES_ACTIVE] Tài liệu chuyển giao tiến độ Phase 2 mới nhất
 │   ├── audit/                                  # [CCES_ACTIVE] Báo cáo audit nguồn VieCCE & Reuse Mapping
 │   └── DEPLOYMENT.md                           # [CCES_ACTIVE] Hướng dẫn môi trường cục bộ hiện hành
-├── src/                                        # [INHERITED_SOURCE] Mã nguồn nền tảng VieCCE chờ điều chỉnh theo Task 09–12
-│   ├── core/                                   # step2_extract.py -> step7_8_report_traceability.py
-│   ├── utils/                                  # step2_5_split_data.py, audit_traceability.py
-│   └── baselines/                              # Các script đánh giá đối chứng của VieCCE cũ
+├── src/
+│   ├── extraction/                             # [CCES_ACTIVE] Task 09 — Dataset Loader, Prompt, Schema, Gemini Client, Validator
+│   ├── knowledge_graph/                        # [CCES_ACTIVE] Task 10 — Normalized Contract & Draft/Asserted KG Builder
+│   ├── reasoning/                              # [CCES_ACTIVE] Task 11 — Actual Pellet SWRL Reasoning Service
+│   ├── cost_engine/                            # [CCES_ACTIVE] Task 12 — Parameter Loader/Binding, Validator & SCM Cost Engine
+│   ├── core/                                   # [INHERITED_SOURCE] Mã nguồn nền tảng VieCCE (step2–step8)
+│   ├── utils/                                  # [INHERITED_SOURCE] Tiện ích VieCCE gốc
+│   └── baselines/                              # [INHERITED_SOURCE] Các script đánh giá đối chứng của VieCCE cũ
+├── tests/                                      # [CCES_ACTIVE] Bộ kiểm thử Task 09–12 (test_task09..12_*.py)
 ├── run_all.py, run_all.bat, run_all.sh         # [INHERITED_SOURCE] Script điều phối CLI VieCCE cũ
 ├── demo_chay_query.py, demo_sparql.py          # [INHERITED_SOURCE] Demo SPARQL console VieCCE cũ
 └── legacy/
@@ -102,15 +109,18 @@ CCES/
 
 ## 7. Cài đặt và kiểm thử (Đã kiểm chứng)
 
-Hiện tại, thành phần đã được triển khai và kiểm chứng chạy thực tế là **CCES Ontology TBox v1.0.0 & bộ kiểm thử Pellet** (14 structural/matching tests + 14 actual Pellet tests).
+Cài đặt phụ thuộc tối thiểu của CCES MVP trong môi trường ảo Python 3.12 (`pip install -r requirements-cces.txt`; cần OpenJDK 11 trên `PATH` khi chạy Pellet Reasoner ở Task 08 & Task 11):
 
-Xem hướng dẫn cài đặt môi trường tối thiểu (`Python 3.12.7`, `RDFLib 7.6.0`, `Owlready2 0.47`, `Pellet 2.3.1`, `OpenJDK 11.0.25`) và lệnh tái lập chi tiết tại:
+```bash
+python tests/test_task09_extraction.py
+python tests/test_task10_kg_construction.py
+python tests/test_task11_reasoning.py
+python tests/test_task12_cost_engine.py
+```
 
-- [ontology/cces_tbox_v1/README.md](ontology/cces_tbox_v1/README.md)
-- [ontology/cces_tbox_v1/requirements-ontology.txt](ontology/cces_tbox_v1/requirements-ontology.txt)
-- [ontology/cces_tbox_v1/PHASE2_HANDOFF.md](ontology/cces_tbox_v1/PHASE2_HANDOFF.md)
-
-> **Lưu ý:** Không sử dụng `run_all.py` như pipeline chính thức của CCES. Các module kế thừa từ VieCCE (`src/`, `run_all.py`, `demo_*.py`) hiện vẫn giữ đường dẫn cũ, chưa được điều chỉnh hoàn chỉnh theo cấu trúc repository CCES mới (`legacy/viecce_reference/`) và sẽ được refactor lần lượt ở **Task 09–14**.
+> **Điều kiện tái lập cục bộ:** Một số test tích hợp yêu cầu workbook chính thức cục bộ `data/input/Legal_Compliance_Dataset_v2.xlsx` (không công khai trên GitHub) và các snapshot pilot cục bộ tại `tmp/` (`task09_pilot_gemini_04/`, `task11_draft_kg_pilot_02/`, `task11_inferred_kg_pilot_03/`). Do đó không thể chạy toàn bộ bộ test pilot trên bản clone mới khi chưa có dữ liệu cục bộ tương ứng.
+>
+> **Lưu ý:** Không sử dụng `run_all.py` như pipeline chính thức của CCES. Quy trình làm việc chính thức là `Implementation → Testing → Security Check → Commit & Push → Review → Acceptance`.
 
 ---
 

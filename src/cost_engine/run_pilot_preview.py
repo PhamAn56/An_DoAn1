@@ -86,7 +86,9 @@ def main() -> int:
             "execution_status": res.execution_status,
             "result_status": res.result_status,
             "estimates_count": len(res.estimates),
-            "aggregation": res.aggregation["totals_by_basis"],
+            "component_level_estimates": res.aggregation["component_level_estimates"],
+            "comparable_subtotals": res.aggregation["comparable_subtotals"],
+            "non_aggregatable_estimates": res.aggregation["non_aggregatable_estimates"],
             "summary_path": str(res.summary_path),
         }
 

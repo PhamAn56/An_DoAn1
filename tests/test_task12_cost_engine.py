@@ -65,6 +65,11 @@ def _build_synthetic_confirmed_kg(
     components_spec: list[dict],
     confirmed: bool = True,
     has_blocked: bool = False,
+    scope_complete: bool = False,
+    explicit_no_cost_verified: bool = False,
+    kg_frequency_per_year: Decimal | None = None,
+    legal_condition: str | None = None,
+    subject_class: str = "Organization",
 ) -> tuple[Path, Path, Path, Path, dict[str, str]]:
     """Create a clearly marked SYNTHETIC inferred KG fixture for unit-testing CostEngineService."""
     tmp_dir.mkdir(parents=True, exist_ok=True)
@@ -84,34 +89,46 @@ def _build_synthetic_confirmed_kg(
         prov.versionId = [version_id]
         doc.containsProvision.append(prov)
 
-        proc = onto.Procedure(f"Proc_{version_id}_SYN_01")
-        prov.createsObligation.append(proc)
-        proc.derivedFromProvision.append(prov)
-        proc.isImpactful = [True]
+        if components_spec:
+            for idx, cspec in enumerate(components_spec, start=1):
+                proc = onto.Procedure(f"Proc_{version_id}_SYN_{idx}")
+                prov.createsObligation.append(proc)
+                proc.derivedFromProvision.append(prov)
+                proc.isImpactful = [True]
+                cond = cspec.get("legal_condition", legal_condition)
+                if cond:
+                    proc.legalConditionText = [cond]
+                subj_cls = getattr(onto, cspec.get("subject_class", subject_class))
+                subj = subj_cls(f"Subj_{version_id}_SYN_{idx}")
+                proc.hasSubject.append(subj)
+                if kg_frequency_per_year is not None:
+                    freq = onto.AnnualFrequency(f"Freq_{version_id}_SYN_{idx}")
+                    freq.frequencyPerYear = [kg_frequency_per_year]
+                    proc.hasFrequency.append(freq)
 
-        for idx, cspec in enumerate(components_spec, start=1):
-            cls_name = cspec.get("cost_class")
-            cls = getattr(onto, cls_name) if cls_name else onto.CostComponent
-            cc = cls(f"CC_{version_id}_SYN_{idx}")
-            cc.evidenceText = ["Synthetic evidence."]
-            if cspec.get("official_fee_vnd") is not None:
-                cc.officialFeeVND = [Decimal(str(cspec["official_fee_vnd"]))]
-            proc.hasCostComponent.append(cc)
-            comp_uris[cspec["key"]] = cc.iri
-            diag_comps.append({
-                "component_uri": cc.iri,
-                "procedure_uri": proc.iri,
-                "provision_id": "SYN_01",
-                "classification_status": "CLASSIFIED" if cls_name else "UNRESOLVED",
-            })
-
-        sidecar_links.append({
-            "provision_id": "SYN_01",
-            "obligation_id": "SYN_01__OBL_01",
-            "procedure_uri": proc.iri,
-            "kg_mapped": True,
-            "review_flags": [],
-        })
+                cls_name = cspec.get("cost_class")
+                cls = getattr(onto, cls_name) if cls_name else onto.CostComponent
+                cc = cls(f"CC_{version_id}_SYN_{idx}")
+                if cspec.get("extra_cost_class"):
+                    cc.is_a.append(getattr(onto, cspec["extra_cost_class"]))
+                cc.evidenceText = ["Synthetic evidence."]
+                if cspec.get("official_fee_vnd") is not None:
+                    cc.officialFeeVND = [Decimal(str(cspec["official_fee_vnd"]))]
+                proc.hasCostComponent.append(cc)
+                comp_uris[cspec["key"]] = cc.iri
+                diag_comps.append({
+                    "component_uri": cc.iri,
+                    "procedure_uri": proc.iri,
+                    "provision_id": cspec.get("provision_id", f"SYN_{idx:02d}"),
+                    "classification_status": "CLASSIFIED" if cls_name else "UNRESOLVED",
+                })
+                sidecar_links.append({
+                    "provision_id": cspec.get("provision_id", f"SYN_{idx:02d}"),
+                    "obligation_id": f"SYN_{idx:02d}__OBL_01",
+                    "procedure_uri": proc.iri,
+                    "kg_mapped": True,
+                    "review_flags": [],
+                })
 
     owl_p = tmp_dir / f"inferred_kg_{version_id}.owl"
     onto.save(file=str(owl_p), format="rdfxml")
@@ -125,11 +142,15 @@ def _build_synthetic_confirmed_kg(
         "inferred_graph_sha256": owl_sha,
         "review_status": "CONFIRMED" if confirmed else "DRAFT_PENDING_REVIEW",
         "analyst_confirmed": confirmed,
+        "scope_complete": scope_complete,
+        "explicit_no_cost_verified": explicit_no_cost_verified,
     }), encoding="utf-8")
 
     diag_p = tmp_dir / f"classification_diagnostics_{version_id}.json"
     diag_p.write_text(json.dumps({
         "version_id": version_id,
+        "analysis_run_id": f"syn_ar_{version_id}",
+        "inferred_snapshot_sha256": owl_sha,
         "components": diag_comps,
         "preserved_non_component_cases": {
             "shared_dedup_procedures": [],
@@ -142,7 +163,12 @@ def _build_synthetic_confirmed_kg(
     }), encoding="utf-8")
 
     sidecar_p = tmp_dir / f"draft_kg_{version_id}_sidecar.json"
-    sidecar_p.write_text(json.dumps({"sidecar_links": sidecar_links, "diagnostics": []}), encoding="utf-8")
+    sidecar_p.write_text(json.dumps({
+        "version_id": version_id,
+        "analysis_run_id": f"syn_ar_{version_id}",
+        "sidecar_links": sidecar_links,
+        "diagnostics": [],
+    }), encoding="utf-8")
     return owl_p, meta_p, diag_p, sidecar_p, comp_uris
 
 
@@ -273,8 +299,8 @@ class TestTask12CostEngine(unittest.TestCase):
             # InvestmentCost is NOT multiplied by f=2!
             self.assertEqual(by_cls["InvestmentCost"]["amount"], "500000000")
             # Aggregation keeps ANNUAL_POPULATION separate from ONE_TIME_EVENT (never mixed!)
-            self.assertEqual(res.aggregation["totals_by_basis"]["ANNUAL_POPULATION|ANNUAL"], "16400000")
-            self.assertEqual(res.aggregation["totals_by_basis"]["PER_EVENT_POPULATION|ONE_TIME_EVENT"], "500000000")
+            self.assertEqual(res.aggregation["confirmed_population_aggregates"]["ANNUAL_POPULATION|ANNUAL|VND"], "16400000")
+            self.assertEqual(res.aggregation["confirmed_population_aggregates"]["PER_EVENT_POPULATION|ONE_TIME_EVENT|VND"], "500000000")
 
             # Verify xsd:decimal & full traceability in serialized OWL
             g = Graph().parse(res.calculated_owl_path)
@@ -370,12 +396,17 @@ class TestTask12CostEngine(unittest.TestCase):
         with self.assertRaises(ParameterValidationError):
             validate_parameter_configuration(cfg_unit)
 
-    # 21. Confirmed No Cost (0 components, 0 blocked/failed, confirmed=True)
-    def test_08_confirmed_no_cost_vs_blocked_insufficient_data(self):
+    # 21. P01: Confirmed No Cost requires explicit scope_complete + explicit_no_cost_verified evidence
+    def test_08_confirmed_no_cost_with_explicit_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_p = Path(tmp)
             owl_p, meta_p, diag_p, side_p, _ = _build_synthetic_confirmed_kg(
-                tmp_p / "in_nc", components_spec=[], confirmed=True, has_blocked=False
+                tmp_p / "in_nc",
+                components_spec=[],
+                confirmed=True,
+                has_blocked=False,
+                scope_complete=True,
+                explicit_no_cost_verified=True,
             )
             res = self.engine.calculate(
                 CalculationRequest(
@@ -431,6 +462,261 @@ class TestTask12CostEngine(unittest.TestCase):
             # Re-read run1 from disk to confirm run2 did not mutate run1
             r1_disk = json.loads(r1.summary_path.read_text(encoding="utf-8"))
             self.assertEqual(r1_disk["estimates"][0]["amount"], "240000")
+
+    # P01 Regression: Empty confirmed KG WITHOUT explicit No Cost evidence -> Insufficient Data
+    def test_10_p01_empty_confirmed_kg_without_explicit_evidence_is_insufficient_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            owl_p, meta_p, diag_p, side_p, _ = _build_synthetic_confirmed_kg(
+                tmp_p / "in_empty",
+                components_spec=[],
+                confirmed=True,
+                scope_complete=False,
+                explicit_no_cost_verified=False,
+            )
+            res = self.engine.calculate(
+                CalculationRequest(
+                    inferred_owl_path=owl_p,
+                    inferred_metadata_path=meta_p,
+                    diagnostics_path=diag_p,
+                    sidecar_path=side_p,
+                    parameter_config=ParameterConfiguration("c_emp", "V1_SYN"),
+                    calculation_run_id="r_emp",
+                    output_dir=tmp_p / "out_emp",
+                    mode=MODE_PRODUCTION,
+                    knowledge_revision_id="kr_emp",
+                )
+            )
+            self.assertEqual(res.result_status, RESULT_INSUFFICIENT_DATA)
+
+    # P02 Regression: Two per-entity costs with distinct applicability scopes are NOT summed
+    def test_11_p02_distinct_per_entity_scopes_not_summed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            owl_p, meta_p, diag_p, side_p, uris = _build_synthetic_confirmed_kg(
+                tmp_p / "in_p02",
+                components_spec=[
+                    {"key": "a1", "cost_class": "AdministrativeCost", "provision_id": "P1", "legal_condition": "Capacity >= 100kW off-grid"},
+                    {"key": "a2", "cost_class": "AdministrativeCost", "provision_id": "P2", "legal_condition": "Grid-connected registration"},
+                ],
+                confirmed=True,
+            )
+            specs = []
+            for k, hrs in (("a1", "3"), ("a2", "8")):
+                specs.extend([
+                    ParameterValueSpec(uris[k], "hourly_wage", Decimal("60000"), "VND/hour", "USER_SCENARIO", "S"),
+                    ParameterValueSpec(uris[k], "preparation_time_hours", Decimal(hrs), "hours", "USER_SCENARIO", "S"),
+                    ParameterValueSpec(uris[k], "travel_time_hours", Decimal("0"), "hours", "USER_SCENARIO", "S"),
+                    ParameterValueSpec(uris[k], "service_cost", Decimal("0"), "VND", "USER_SCENARIO", "S"),
+                ])
+            res = self.engine.calculate(
+                CalculationRequest(
+                    inferred_owl_path=owl_p,
+                    inferred_metadata_path=meta_p,
+                    diagnostics_path=diag_p,
+                    sidecar_path=side_p,
+                    parameter_config=ParameterConfiguration("cfg_p02", "V1_SYN", values=tuple(specs)),
+                    calculation_run_id="r_p02",
+                    output_dir=tmp_p / "out_p02",
+                    mode=MODE_PRODUCTION,
+                    requested_basis=BASIS_PER_EVENT_PER_ENTITY,
+                    knowledge_revision_id="kr_p02",
+                )
+            )
+            self.assertEqual(len(res.aggregation["component_level_estimates"]), 2)
+            self.assertEqual(res.aggregation["comparable_subtotals"], {})
+            self.assertEqual(len(res.aggregation["non_aggregatable_estimates"]), 2)
+
+    # P03 Regression: KG-native officialFeeVND & frequencyPerYear snapshotted; conflicts rejected
+    def test_12_p03_kg_native_fee_and_frequency_provenance_and_conflict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            owl_p, meta_p, diag_p, side_p, uris = _build_synthetic_confirmed_kg(
+                tmp_p / "in_p03",
+                components_spec=[{"key": "fee", "cost_class": "FeeCost", "official_fee_vnd": Decimal("500000")}],
+                confirmed=True,
+                kg_frequency_per_year=Decimal("2.0"),
+            )
+            res = self.engine.calculate(
+                CalculationRequest(
+                    inferred_owl_path=owl_p,
+                    inferred_metadata_path=meta_p,
+                    diagnostics_path=diag_p,
+                    sidecar_path=side_p,
+                    parameter_config=ParameterConfiguration("cfg_p03", "V1_SYN"),
+                    calculation_run_id="r_p03",
+                    output_dir=tmp_p / "out_p03",
+                    mode=MODE_PRODUCTION,
+                    requested_basis=BASIS_ANNUAL_PER_ENTITY,
+                    knowledge_revision_id="kr_p03",
+                )
+            )
+            self.assertEqual(res.estimates[0]["amount"], "1000000")
+            keys = {p["key"]: p for p in res.estimates[0]["parameters_used"]}
+            self.assertIn("officialFeeVND", keys)
+            self.assertIn("frequency_per_year", keys)
+            self.assertEqual(keys["officialFeeVND"]["source_type"], "KG_ASSERTED")
+            self.assertEqual(keys["frequency_per_year"]["source_type"], "KG_ASSERTED")
+
+            # Conflicting fee_amount vs KG officialFeeVND must raise ParameterValidationError
+            bad_cfg = ParameterConfiguration(
+                "cfg_conflict",
+                "V1_SYN",
+                values=(ParameterValueSpec(uris["fee"], "fee_amount", Decimal("999999"), "VND", "USER_SCENARIO", "S"),),
+            )
+            with self.assertRaises(ParameterValidationError):
+                self.engine.calculate(
+                    CalculationRequest(
+                        inferred_owl_path=owl_p,
+                        inferred_metadata_path=meta_p,
+                        diagnostics_path=diag_p,
+                        sidecar_path=side_p,
+                        parameter_config=bad_cfg,
+                        calculation_run_id="r_p03_bad",
+                        output_dir=tmp_p / "out_p03_bad",
+                        mode=MODE_PRODUCTION,
+                        requested_basis=BASIS_ANNUAL_PER_ENTITY,
+                        knowledge_revision_id="kr_p03",
+                    )
+                )
+
+    # P04 Regression: Empty or unapproved allocation_rules dict does NOT silence ALLOCATION_REQUIRED
+    def test_13_p04_empty_or_unapproved_allocation_rule_keeps_warning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            diag_v1 = json.loads((PILOT_INFERRED_DIR / "V1_ND135" / "classification_diagnostics_V1_ND135.json").read_text(encoding="utf-8"))
+            c_admin = next(c for c in diag_v1["components"] if c["provision_id"] == "V1_ND135_2_7_6_0")
+            specs_v1 = self.param_loader.get("V1_ND135_2_7_6_0").to_target_specs(c_admin["component_uri"])
+            # Pass an empty dict under component_uri -> MUST STILL emit ALLOCATION_REQUIRED
+            cfg = ParameterConfiguration(
+                "cfg_p04",
+                "V1_ND135",
+                values=tuple(specs_v1),
+                allocation_rules={c_admin["component_uri"]: {}},
+            )
+            res = self.engine.calculate(
+                CalculationRequest(
+                    inferred_owl_path=PILOT_INFERRED_DIR / "V1_ND135" / "inferred_kg_V1_ND135.owl",
+                    inferred_metadata_path=PILOT_INFERRED_DIR / "V1_ND135" / "inferred_kg_V1_ND135_metadata.json",
+                    diagnostics_path=PILOT_INFERRED_DIR / "V1_ND135" / "classification_diagnostics_V1_ND135.json",
+                    sidecar_path=PILOT_DRAFT_DIR / "V1_ND135" / "draft_kg_V1_ND135_sidecar.json",
+                    parameter_config=cfg,
+                    calculation_run_id="r_p04",
+                    output_dir=Path(tmp),
+                    mode=MODE_TECHNICAL_PREVIEW,
+                )
+            )
+            self.assertTrue(any("ALLOCATION_REQUIRED" in w for w in res.estimates[0]["warnings"]))
+
+    # P05 Regression: Mutating original allocation_rules dict after creation does not alter frozen config
+    def test_14_p05_configuration_immutability(self):
+        raw_alloc = {"https://example.org/cces/ontology#CC1": {"approved": False}}
+        cfg = ParameterConfiguration("cfg_imm", "V1_SYN", allocation_rules=raw_alloc)
+        _, sha_before = cfg.to_canonical_snapshot()
+        raw_alloc["https://example.org/cces/ontology#CC1"]["approved"] = True
+        raw_alloc["injected"] = {"approved": True}
+        _, sha_after = cfg.to_canonical_snapshot()
+        self.assertEqual(sha_before, sha_after)
+        self.assertNotIn("injected", cfg.allocation_rules)
+        with self.assertRaises(TypeError):
+            cfg.allocation_rules["x"] = {}  # type: ignore[index]
+
+    # P06 Regression: Mismatched AnalysisRun in diagnostics/sidecar, nonexistent target_uri, disjoint conflict, bad formula/currency
+    def test_15_p06_input_integrity_and_validation_failures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            # 1) Diagnostics analysis_run_id mismatch
+            owl_p, meta_p, diag_p, side_p, uris = _build_synthetic_confirmed_kg(
+                tmp_p / "in_p06",
+                components_spec=[{"key": "a", "cost_class": "AdministrativeCost"}],
+                confirmed=True,
+            )
+            bad_diag = tmp_p / "in_p06" / "bad_diag.json"
+            d_obj = json.loads(diag_p.read_text(encoding="utf-8"))
+            d_obj["analysis_run_id"] = "WRONG_RUN_ID"
+            bad_diag.write_text(json.dumps(d_obj), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                self.engine.calculate(
+                    CalculationRequest(
+                        inferred_owl_path=owl_p,
+                        inferred_metadata_path=meta_p,
+                        diagnostics_path=bad_diag,
+                        sidecar_path=side_p,
+                        parameter_config=ParameterConfiguration("c", "V1_SYN"),
+                        calculation_run_id="r1",
+                        output_dir=tmp_p / "o1",
+                        mode=MODE_PRODUCTION,
+                        knowledge_revision_id="kr1",
+                    )
+                )
+
+            # 2) Nonexistent target_uri
+            bad_target_cfg = ParameterConfiguration(
+                "c_bad_uri",
+                "V1_SYN",
+                values=(ParameterValueSpec("https://example.org/cces/ontology#DOES_NOT_EXIST", "hourly_wage", Decimal("60000"), "VND/hour", "USER_SCENARIO", "S"),),
+            )
+            with self.assertRaises(ParameterValidationError):
+                self.engine.calculate(
+                    CalculationRequest(
+                        inferred_owl_path=owl_p,
+                        inferred_metadata_path=meta_p,
+                        diagnostics_path=diag_p,
+                        sidecar_path=side_p,
+                        parameter_config=bad_target_cfg,
+                        calculation_run_id="r2",
+                        output_dir=tmp_p / "o2",
+                        mode=MODE_PRODUCTION,
+                        knowledge_revision_id="kr1",
+                    )
+                )
+
+            # 3) Unsupported formula_version
+            with self.assertRaises(ValueError):
+                self.engine.calculate(
+                    CalculationRequest(
+                        inferred_owl_path=owl_p,
+                        inferred_metadata_path=meta_p,
+                        diagnostics_path=diag_p,
+                        sidecar_path=side_p,
+                        parameter_config=ParameterConfiguration("c", "V1_SYN"),
+                        calculation_run_id="r3",
+                        output_dir=tmp_p / "o3",
+                        mode=MODE_PRODUCTION,
+                        knowledge_revision_id="kr1",
+                        formula_version="UNSUPPORTED_v9.9",
+                    )
+                )
+
+            # 4) Currency contradicting VND unit
+            bad_curr = ParameterConfiguration(
+                "c_usd",
+                "V1_SYN",
+                currency="USD",
+                values=(ParameterValueSpec(uris["a"], "hourly_wage", Decimal("60000"), "VND/hour", "USER_SCENARIO", "S"),),
+            )
+            with self.assertRaises(ParameterValidationError):
+                validate_parameter_configuration(bad_curr)
+
+            # 5) Disjoint cost class conflict on single CostComponent
+            c_owl, c_meta, c_diag, c_side, _ = _build_synthetic_confirmed_kg(
+                tmp_p / "in_disj",
+                components_spec=[{"key": "bad", "cost_class": "AdministrativeCost", "extra_cost_class": "InvestmentCost"}],
+                confirmed=True,
+            )
+            with self.assertRaises(ValueError):
+                self.engine.calculate(
+                    CalculationRequest(
+                        inferred_owl_path=c_owl,
+                        inferred_metadata_path=c_meta,
+                        diagnostics_path=c_diag,
+                        sidecar_path=c_side,
+                        parameter_config=ParameterConfiguration("c", "V1_SYN"),
+                        calculation_run_id="r4",
+                        output_dir=tmp_p / "o4",
+                        mode=MODE_PRODUCTION,
+                        knowledge_revision_id="kr1",
+                    )
+                )
 
 
 if __name__ == "__main__":
