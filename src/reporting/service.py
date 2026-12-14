@@ -94,6 +94,11 @@ class ReportingService:
                 f"ParameterConfiguration mismatch: expected {input_ref.parameter_config_id!r}, "
                 f"got {summary.get('parameter_config_id')!r}"
             )
+        if input_ref.knowledge_revision_id is not None and summary.get("knowledge_revision_id") != input_ref.knowledge_revision_id:
+            raise ReportIntegrityError(
+                f"KnowledgeRevision mismatch: expected {input_ref.knowledge_revision_id!r}, "
+                f"got {summary.get('knowledge_revision_id')!r}"
+            )
         if summary.get("formula_version") not in SUPPORTED_FORMULA_VERSIONS:
             raise ReportIntegrityError(f"Unsupported formula_version: {summary.get('formula_version')!r}")
 
@@ -122,6 +127,40 @@ class ReportingService:
             cd_p = Path(input_ref.classification_diagnostics_path).resolve()
             if cd_p.is_file():
                 class_diag = json.loads(cd_p.read_text(encoding="utf-8"))
+                if class_diag.get("version_id") != input_ref.version_id:
+                    raise ReportIntegrityError(
+                        f"Classification diagnostics version_id mismatch: {class_diag.get('version_id')!r}"
+                    )
+                if class_diag.get("analysis_run_id") and class_diag["analysis_run_id"] != input_ref.analysis_run_id:
+                    raise ReportIntegrityError(
+                        f"Classification diagnostics analysis_run_id mismatch: {class_diag.get('analysis_run_id')!r}"
+                    )
+                if (
+                    class_diag.get("inferred_snapshot_sha256")
+                    and summary.get("inferred_input_sha256")
+                    and class_diag["inferred_snapshot_sha256"] != summary["inferred_input_sha256"]
+                ):
+                    raise ReportIntegrityError("Classification diagnostics inferred_snapshot_sha256 mismatch")
+
+        # Cross-check OWL estimates against calculation_summary (amount, currency, component, basis)
+        owl_ests = {
+            e["estimate_uri"]: e
+            for e in SPARQLQueryService(g).query_cost_estimates(calculation_run_id=input_ref.calculation_run_id)
+        }
+        sum_ests = {e["estimate_uri"]: e for e in summary.get("estimates", [])}
+        if set(owl_ests.keys()) != set(sum_ests.keys()):
+            raise ReportIntegrityError(
+                f"Estimate URI set mismatch between OWL ({len(owl_ests)}) and summary ({len(sum_ests)})"
+            )
+        for uri, oe in owl_ests.items():
+            se = sum_ests[uri]
+            if (
+                str(oe.get("amount")) != str(se.get("amount"))
+                or oe.get("currency") != se.get("currency")
+                or oe.get("component_uri") != se.get("component_uri")
+                or oe.get("calculation_basis") != se.get("calculation_basis")
+            ):
+                raise ReportIntegrityError(f"Estimate field mismatch between OWL and summary for {uri}")
 
         return g, summary, class_diag, actual_sha
 
@@ -322,6 +361,8 @@ def export_estimates_csv(report: dict[str, Any], path: Path) -> Path:
     fieldnames = [
         "version_id",
         "calculation_run_id",
+        "mode",
+        "is_preview_unconfirmed",
         "provision_code",
         "cost_component_uri",
         "cost_estimate_uri",
@@ -345,9 +386,14 @@ def export_estimates_csv(report: dict[str, Any], path: Path) -> Path:
         writer.writeheader()
         for est in report.get("cost_estimates", []):
             comp_uri = (est.get("cost_component") or {}).get("uri")
+            est_warnings = list(est.get("warnings") or [])
+            if comp_uri in warn_by_comp and warn_by_comp[comp_uri] not in est_warnings:
+                est_warnings.append(warn_by_comp[comp_uri])
             row = {
                 "version_id": meta["version_id"],
                 "calculation_run_id": meta["calculation_run_id"],
+                "mode": meta.get("mode", ""),
+                "is_preview_unconfirmed": "PREVIEW_UNCONFIRMED" if meta.get("is_preview_unconfirmed") else "CONFIRMED",
                 "provision_code": (est.get("legal_provision") or {}).get("provision_code"),
                 "cost_component_uri": comp_uri,
                 "cost_estimate_uri": est.get("estimate_uri"),
@@ -359,8 +405,8 @@ def export_estimates_csv(report: dict[str, Any], path: Path) -> Path:
                 "review_status": meta["review_status"],
                 "result_status": meta["result_status"],
                 "formula": est.get("formula"),
-                "warnings": warn_by_comp.get(comp_uri, ""),
-                "missing_parameters": "",
+                "warnings": " | ".join(est_warnings),
+                "missing_parameters": ", ".join(est.get("missing_parameters") or []),
             }
             writer.writerow({k: sanitize_csv_cell(v) for k, v in row.items()})
     return path

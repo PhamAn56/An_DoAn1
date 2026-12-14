@@ -1,0 +1,593 @@
+"""REST-style JSON API Views for CCES Backend (UC01–UC09, Section 17 & 18).
+
+Security guarantees:
+- Session authentication required on all endpoints (anonymous -> HTTP 401).
+- Role-based authorization via Django Groups ('Analyst', 'Admin') / staff/superuser.
+- CSRF protection remains enabled globally via Django CsrfViewMiddleware.
+- Never accepts arbitrary server file paths; never leaks stack traces, secrets, or local paths.
+"""
+from __future__ import annotations
+
+from decimal import Decimal
+import json
+from typing import Any
+
+from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError
+from django.http import HttpResponse, JsonResponse
+from django.views.decorators.http import require_GET, require_http_methods
+
+from src.cost_engine import (
+    BASIS_ANNUAL_POPULATION,
+    MODE_PRODUCTION,
+    ParameterValidationError,
+    ReviewGateError,
+)
+from src.reporting import ReportIntegrityError, ReportingService, export_estimates_csv
+
+from .models import (
+    AnalysisRun,
+    CalculationRun,
+    DefaultParameter,
+    KnowledgeRevision,
+    LegalDocument,
+    ParameterConfiguration,
+)
+from .services import (
+    build_report_input_ref_for_calculation,
+    confirm_knowledge_revision,
+    create_analysis_run,
+    create_parameter_configuration,
+    execute_calculation_run,
+    get_revision_obligations,
+    prepare_analysis_run,
+    review_knowledge_revision,
+)
+from .storage import ArtifactSecurityError, ArtifactStorage
+
+
+def ensure_cces_groups() -> tuple[Group, Group]:
+    analyst_grp, _ = Group.objects.get_or_create(name="Analyst")
+    admin_grp, _ = Group.objects.get_or_create(name="Admin")
+    return analyst_grp, admin_grp
+
+
+def _is_admin(user) -> bool:
+    return bool(user.is_authenticated and (user.is_superuser or user.is_staff or user.groups.filter(name="Admin").exists()))
+
+
+def _is_analyst_or_admin(user) -> bool:
+    return bool(_is_admin(user) or (user.is_authenticated and user.groups.filter(name="Analyst").exists()))
+
+
+def _require_role(request, *, admin_only: bool = False):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error_code": "UNAUTHORIZED", "message": "Authentication required."}, status=401)
+    if admin_only and not _is_admin(request.user):
+        return JsonResponse({"error_code": "FORBIDDEN", "message": "Admin role required."}, status=403)
+    if not admin_only and not _is_analyst_or_admin(request.user):
+        return JsonResponse({"error_code": "FORBIDDEN", "message": "Analyst or Admin role required."}, status=403)
+    return None
+
+
+def _parse_json_body(request) -> tuple[dict[str, Any] | None, JsonResponse | None]:
+    try:
+        data = json.loads(request.body.decode("utf-8") or "{}")
+        if not isinstance(data, dict):
+            return None, JsonResponse({"error_code": "BAD_REQUEST", "message": "JSON object required."}, status=400)
+        return data, None
+    except json.JSONDecodeError:
+        return None, JsonResponse({"error_code": "BAD_REQUEST", "message": "Invalid JSON body."}, status=400)
+
+
+# --- Legal Documents ---
+
+@require_GET
+def documents_list(request):
+    if err := _require_role(request):
+        return err
+    rows = [
+        {
+            "document_version_id": d.document_version_id,
+            "document_id": d.document_id,
+            "version_id": d.version_id,
+            "document_number": d.document_number,
+            "title": d.title,
+            "source_url": d.source_url,
+            "provision_count": d.provisions.count(),
+        }
+        for d in LegalDocument.objects.all().order_by("version_id", "document_id")
+    ]
+    return JsonResponse({"documents": rows})
+
+
+@require_GET
+def document_provisions(request, document_version_id: str):
+    if err := _require_role(request):
+        return err
+    try:
+        doc = LegalDocument.objects.get(pk=document_version_id)
+    except LegalDocument.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "Document version not found."}, status=404)
+    rows = [
+        {
+            "provision_id": p.provision_id,
+            "provision_code": p.provision_code,
+            "provision_text": p.provision_text,
+            "provision_status": p.provision_status,
+        }
+        for p in doc.provisions.all().order_by("provision_code")
+    ]
+    return JsonResponse({"document_version_id": doc.document_version_id, "provisions": rows})
+
+
+# --- Analysis Runs ---
+
+@require_http_methods(["GET", "POST"])
+def analysis_runs_collection(request):
+    if err := _require_role(request):
+        return err
+    if request.method == "GET":
+        runs = [
+            {
+                "analysis_run_id": r.analysis_run_id,
+                "document_version_id": r.document_version_id,
+                "version_id": r.document_version.version_id,
+                "analysis_scope": r.analysis_scope,
+                "processing_status": r.processing_status,
+                "created_at": r.created_at.isoformat(),
+                "revision_count": r.revisions.count(),
+            }
+            for r in AnalysisRun.objects.select_related("document_version").all()
+        ]
+        return JsonResponse({"analysis_runs": runs})
+
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    try:
+        run = create_analysis_run(
+            document_version_id=data.get("document_version_id", ""),
+            provision_ids=data.get("provision_ids") or [],
+            source_mode=data.get("source_mode", "LIVE_OR_MOCK"),
+        )
+        return JsonResponse(
+            {
+                "analysis_run_id": run.analysis_run_id,
+                "document_version_id": run.document_version_id,
+                "processing_status": run.processing_status,
+            },
+            status=201,
+        )
+    except (LegalDocument.DoesNotExist, ValidationError) as exc:
+        return JsonResponse({"error_code": "VALIDATION_ERROR", "message": str(exc)}, status=400)
+
+
+@require_GET
+def analysis_run_detail(request, analysis_run_id: str):
+    if err := _require_role(request):
+        return err
+    try:
+        run = AnalysisRun.objects.select_related("document_version").get(pk=analysis_run_id)
+    except AnalysisRun.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "AnalysisRun not found."}, status=404)
+    return JsonResponse({
+        "analysis_run_id": run.analysis_run_id,
+        "document_version_id": run.document_version_id,
+        "version_id": run.document_version.version_id,
+        "analysis_scope": run.analysis_scope,
+        "processing_status": run.processing_status,
+        "created_at": run.created_at.isoformat(),
+        "revisions": [
+            {
+                "revision_id": rev.revision_id,
+                "review_status": rev.review_status,
+                "schema_version": rev.schema_version,
+                "snapshot_hash": rev.snapshot_hash,
+                "created_at": rev.created_at.isoformat(),
+            }
+            for rev in run.revisions.all()
+        ],
+    })
+
+
+@require_http_methods(["POST"])
+def analysis_run_prepare(request, analysis_run_id: str):
+    if err := _require_role(request):
+        return err
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    try:
+        run = AnalysisRun.objects.get(pk=analysis_run_id)
+        rev = prepare_analysis_run(
+            run,
+            extracted_records=data.get("extracted_records"),
+            run_pellet=bool(data.get("run_pellet", False)),
+        )
+        return JsonResponse({
+            "analysis_run_id": run.analysis_run_id,
+            "processing_status": run.processing_status,
+            "revision_id": rev.revision_id,
+            "review_status": rev.review_status,
+            "snapshot_hash": rev.snapshot_hash,
+        })
+    except AnalysisRun.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "AnalysisRun not found."}, status=404)
+    except (ValidationError, ValueError) as exc:
+        return JsonResponse({"error_code": "PREPARE_FAILED", "message": str(exc)}, status=400)
+
+
+# --- Knowledge Revisions & Analyst Review (UC03) ---
+
+@require_GET
+def analysis_run_revisions(request, analysis_run_id: str):
+    if err := _require_role(request):
+        return err
+    if not AnalysisRun.objects.filter(pk=analysis_run_id).exists():
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "AnalysisRun not found."}, status=404)
+    revs = [
+        {
+            "revision_id": r.revision_id,
+            "review_status": r.review_status,
+            "schema_version": r.schema_version,
+            "snapshot_hash": r.snapshot_hash,
+            "created_at": r.created_at.isoformat(),
+        }
+        for r in KnowledgeRevision.objects.filter(analysis_run_id=analysis_run_id)
+    ]
+    return JsonResponse({"analysis_run_id": analysis_run_id, "revisions": revs})
+
+
+@require_GET
+def knowledge_revision_detail(request, revision_id: str):
+    if err := _require_role(request):
+        return err
+    try:
+        rev = KnowledgeRevision.objects.select_related("analysis_run__document_version").get(pk=revision_id)
+    except KnowledgeRevision.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "KnowledgeRevision not found."}, status=404)
+    return JsonResponse({
+        "revision_id": rev.revision_id,
+        "analysis_run_id": rev.analysis_run_id,
+        "version_id": rev.analysis_run.document_version.version_id,
+        "review_status": rev.review_status,
+        "schema_version": rev.schema_version,
+        "snapshot_hash": rev.snapshot_hash,
+        "created_at": rev.created_at.isoformat(),
+    })
+
+
+@require_GET
+def knowledge_revision_obligations(request, revision_id: str):
+    if err := _require_role(request):
+        return err
+    try:
+        rev = KnowledgeRevision.objects.get(pk=revision_id)
+        return JsonResponse(get_revision_obligations(rev))
+    except KnowledgeRevision.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "KnowledgeRevision not found."}, status=404)
+    except (ArtifactSecurityError, FileNotFoundError) as exc:
+        return JsonResponse({"error_code": "ARTIFACT_ERROR", "message": str(exc)}, status=409)
+
+
+@require_http_methods(["POST"])
+def knowledge_revision_review(request, revision_id: str):
+    if err := _require_role(request):
+        return err
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    try:
+        rev = KnowledgeRevision.objects.get(pk=revision_id)
+        updated = data.get("updated_records")
+        if not isinstance(updated, list) or not updated:
+            return JsonResponse({"error_code": "BAD_REQUEST", "message": "updated_records list required."}, status=400)
+        new_rev = review_knowledge_revision(
+            rev,
+            updated_records=updated,
+            run_pellet=bool(data.get("run_pellet", False)),
+        )
+        return JsonResponse(
+            {
+                "previous_revision_id": rev.revision_id,
+                "new_revision_id": new_rev.revision_id,
+                "review_status": new_rev.review_status,
+                "snapshot_hash": new_rev.snapshot_hash,
+            },
+            status=201,
+        )
+    except KnowledgeRevision.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "KnowledgeRevision not found."}, status=404)
+    except (ValidationError, ValueError, ArtifactSecurityError) as exc:
+        return JsonResponse({"error_code": "REVIEW_ERROR", "message": str(exc)}, status=400)
+
+
+@require_http_methods(["POST"])
+def knowledge_revision_confirm(request, revision_id: str):
+    if err := _require_role(request):
+        return err
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    try:
+        rev = KnowledgeRevision.objects.get(pk=revision_id)
+        confirmed = confirm_knowledge_revision(
+            rev,
+            scope_complete=bool(data.get("scope_complete", False)),
+            explicit_no_cost_verified=bool(data.get("explicit_no_cost_verified", False)),
+            review_notes=str(data.get("review_notes", "")),
+        )
+        return JsonResponse({
+            "revision_id": confirmed.revision_id,
+            "review_status": confirmed.review_status,
+            "snapshot_hash": confirmed.snapshot_hash,
+        })
+    except KnowledgeRevision.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "KnowledgeRevision not found."}, status=404)
+    except (ValidationError, ArtifactSecurityError) as exc:
+        return JsonResponse({"error_code": "CONFIRMATION_ERROR", "message": str(exc)}, status=400)
+
+
+# --- Default Parameters & Parameter Configurations (UC04, UC09) ---
+
+@require_http_methods(["GET", "POST"])
+def default_parameters_collection(request):
+    if request.method == "GET":
+        if err := _require_role(request):
+            return err
+        rows = [
+            {
+                "default_parameter_id": d.default_parameter_id,
+                "parameter_key": d.parameter_key,
+                "value": str(d.value),
+                "unit": d.unit,
+                "source": d.source,
+            }
+            for d in DefaultParameter.objects.all().order_by("parameter_key", "default_parameter_id")
+        ]
+        return JsonResponse({"default_parameters": rows})
+
+    if err := _require_role(request, admin_only=True):
+        return err
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    try:
+        dp = DefaultParameter.objects.create(
+            default_parameter_id=data["default_parameter_id"],
+            parameter_key=data["parameter_key"],
+            value=Decimal(str(data["value"])),
+            unit=data["unit"],
+            source=data["source"],
+        )
+        return JsonResponse({"default_parameter_id": dp.default_parameter_id}, status=201)
+    except (KeyError, ValidationError, ValueError) as exc:
+        return JsonResponse({"error_code": "VALIDATION_ERROR", "message": str(exc)}, status=400)
+
+
+@require_http_methods(["POST"])
+def parameter_configurations_create(request):
+    if err := _require_role(request):
+        return err
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    try:
+        rev = KnowledgeRevision.objects.get(pk=data.get("revision_id", ""))
+        cfg = create_parameter_configuration(
+            revision=rev,
+            scenario_name=data.get("scenario_name", "Scenario"),
+            values=data.get("values") or [],
+        )
+        return JsonResponse(
+            {
+                "configuration_id": cfg.configuration_id,
+                "revision_id": cfg.revision_id,
+                "scenario_name": cfg.scenario_name,
+                "value_count": cfg.values.count(),
+            },
+            status=201,
+        )
+    except KnowledgeRevision.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "KnowledgeRevision not found."}, status=404)
+    except (ValidationError, ParameterValidationError, ValueError) as exc:
+        return JsonResponse({"error_code": "PARAMETER_ERROR", "message": str(exc)}, status=400)
+
+
+@require_GET
+def parameter_configuration_detail(request, configuration_id: str):
+    if err := _require_role(request):
+        return err
+    try:
+        cfg = ParameterConfiguration.objects.get(pk=configuration_id)
+    except ParameterConfiguration.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "ParameterConfiguration not found."}, status=404)
+    return JsonResponse({
+        "configuration_id": cfg.configuration_id,
+        "revision_id": cfg.revision_id,
+        "scenario_name": cfg.scenario_name,
+        "is_locked": cfg.is_locked(),
+        "created_at": cfg.created_at.isoformat(),
+        "values": [
+            {
+                "parameter_value_id": pv.parameter_value_id,
+                "target_uri": pv.target_uri,
+                "parameter_key": pv.parameter_key,
+                "value": str(pv.value) if pv.value is not None else None,
+                "unit": pv.unit,
+                "source": pv.source,
+                "parameter_type": pv.parameter_type,
+                "default_parameter_id": pv.default_parameter_id,
+            }
+            for pv in cfg.values.all()
+        ],
+    })
+
+
+# --- Calculation Runs (UC05, UC08) ---
+
+@require_http_methods(["GET", "POST"])
+def calculation_runs_collection(request):
+    if err := _require_role(request):
+        return err
+    if request.method == "GET":
+        rows = [
+            {
+                "calculation_run_id": c.calculation_run_id,
+                "configuration_id": c.configuration_id,
+                "revision_id": c.configuration.revision_id,
+                "analysis_run_id": c.configuration.revision.analysis_run_id,
+                "version_id": c.configuration.revision.analysis_run.document_version.version_id,
+                "execution_status": c.execution_status,
+                "result_status": c.result_status,
+                "formula_version": c.formula_version,
+                "created_at": c.created_at.isoformat(),
+            }
+            for c in CalculationRun.objects.select_related(
+                "configuration__revision__analysis_run__document_version"
+            ).all()
+        ]
+        return JsonResponse({"calculation_runs": rows})
+
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    try:
+        cfg = ParameterConfiguration.objects.select_related("revision").get(
+            pk=data.get("configuration_id", "")
+        )
+        calc = execute_calculation_run(
+            config=cfg,
+            mode=data.get("mode", MODE_PRODUCTION),
+            requested_basis=data.get("requested_basis", BASIS_ANNUAL_POPULATION),
+        )
+        return JsonResponse(
+            {
+                "calculation_run_id": calc.calculation_run_id,
+                "execution_status": calc.execution_status,
+                "result_status": calc.result_status,
+                "formula_version": calc.formula_version,
+            },
+            status=201,
+        )
+    except ParameterConfiguration.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "ParameterConfiguration not found."}, status=404)
+    except ReviewGateError as exc:
+        return JsonResponse({"error_code": "REVIEW_GATE_BLOCKED", "message": str(exc)}, status=409)
+    except (ParameterValidationError, ValidationError, ValueError) as exc:
+        return JsonResponse({"error_code": "CALCULATION_ERROR", "message": str(exc)}, status=400)
+
+
+@require_GET
+def calculation_run_detail(request, calculation_run_id: str):
+    if err := _require_role(request):
+        return err
+    try:
+        c = CalculationRun.objects.select_related(
+            "configuration__revision__analysis_run__document_version"
+        ).get(pk=calculation_run_id)
+    except CalculationRun.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "CalculationRun not found."}, status=404)
+    return JsonResponse({
+        "calculation_run_id": c.calculation_run_id,
+        "configuration_id": c.configuration_id,
+        "revision_id": c.configuration.revision_id,
+        "analysis_run_id": c.configuration.revision.analysis_run_id,
+        "version_id": c.configuration.revision.analysis_run.document_version.version_id,
+        "execution_status": c.execution_status,
+        "result_status": c.result_status,
+        "formula_version": c.formula_version,
+        "created_at": c.created_at.isoformat(),
+    })
+
+
+# --- Reporting, Traceability, KG Explorer, Dashboard & Export (UC06, UC07) ---
+
+def _get_calc_and_ref(calculation_run_id: str):
+    calc = CalculationRun.objects.select_related(
+        "configuration__revision__analysis_run__document_version"
+    ).get(pk=calculation_run_id)
+    return calc, build_report_input_ref_for_calculation(calc)
+
+
+@require_GET
+def calculation_run_report(request, calculation_run_id: str):
+    if err := _require_role(request):
+        return err
+    try:
+        _, ref = _get_calc_and_ref(calculation_run_id)
+        return JsonResponse(ReportingService().generate_report(ref))
+    except CalculationRun.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "CalculationRun not found."}, status=404)
+    except (ReportIntegrityError, ArtifactSecurityError, ValidationError) as exc:
+        return JsonResponse({"error_code": "INTEGRITY_ERROR", "message": str(exc)}, status=409)
+
+
+@require_GET
+def calculation_run_trace(request, calculation_run_id: str):
+    if err := _require_role(request):
+        return err
+    est_uri = request.GET.get("estimate_uri", "").strip()
+    if not est_uri:
+        return JsonResponse({"error_code": "BAD_REQUEST", "message": "estimate_uri query param required."}, status=400)
+    try:
+        _, ref = _get_calc_and_ref(calculation_run_id)
+        return JsonResponse(ReportingService().trace_cost_estimate(ref, est_uri))
+    except CalculationRun.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "CalculationRun not found."}, status=404)
+    except ValueError as exc:
+        return JsonResponse({"error_code": "INVALID_TARGET_URI", "message": str(exc)}, status=400)
+
+
+@require_GET
+def calculation_run_graph(request, calculation_run_id: str):
+    if err := _require_role(request):
+        return err
+    root_uri = request.GET.get("root_uri", "").strip() or None
+    try:
+        _, ref = _get_calc_and_ref(calculation_run_id)
+        return JsonResponse(ReportingService().build_subgraph(ref, root_uri=root_uri))
+    except CalculationRun.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "CalculationRun not found."}, status=404)
+    except ValueError as exc:
+        return JsonResponse({"error_code": "INVALID_TARGET_URI", "message": str(exc)}, status=400)
+
+
+@require_GET
+def calculation_run_dashboard(request, calculation_run_id: str):
+    if err := _require_role(request):
+        return err
+    try:
+        _, ref = _get_calc_and_ref(calculation_run_id)
+        rep = ReportingService().generate_report(ref)
+        return JsonResponse(rep["dashboard_data"])
+    except CalculationRun.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "CalculationRun not found."}, status=404)
+    except (ReportIntegrityError, ArtifactSecurityError, ValidationError) as exc:
+        return JsonResponse({"error_code": "INTEGRITY_ERROR", "message": str(exc)}, status=409)
+
+
+@require_GET
+def calculation_run_export(request, calculation_run_id: str):
+    if err := _require_role(request):
+        return err
+    fmt = request.GET.get("format", "json").strip().lower()
+    try:
+        _, ref = _get_calc_and_ref(calculation_run_id)
+        rep = ReportingService().generate_report(ref)
+        if fmt == "csv":
+            import tempfile
+            from pathlib import Path
+            with tempfile.TemporaryDirectory() as tmp:
+                csv_p = Path(tmp) / "export.csv"
+                export_estimates_csv(rep, csv_p)
+                content = csv_p.read_text(encoding="utf-8-sig")
+            resp = HttpResponse(content, content_type="text/csv; charset=utf-8")
+            resp["Content-Disposition"] = f'attachment; filename="estimates_{calculation_run_id}.csv"'
+            return resp
+        return JsonResponse(rep)
+    except CalculationRun.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "CalculationRun not found."}, status=404)
+    except (ReportIntegrityError, ArtifactSecurityError, ValidationError) as exc:
+        return JsonResponse({"error_code": "INTEGRITY_ERROR", "message": str(exc)}, status=409)

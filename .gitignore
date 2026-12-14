@@ -78,12 +78,13 @@ coverage.xml
 # CCES official dataset (local only; do not publish to GitHub without explicit confirmation)
 /data/input/Legal_Compliance_Dataset_v2.xlsx
 
-# CCES Web App local dev artifacts (Django / SQLite)
+# CCES Web App local dev artifacts (Django / SQLite / Private KG Artifacts)
 db.sqlite3
 db.sqlite3-journal
 *.sqlite3
 staticfiles/
 media/
+private_artifacts/
 
 # Local archives and working files (not part of the public release)
 .local_archive/

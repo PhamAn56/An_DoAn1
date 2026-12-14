@@ -61,8 +61,9 @@ CCES kế thừa phương pháp nền tảng của **VieCCE**, tích hợp chu�
 - **Task 10 (Knowledge Graph Construction):** **ĐÃ NGHIỆM THU MVP** (3 Draft/Asserted KG snapshots cô lập theo phiên bản, 22/22 tests PASS).
 - **Task 11 (SWRL Reasoning Integration):** **ĐÃ NGHIỆM THU MVP** (Actual Pellet 2.3.1 `3/3 CONSISTENT`, `5 AdministrativeCost`, `2 InvestmentCost`, `0 FeeCost`, `1 UNRESOLVED`, 20/20 tests PASS).
 - **Task 12 (Compliance Cost Engine & Parameter Binding):** **ĐÃ NGHIỆM THU MVP** (`c3657e2`; SCM Eq. 7–10, Parameter Binding, audit fixes P01–P09, 14/14 tests PASS).
-- **Task 13 (KG Query, Traceability & Reporting):** Hoàn thành SPARQL Query Service, Cost Traceability, Cytoscape.js Graph Explorer Payload, Dashboard Data Contract và JSON/CSV Export (6/6 test suite PASS); đang chờ Review & Acceptance.
-- **Task 14 (Django Backend & Frontend Integration):** Chưa triển khai.
+- **Task 13 (KG Query, Traceability & Reporting):** **ĐÃ NGHIỆM THU MVP** (`ccc3988`; SPARQL Query Service, Traceability, Cytoscape.js Graph JSON, Dashboard Contract, JSON/CSV Export, 6/6 tests PASS).
+- **Task 14 (Django Backend, Database & API Integration):** Hoàn thành Django 5.2 LTS + SQLite (8 bảng ERD, 7 FK), Private Artifact Storage, Workflow Orchestration, Analyst Review, Parameter Config, CalculationRun, Reporting API & RBAC/CSRF (5/5 Django integration tests PASS + live server probe PASS); đang chờ Review & Acceptance.
+- **Phase 3 (Frontend UI — Bootstrap, Chart.js, Cytoscape.js):** Chưa triển khai.
 - **Phase 3–4 (Kiểm thử tích hợp & hoàn thiện báo cáo):** Chưa hoàn thành.
 
 ---
@@ -75,6 +76,9 @@ CCES/
 ├── AGENTS.md                                   # [CCES_ACTIVE] Quy tắc làm việc & an toàn repository
 ├── LICENSE                                     # MIT License (bảo toàn gốc VieCCE + bổ sung thông báo đóng góp CCES)
 ├── .gitignore                                  # [CCES_ACTIVE] Quy tắc loại trừ file tạm, môi trường ảo, DB dev
+├── manage.py                                   # [CCES_ACTIVE] Django CLI entrypoint (Task 14)
+├── cces_backend/                               # [CCES_ACTIVE] Django settings, URLs, WSGI
+├── cces_app/                                   # [CCES_ACTIVE] 8 bảng ERD, Admin, Artifact Storage, Services, REST API, Tests
 ├── .env.example                                # Mẫu biến môi trường (không chứa khóa thật)
 ├── requirements-cces.txt                       # [CCES_ACTIVE] Phụ thuộc runtime tối thiểu đã kiểm chứng cho CCES MVP
 ├── requirements.txt                            # [INHERITED_SOURCE] Phụ thuộc gốc VieCCE (chỉ dùng tham chiếu baselines cũ)
@@ -119,6 +123,12 @@ python tests/test_task10_kg_construction.py
 python tests/test_task11_reasoning.py
 python tests/test_task12_cost_engine.py
 python tests/test_task13_reporting.py
+python manage.py check
+python manage.py migrate
+python manage.py import_cces_dataset
+python manage.py import_pilot_artifacts
+python manage.py test cces_app --verbosity=2
+python manage.py runserver 127.0.0.1:8000
 ```
 
 > **Điều kiện tái lập cục bộ:** Một số test tích hợp yêu cầu workbook chính thức cục bộ `data/input/Legal_Compliance_Dataset_v2.xlsx` (không công khai trên GitHub) và các snapshot pilot cục bộ tại `tmp/` (`task09_pilot_gemini_04/`, `task11_draft_kg_pilot_02/`, `task11_inferred_kg_pilot_03/`). Do đó không thể chạy toàn bộ bộ test pilot trên bản clone mới khi chưa có dữ liệu cục bộ tương ứng.
