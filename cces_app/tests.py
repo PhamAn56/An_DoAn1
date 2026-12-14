@@ -326,7 +326,7 @@ class TestTask14DjangoBackend(TestCase):
         owl_p, meta_p, diag_p, side_p, uris = _build_synthetic_confirmed_kg(
             store.revision_dir(rev_id),
             version_id="V1_SYN",
-            components_spec=[{"key": "admin", "cost_class": "AdministrativeCost"}],
+            components_spec=[{"key": "admin", "cost_class": "AdministrativeCost", "provision_id": "SYN_PROV_1"}],
             confirmed=False,
         )
         kg_rel = store.to_rel_ref(owl_p)
@@ -807,3 +807,566 @@ class TestTask14DjangoBackend(TestCase):
         out = c.post("/api/auth/logout/")
         self.assertEqual(out.status_code, 200)
         self.assertEqual(c.get("/api/auth/me/").status_code, 401)
+
+    # 9. Phase 3 Web UI Screens, Auth Redirect, Dashboard Summary & Parameter Config List
+    def test_09_phase3_web_ui_pages_and_dashboard_summary(self):
+        call_command("import_cces_dataset", stdout=io.StringIO())
+        call_command("import_pilot_artifacts", stdout=io.StringIO())
+
+        # Anonymous user redirected to /login/
+        anon_home = self.anon_client.get("/")
+        self.assertEqual(anon_home.status_code, 302)
+        self.assertIn("/login/", anon_home["Location"])
+
+        # Login page loads with CSRF cookie
+        login_page = self.anon_client.get("/login/")
+        self.assertEqual(login_page.status_code, 200)
+        self.assertIn("csrftoken", login_page.cookies)
+
+        # Authenticated Analyst can render all Web UI screens
+        calc_v3 = CalculationRun.objects.get(configuration__revision__revision_id="pilot_rev_V3_ND58_POST243")
+        for url in [
+            "/",
+            "/documents/",
+            "/analyses/",
+            "/review/",
+            "/parameters/",
+            "/results/",
+            f"/trace/{calc_v3.calculation_run_id}/",
+            "/graph/",
+            "/reports/",
+        ]:
+            resp = self.analyst_client.get(url)
+            self.assertEqual(resp.status_code, 200, f"Failed rendering {url}")
+
+        # Dashboard summary returns real DB counts (zero hard-coded mock metrics)
+        dash = self.analyst_client.get("/api/dashboard-summary/")
+        self.assertEqual(dash.status_code, 200)
+        d = dash.json()
+        self.assertEqual(d["kpis"]["document_versions"], 4)
+        self.assertEqual(d["kpis"]["legal_provisions"], 159)
+        self.assertEqual(d["kpis"]["analysis_runs"], 3)
+        self.assertEqual(d["kpis"]["quantified_estimates"], 3)
+
+        # Parameter configurations collection GET works
+        cfgs = self.analyst_client.get("/api/parameter-configurations/")
+        self.assertEqual(cfgs.status_code, 200)
+        self.assertEqual(len(cfgs.json()["parameter_configurations"]), 3)
+
+    # 10. Task 18 P01-P05 Regression: FeeCost contract, provenance, reviewed_corrections & Dashboard no double-count
+    def test_10_task18_p01_p05_integration_contracts(self):
+        call_command("import_cces_dataset", stdout=io.StringIO())
+        call_command("import_pilot_artifacts", stdout=io.StringIO())
+
+        # P01 & P05: Authoritative parameter_units & available_default_parameters on recommendations
+        dp_fee = DefaultParameter.objects.create(
+            default_parameter_id="dp_fee_test",
+            parameter_key="fee_amount",
+            value=Decimal("500000"),
+            unit="VND",
+            source="Circular Fee Schedule",
+        )
+        recs = self.analyst_client.get("/api/knowledge-revisions/pilot_rev_V1_ND135/parameter-recommendations/").json()
+        self.assertEqual(recs["parameter_units"]["fee_amount"], "VND")
+        self.assertEqual(recs["parameter_units"]["frequency_per_year"], "events/year")
+        self.assertTrue(any(d["default_parameter_id"] == "dp_fee_test" for d in recs["available_default_parameters"]))
+
+        # P01 & P05: FeeCost synthetic fixture with fee_amount (DEFAULT_PARAMETER), events/year (WORKBOOK_REFERENCE) & entities
+        doc = LegalDocument.objects.create(
+            document_version_id="FEE_DOC__V1_FEE",
+            document_id="FEE_DOC",
+            version_id="V1_FEE",
+            document_number="FEE-01/2026",
+            title="Synthetic Fee Regulation",
+        )
+        LegalProvision.objects.create(
+            provision_id="FEE_P1",
+            document_version=doc,
+            provision_code="Art 5",
+            provision_text="Enterprise pays official fee.",
+            provision_status="Active",
+        )
+        ar_fee = AnalysisRun.objects.create(
+            analysis_run_id="syn_ar_V1_FEE",
+            document_version=doc,
+            analysis_scope={"version_id": "V1_FEE", "provision_ids": ["FEE_P1"]},
+            processing_status="READY",
+        )
+        store = ArtifactStorage()
+        owl_p, meta_p, diag_p, side_p, uris = _build_synthetic_confirmed_kg(
+            store.revision_dir("rev_fee_1"),
+            version_id="V1_FEE",
+            components_spec=[{"key": "fee", "cost_class": "FeeCost"}],
+            confirmed=False,
+        )
+        kg_rel = store.to_rel_ref(owl_p)
+        kg_sha = sha256_file(owl_p)
+        diag_obj = json.loads(diag_p.read_text(encoding="utf-8"))
+        diag_obj["components"] = [{
+            "component_uri": uris["fee"],
+            "provision_id": "FEE_P1",
+            "inferred_cost_classes": ["FeeCost"],
+            "classification_status": "CLASSIFIED_SINGLE",
+        }]
+        diag_p.write_text(json.dumps(diag_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+        store.write_json_immutable(
+            "revisions/rev_fee_1/manifest.json",
+            {
+                "revision_id": "rev_fee_1",
+                "analysis_run_id": ar_fee.analysis_run_id,
+                "version_id": "V1_FEE",
+                "reasoned_with_pellet": True,
+                "kg_reference": kg_rel,
+                "metadata_reference": store.to_rel_ref(meta_p),
+                "diagnostics_reference": store.to_rel_ref(diag_p),
+                "sidecar_reference": store.to_rel_ref(side_p),
+                "snapshot_hash": kg_sha,
+            },
+        )
+        rev_fee = KnowledgeRevision.objects.create(
+            revision_id="rev_fee_1",
+            analysis_run=ar_fee,
+            kg_reference=kg_rel,
+            snapshot_hash=kg_sha,
+            review_status="DRAFT_PENDING_REVIEW",
+        )
+        cfg_resp = self.analyst_client.post(
+            "/api/parameter-configurations/",
+            data=json.dumps({
+                "revision_id": rev_fee.revision_id,
+                "scenario_name": "FeeCost Provenance Test",
+                "values": [
+                    {"target_uri": uris["fee"], "parameter_key": "fee_amount", "default_parameter_id": dp_fee.default_parameter_id},
+                    {"target_uri": uris["fee"], "parameter_key": "frequency_per_year", "value": "2", "unit": "events/year", "source": "Workbook", "parameter_type": "WORKBOOK_REFERENCE"},
+                    {"target_uri": uris["fee"], "parameter_key": "affected_entities", "value": "10", "unit": "entities", "source": "Analyst", "parameter_type": "USER_SCENARIO"},
+                ],
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(cfg_resp.status_code, 201, cfg_resp.content)
+        cfg_detail = self.analyst_client.get(f"/api/parameter-configurations/{cfg_resp.json()['configuration_id']}/").json()
+        by_key = {v["parameter_key"]: v for v in cfg_detail["values"]}
+        self.assertEqual(by_key["fee_amount"]["parameter_type"], "DEFAULT_PARAMETER")
+        self.assertEqual(Decimal(by_key["fee_amount"]["value"]), Decimal("500000"))
+        self.assertEqual(by_key["frequency_per_year"]["parameter_type"], "WORKBOOK_REFERENCE")
+        self.assertEqual(by_key["frequency_per_year"]["unit"], "events/year")
+        self.assertEqual(by_key["affected_entities"]["parameter_type"], "USER_SCENARIO")
+
+        # P04: Dashboard semantic integrity — distinct legal_version_scopes vs document_version_records, no double-count
+        dash1 = self.analyst_client.get("/api/dashboard-summary/").json()
+        self.assertEqual(dash1["kpis"]["document_version_records"], 5)  # 4 official + 1 synthetic
+        self.assertEqual(dash1["kpis"]["legal_version_scopes"], 4)  # 3 official + 1 synthetic
+        # Running 2 CalculationRuns on the same revision must NOT double-count CostComponents in active scope
+        c1 = execute_calculation_run(
+            config=ParameterConfiguration.objects.get(pk=cfg_resp.json()["configuration_id"]),
+            mode="TECHNICAL_PREVIEW",
+            requested_basis=BASIS_PER_EVENT_PER_ENTITY,
+        )
+        c2 = execute_calculation_run(
+            config=ParameterConfiguration.objects.get(pk=cfg_resp.json()["configuration_id"]),
+            mode="TECHNICAL_PREVIEW",
+            requested_basis=BASIS_PER_EVENT_PER_ENTITY,
+        )
+        self.assertNotEqual(c1.calculation_run_id, c2.calculation_run_id)
+        dash2 = self.analyst_client.get("/api/dashboard-summary/").json()
+        self.assertEqual(dash2["kpis"]["unique_cost_components_active_scope"], 1, {"active": dash2["active_run"], "errors": dash2["artifact_errors"], "dist": dash2["cost_class_distribution"]})
+        self.assertEqual(sum(dash2["cost_class_distribution"].values()), 1)
+
+    # 11. Task 19 System Testing: Review Semantic Safety, Security, Recovery & Dual-Scenario Immutability
+    def test_11_task19_system_security_recovery_and_review_safety(self):
+        call_command("import_cces_dataset", stdout=io.StringIO())
+
+        # S1: Open redirect sanitization on /login/?next=//evil.com
+        r_redir = self.anon_client.get("/login/?next=//evil.com")
+        self.assertEqual(r_redir.status_code, 200)
+        self.assertNotContains(r_redir, "//evil.com")
+
+        # S2: DatasetLoader init failure in prepare_analysis_run NEVER leaves run stuck in RUNNING
+        run_fail_ds = create_analysis_run(document_version_id="DOC01__V1_ND135", provision_ids=["V1_ND135_2_7_6_0"])
+        with self.assertRaises(Exception):
+            prepare_analysis_run(
+                run_fail_ds,
+                extraction_mode="CACHE_ONLY",
+                workbook_path=Path(self._tmp.name) / "missing_workbook.xlsx",
+            )
+        run_fail_ds.refresh_from_db()
+        self.assertEqual(run_fail_ds.processing_status, "FAILED")
+
+        # Build synthetic confirmed revision with 1 AdministrativeCost component for S3-S6
+        doc = LegalDocument.objects.create(
+            document_version_id="SEC_DOC__V1_SEC",
+            document_id="SEC_DOC",
+            version_id="V1_SEC",
+            document_number="SEC-01/2026",
+            title="Security & Recovery Test Doc",
+        )
+        LegalProvision.objects.create(
+            provision_id="SEC_P1",
+            document_version=doc,
+            provision_code="Art 1",
+            provision_text="Enterprise must file report.",
+            provision_status="Active",
+        )
+        ar = AnalysisRun.objects.create(
+            analysis_run_id="syn_ar_V1_SEC",
+            document_version=doc,
+            analysis_scope={"version_id": "V1_SEC", "provision_ids": ["SEC_P1"]},
+            processing_status="READY",
+        )
+        store = ArtifactStorage()
+        owl_p, meta_p, diag_p, side_p, uris = _build_synthetic_confirmed_kg(
+            store.revision_dir("rev_sec_1"),
+            version_id="V1_SEC",
+            components_spec=[{"key": "admin", "cost_class": "AdministrativeCost", "provision_id": "SEC_P1"}],
+            confirmed=False,
+        )
+        diag_obj = json.loads(diag_p.read_text(encoding="utf-8"))
+        diag_obj["components"] = [{
+            "component_uri": uris["admin"],
+            "provision_id": "SEC_P1",
+            "inferred_cost_classes": ["AdministrativeCost"],
+            "classification_status": "CLASSIFIED_SINGLE",
+        }]
+        diag_p.write_text(json.dumps(diag_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+        kg_rel = store.to_rel_ref(owl_p)
+        kg_sha = sha256_file(owl_p)
+        store.write_json_immutable(
+            "revisions/rev_sec_1/manifest.json",
+            {
+                "revision_id": "rev_sec_1",
+                "analysis_run_id": ar.analysis_run_id,
+                "version_id": "V1_SEC",
+                "reasoned_with_pellet": True,
+                "kg_reference": kg_rel,
+                "metadata_reference": store.to_rel_ref(meta_p),
+                "diagnostics_reference": store.to_rel_ref(diag_p),
+                "sidecar_reference": store.to_rel_ref(side_p),
+                "snapshot_hash": kg_sha,
+            },
+        )
+        rev = KnowledgeRevision.objects.create(
+            revision_id="rev_sec_1",
+            analysis_run=ar,
+            kg_reference=kg_rel,
+            snapshot_hash=kg_sha,
+            review_status="DRAFT_PENDING_REVIEW",
+        )
+
+        # S3: CONFIRMED_NO_COST contradicting existing CostComponent -> 400
+        r_contra = self.analyst_client.post(
+            "/api/knowledge-revisions/rev_sec_1/confirm/",
+            data=json.dumps({
+                "scope_complete": True,
+                "review_decisions": [{"provision_id": "SEC_P1", "decision": "CONFIRMED_NO_COST", "notes": "Wrong"}],
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(r_contra.status_code, 400)
+        self.assertNotIn("Traceback", r_contra.content.decode("utf-8"))
+
+        # S4: NEEDS_MORE_INFO with scope_complete=True -> 400
+        r_nmi = self.analyst_client.post(
+            "/api/knowledge-revisions/rev_sec_1/confirm/",
+            data=json.dumps({
+                "scope_complete": True,
+                "review_decisions": [{"provision_id": "SEC_P1", "decision": "NEEDS_MORE_INFO", "notes": "Pending"}],
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(r_nmi.status_code, 400)
+
+        # S5: EXCLUDED_OUT_OF_SCOPE without rationale notes -> 400
+        r_excl = self.analyst_client.post(
+            "/api/knowledge-revisions/rev_sec_1/confirm/",
+            data=json.dumps({
+                "scope_complete": True,
+                "review_decisions": [{"provision_id": "SEC_P1", "decision": "EXCLUDED_OUT_OF_SCOPE", "notes": ""}],
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(r_excl.status_code, 400)
+
+        # Confirm legitimately
+        r_ok = self.analyst_client.post(
+            "/api/knowledge-revisions/rev_sec_1/confirm/",
+            data=json.dumps({
+                "scope_complete": True,
+                "review_decisions": [{"provision_id": "SEC_P1", "decision": "CONFIRMED_COST", "notes": "Verified"}],
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(r_ok.status_code, 200)
+        rev.refresh_from_db()
+
+        # S6 (Extended for P03): Two CalculationRuns on SAME revision with different parameters
+        # Verify distinct configs/calcs, zero new revisions, zero LLM/Extraction/Pellet re-runs, and unchanged hashes/report A
+        rev_count_before = KnowledgeRevision.objects.count()
+        cfg_a = create_parameter_configuration(
+            revision=rev,
+            scenario_name="Scenario A",
+            values=[
+                {"target_uri": uris["admin"], "parameter_key": "hourly_wage", "value": "50000", "unit": "VND/hour", "source": "A"},
+                {"target_uri": uris["admin"], "parameter_key": "preparation_time_hours", "value": "2", "unit": "hours", "source": "A"},
+                {"target_uri": uris["admin"], "parameter_key": "travel_time_hours", "value": "0", "unit": "hours", "source": "A"},
+                {"target_uri": uris["admin"], "parameter_key": "service_cost", "value": "0", "unit": "VND", "source": "A"},
+            ],
+        )
+        calc_a = execute_calculation_run(config=cfg_a, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        from cces_app.services import build_report_input_ref_for_calculation
+        ref_a_before = build_report_input_ref_for_calculation(calc_a)
+        owl_a_sha_before = sha256_file(ref_a_before.calculated_owl_path)
+        sum_a_sha_before = sha256_file(ref_a_before.calculation_summary_path)
+        rep_a_before = self.analyst_client.get(f"/api/calculation-runs/{calc_a.calculation_run_id}/report/").json()
+
+        with (
+            patch("cces_app.services.ExtractionService", side_effect=AssertionError("Extraction must NOT run on param revision")),
+            patch("cces_app.services.create_extraction_client", side_effect=AssertionError("LLM client must NOT run on param revision")),
+            patch("cces_app.services.ReasoningService.reason_snapshot", side_effect=AssertionError("Pellet must NOT re-run on param revision")),
+        ):
+            cfg_b = create_parameter_configuration(
+                revision=rev,
+                scenario_name="Scenario B",
+                values=[
+                    {"target_uri": uris["admin"], "parameter_key": "hourly_wage", "value": "100000", "unit": "VND/hour", "source": "B"},
+                    {"target_uri": uris["admin"], "parameter_key": "preparation_time_hours", "value": "3", "unit": "hours", "source": "B"},
+                    {"target_uri": uris["admin"], "parameter_key": "travel_time_hours", "value": "0", "unit": "hours", "source": "B"},
+                    {"target_uri": uris["admin"], "parameter_key": "service_cost", "value": "0", "unit": "VND", "source": "B"},
+                ],
+            )
+            calc_b = execute_calculation_run(config=cfg_b, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+
+        self.assertNotEqual(cfg_a.configuration_id, cfg_b.configuration_id)
+        self.assertNotEqual(calc_a.calculation_run_id, calc_b.calculation_run_id)
+        self.assertEqual(KnowledgeRevision.objects.count(), rev_count_before)
+        self.assertEqual(sha256_file(ref_a_before.calculated_owl_path), owl_a_sha_before)
+        self.assertEqual(sha256_file(ref_a_before.calculation_summary_path), sum_a_sha_before)
+
+        rep_a = self.analyst_client.get(f"/api/calculation-runs/{calc_a.calculation_run_id}/report/").json()
+        rep_b = self.analyst_client.get(f"/api/calculation-runs/{calc_b.calculation_run_id}/report/").json()
+        self.assertEqual(rep_a["cost_estimates"][0]["amount"], "100000")
+        self.assertEqual(rep_a_before["report_metadata"]["calculated_owl_sha256"], rep_a["report_metadata"]["calculated_owl_sha256"])
+        self.assertEqual(rep_b["cost_estimates"][0]["amount"], "300000")
+        hist_ids = [c["calculation_run_id"] for c in self.analyst_client.get("/api/calculation-runs/").json()["calculation_runs"]]
+        self.assertIn(calc_a.calculation_run_id, hist_ids)
+        self.assertIn(calc_b.calculation_run_id, hist_ids)
+
+        # S7: Artifact tampering detected -> 409 INTEGRITY_ERROR without stack trace
+        calc_owl_p = ref_a_before.calculated_owl_path
+        calc_owl_p.write_text(calc_owl_p.read_text(encoding="utf-8") + "\n<!-- tampered -->", encoding="utf-8")
+        r_tamper = self.analyst_client.get(f"/api/calculation-runs/{calc_a.calculation_run_id}/report/")
+        self.assertEqual(r_tamper.status_code, 409)
+        self.assertEqual(r_tamper.json()["error_code"], "INTEGRITY_ERROR")
+        self.assertNotIn("Traceback", r_tamper.content.decode("utf-8"))
+
+    # 12. Final Business Logic Consistency Patch: P01 (7 cases), P02 (Official Data Consistency), P04 (2x2 Matrix)
+    def test_12_final_business_logic_p01_p04_consistency(self):
+        from cces_app.services import verify_official_reference_data_consistency
+        from rdflib import Graph, Namespace, RDF
+
+        CCES_NS = Namespace("https://example.org/cces/ontology#")
+        call_command("import_cces_dataset", stdout=io.StringIO())
+
+        # --- P02: Official Reference Data Consistency ---
+        p02_rep = verify_official_reference_data_consistency(strict_extra=True)
+        self.assertEqual(p02_rep["expected_document_version_records"], 4)
+        self.assertEqual(p02_rep["expected_legal_version_scopes"], 3)
+        self.assertEqual(p02_rep["expected_provisions"], 159)
+
+        # Detect modified official provision (bypass model guard via queryset .update to simulate DB drift)
+        orig_text = LegalProvision.objects.get(pk="V1_ND135_2_7_6_0").provision_text
+        LegalProvision.objects.filter(pk="V1_ND135_2_7_6_0").update(provision_text="DRIFTED_TEXT")
+        with self.assertRaises(ValidationError):
+            verify_official_reference_data_consistency(strict_extra=True)
+        # Restore clean text
+        LegalProvision.objects.filter(pk="V1_ND135_2_7_6_0").update(provision_text=orig_text)
+
+        # Helper to create synthetic multi-provision reasoned revision
+        def _make_rev(tag: str, prov_ids: list[str], comps_spec: list[dict]):
+            doc = LegalDocument.objects.create(
+                document_version_id=f"BL_{tag}__V_{tag}",
+                document_id=f"BL_{tag}",
+                version_id=f"V_{tag}",
+                document_number=f"BL-{tag}/2026",
+                title=f"Business Logic Test {tag}",
+            )
+            for pid in prov_ids:
+                LegalProvision.objects.create(
+                    provision_id=pid,
+                    document_version=doc,
+                    provision_code=pid,
+                    provision_text=f"Text for {pid}",
+                    provision_status="Active",
+                )
+            ar = AnalysisRun.objects.create(
+                analysis_run_id=f"syn_ar_V_{tag}",
+                document_version=doc,
+                analysis_scope={"version_id": f"V_{tag}", "provision_ids": prov_ids},
+                processing_status="READY",
+            )
+            store = ArtifactStorage()
+            rev_id = f"rev_bl_{tag}"
+            owl_p, meta_p, diag_p, side_p, uris = _build_synthetic_confirmed_kg(
+                store.revision_dir(rev_id),
+                version_id=f"V_{tag}",
+                components_spec=comps_spec,
+                confirmed=False,
+            )
+            diag_obj = json.loads(diag_p.read_text(encoding="utf-8"))
+            diag_obj["components"] = [
+                {
+                    "component_uri": uris[cs["key"]],
+                    "provision_id": cs["provision_id"],
+                    "inferred_cost_classes": [cs["cost_class"]],
+                    "classification_status": "CLASSIFIED_SINGLE",
+                }
+                for cs in comps_spec
+            ]
+            diag_p.write_text(json.dumps(diag_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+            kg_rel = store.to_rel_ref(owl_p)
+            kg_sha = sha256_file(owl_p)
+            store.write_json_immutable(
+                f"revisions/{rev_id}/manifest.json",
+                {
+                    "revision_id": rev_id,
+                    "analysis_run_id": ar.analysis_run_id,
+                    "version_id": f"V_{tag}",
+                    "reasoned_with_pellet": True,
+                    "kg_reference": kg_rel,
+                    "metadata_reference": store.to_rel_ref(meta_p),
+                    "diagnostics_reference": store.to_rel_ref(diag_p),
+                    "sidecar_reference": store.to_rel_ref(side_p),
+                    "snapshot_hash": kg_sha,
+                },
+            )
+            rev = KnowledgeRevision.objects.create(
+                revision_id=rev_id,
+                analysis_run=ar,
+                kg_reference=kg_rel,
+                snapshot_hash=kg_sha,
+                review_status="DRAFT_PENDING_REVIEW",
+            )
+            return rev, uris, store
+
+        def _admin_vals(uri: str, wage: str = "50000"):
+            return [
+                {"target_uri": uri, "parameter_key": "hourly_wage", "value": wage, "unit": "VND/hour", "source": "Test"},
+                {"target_uri": uri, "parameter_key": "preparation_time_hours", "value": "2", "unit": "hours", "source": "Test"},
+                {"target_uri": uri, "parameter_key": "travel_time_hours", "value": "0", "unit": "hours", "source": "Test"},
+                {"target_uri": uri, "parameter_key": "service_cost", "value": "0", "unit": "VND", "source": "Test"},
+            ]
+
+        # --- P01 Cases 1, 2, 3, 4: Mixed scope (CONFIRMED_COST + EXCLUDED_OUT_OF_SCOPE + NEEDS_MORE_INFO) ---
+        rev_mix, uris_mix, store_mix = _make_rev(
+            "MIX",
+            ["MIX_P1", "MIX_P2", "MIX_P3"],
+            [
+                {"key": "c1", "cost_class": "AdministrativeCost", "provision_id": "MIX_P1"},
+                {"key": "c2", "cost_class": "AdministrativeCost", "provision_id": "MIX_P2"},
+                {"key": "c3", "cost_class": "AdministrativeCost", "provision_id": "MIX_P3"},
+            ],
+        )
+        confirm_knowledge_revision(
+            rev_mix,
+            reviewer_username="analyst1",
+            scope_complete=False,  # required when NEEDS_MORE_INFO present
+            review_decisions=[
+                {"provision_id": "MIX_P1", "decision": "CONFIRMED_COST", "notes": "Eligible"},
+                {"provision_id": "MIX_P2", "decision": "EXCLUDED_OUT_OF_SCOPE", "notes": "Outside study scope"},
+                {"provision_id": "MIX_P3", "decision": "NEEDS_MORE_INFO", "notes": "Awaiting cross-ref"},
+            ],
+        )
+        cfg_mix = create_parameter_configuration(
+            revision=rev_mix,
+            scenario_name="Mixed Scope Scenario",
+            values=_admin_vals(uris_mix["c1"], "60000") + _admin_vals(uris_mix["c2"], "70000") + _admin_vals(uris_mix["c3"], "80000"),
+        )
+        calc_mix = execute_calculation_run(config=cfg_mix, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        rep_mix = self.analyst_client.get(f"/api/calculation-runs/{calc_mix.calculation_run_id}/report/").json()
+        # Only MIX_P1 (120000) is estimated; MIX_P2 & MIX_P3 must NOT produce Production estimates!
+        self.assertEqual(len(rep_mix["cost_estimates"]), 1)
+        self.assertEqual(rep_mix["cost_estimates"][0]["amount"], "120000")
+        self.assertEqual(calc_mix.result_status, "Partial")
+        # All 3 CostComponents remain preserved in calculated OWL KG (never deleted!)
+        from cces_app.services import build_report_input_ref_for_calculation
+        g_mix = Graph().parse(build_report_input_ref_for_calculation(calc_mix).calculated_owl_path)
+        self.assertEqual(len(set(g_mix.subjects(RDF.type, CCES_NS.AdministrativeCost))), 3)
+
+        # --- P01 Case 5: All Excluded -> Insufficient Data (NEVER No Cost or 0 VND) ---
+        rev_ex, uris_ex, _ = _make_rev(
+            "EX", ["EX_P1"], [{"key": "c1", "cost_class": "AdministrativeCost", "provision_id": "EX_P1"}]
+        )
+        confirm_knowledge_revision(
+            rev_ex,
+            reviewer_username="analyst1",
+            scope_complete=True,
+            review_decisions=[{"provision_id": "EX_P1", "decision": "EXCLUDED_OUT_OF_SCOPE", "notes": "Excluded"}],
+        )
+        cfg_ex = create_parameter_configuration(revision=rev_ex, scenario_name="All Excluded", values=_admin_vals(uris_ex["c1"]))
+        calc_ex = execute_calculation_run(config=cfg_ex, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        self.assertEqual(calc_ex.result_status, "Insufficient Data")
+
+        # --- P01 Case 7: CONFIRMED_COST without mapped component -> NEVER No Cost or Complete ---
+        rev_unm, _, _ = _make_rev("UNM", ["UNM_P1"], [])
+        confirm_knowledge_revision(
+            rev_unm,
+            reviewer_username="analyst1",
+            scope_complete=True,
+            review_decisions=[{"provision_id": "UNM_P1", "decision": "CONFIRMED_COST", "notes": "Unmapped cost"}],
+        )
+        cfg_unm = create_parameter_configuration(revision=rev_unm, scenario_name="Unmapped Cost", values=[])
+        calc_unm = execute_calculation_run(config=cfg_unm, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        self.assertEqual(calc_unm.result_status, "Insufficient Data")
+
+        # --- P01 Case 6: Tampered review_decisions.json -> PRODUCTION blocked (ReviewGateError / 409) ---
+        rd_p = store_mix.resolve_ref(f"revisions/{rev_mix.revision_id}/review_decisions.json")
+        rd_p.write_text(rd_p.read_text(encoding="utf-8") + " ", encoding="utf-8")
+        r_tamp_rd = self.analyst_client.post(
+            "/api/calculation-runs/",
+            data=json.dumps({"configuration_id": cfg_mix.configuration_id, "mode": MODE_PRODUCTION}),
+            content_type="application/json",
+        )
+        self.assertEqual(r_tamp_rd.status_code, 409)
+
+        # --- P04: 2x2 Matrix (Draft/Confirmed x Production/Technical Preview) ---
+        rev_p4, uris_p4, _ = _make_rev(
+            "P4", ["P4_P1"], [{"key": "c1", "cost_class": "AdministrativeCost", "provision_id": "P4_P1"}]
+        )
+        cfg_p4 = create_parameter_configuration(revision=rev_p4, scenario_name="P4 Matrix", values=_admin_vals(uris_p4["c1"], "50000"))
+
+        # 1) Draft + Production -> 409 blocked
+        r_dp = self.analyst_client.post(
+            "/api/calculation-runs/",
+            data=json.dumps({"configuration_id": cfg_p4.configuration_id, "mode": MODE_PRODUCTION}),
+            content_type="application/json",
+        )
+        self.assertEqual(r_dp.status_code, 409)
+
+        # 2) Draft + Technical Preview -> is_preview_unconfirmed=True
+        c_dtp = execute_calculation_run(config=cfg_p4, mode="TECHNICAL_PREVIEW", requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        rep_dtp = self.analyst_client.get(f"/api/calculation-runs/{c_dtp.calculation_run_id}/report/").json()
+        self.assertTrue(rep_dtp["report_metadata"]["is_preview_unconfirmed"])
+
+        # Confirm rev_p4
+        confirm_knowledge_revision(
+            rev_p4,
+            reviewer_username="analyst1",
+            scope_complete=True,
+            review_decisions=[{"provision_id": "P4_P1", "decision": "CONFIRMED_COST", "notes": "Confirmed"}],
+        )
+
+        # 3) Confirmed + Production -> is_preview_unconfirmed=False, CSV CONFIRMED
+        c_cp = execute_calculation_run(config=cfg_p4, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        rep_cp = self.analyst_client.get(f"/api/calculation-runs/{c_cp.calculation_run_id}/report/").json()
+        self.assertFalse(rep_cp["report_metadata"]["is_preview_unconfirmed"])
+        csv_cp = self.analyst_client.get(f"/api/calculation-runs/{c_cp.calculation_run_id}/export/", {"format": "csv"}).content.decode("utf-8-sig")
+        self.assertIn("CONFIRMED", csv_cp)
+        self.assertNotIn("PREVIEW_UNCONFIRMED", csv_cp)
+
+        # 4) Confirmed + Technical Preview -> MUST remain is_preview_unconfirmed=True across report, graph & CSV!
+        c_ctp = execute_calculation_run(config=cfg_p4, mode="TECHNICAL_PREVIEW", requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        rep_ctp = self.analyst_client.get(f"/api/calculation-runs/{c_ctp.calculation_run_id}/report/").json()
+        self.assertTrue(rep_ctp["report_metadata"]["is_preview_unconfirmed"])
+        graph_ctp = self.analyst_client.get(f"/api/calculation-runs/{c_ctp.calculation_run_id}/graph/").json()
+        self.assertTrue(any("PREVIEW_UNCONFIRMED" in w for w in graph_ctp["warnings"]))
+        csv_ctp = self.analyst_client.get(f"/api/calculation-runs/{c_ctp.calculation_run_id}/export/", {"format": "csv"}).content.decode("utf-8-sig")
+        self.assertIn("PREVIEW_UNCONFIRMED", csv_ctp)

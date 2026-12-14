@@ -1,0 +1,62 @@
+{% extends "cces/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="cces-page-header">
+  <div>
+    <h1 class="cces-page-title">Kết quả &amp; Ước tính chi phí tuân thủ</h1>
+    <p class="cces-page-desc">Chạy phiên ước tính chi phí tuân thủ theo Standard Cost Model, kiểm tra mức độ đầy đủ và truy vết từng khoản chi phí.</p>
+  </div>
+  <div class="d-flex gap-2 align-items-center flex-wrap">
+    <select id="calc-run-selector" class="form-select form-select-sm" style="width:320px;border-radius:10px;" aria-label="Chọn CalculationRun">
+      <option value="">Đang tải danh sách phiên tính toán...</option>
+    </select>
+  </div>
+</div>
+
+<!-- Run New Calculation Panel -->
+<section class="cces-card mb-4" aria-label="Khởi chạy ước tính chi phí mới">
+  <div class="cces-card-header mb-2">
+    <h2 class="cces-card-title"><i class="bi bi-play-btn"></i> Chạy ước tính chi phí mới</h2>
+  </div>
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label for="new-calc-config" class="form-label fw-semibold" style="font-size:12.5px;">Cấu hình tham số (ParameterConfiguration)</label>
+      <select id="new-calc-config" class="form-select form-select-sm" style="border-radius:8px;">
+        <option value="">Đang tải cấu hình...</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="new-calc-mode" class="form-label fw-semibold" style="font-size:12.5px;">Chế độ thực thi</label>
+      <select id="new-calc-mode" class="form-select form-select-sm" style="border-radius:8px;">
+        <option value="TECHNICAL_PREVIEW">Technical Preview (Thử nghiệm)</option>
+        <option value="PRODUCTION">Production (Yêu cầu Revision CONFIRMED)</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="new-calc-basis" class="form-label fw-semibold" style="font-size:12.5px;">Cơ sở tính toán (Calculation Basis)</label>
+      <select id="new-calc-basis" class="form-select form-select-sm" style="border-radius:8px;">
+        <option value="PER_EVENT_PER_ENTITY">PER_EVENT_PER_ENTITY (Theo lần / đối tượng)</option>
+        <option value="ANNUAL_PER_ENTITY">ANNUAL_PER_ENTITY (Theo năm / đối tượng)</option>
+        <option value="ANNUAL_POPULATION">ANNUAL_POPULATION (Tổng theo năm toàn bộ)</option>
+        <option value="ONE_TIME_PER_ENTITY">ONE_TIME_PER_ENTITY (Một lần / đối tượng)</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="button" class="btn-cces-primary w-100 justify-content-center py-2" id="btn-run-calc">
+        <i class="bi bi-calculator-fill"></i> Tính chi phí
+      </button>
+    </div>
+  </div>
+  <div id="new-calc-error" class="alert alert-danger d-none mt-3 mb-0 py-2 px-3" style="font-size:13px;"></div>
+</section>
+
+<!-- Active CalculationRun Report -->
+<div id="results-main" data-initial-calc="{{ initial_calc_id }}">
+  <div class="cces-card text-center py-5 text-muted">Đang tải báo cáo kết quả...</div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'cces/js/results.js' %}"></script>
+{% endblock %}

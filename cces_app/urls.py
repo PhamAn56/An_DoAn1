@@ -10,6 +10,7 @@ urlpatterns = [
     path("auth/login/", views.auth_login, name="api-auth-login"),
     path("auth/logout/", views.auth_logout, name="api-auth-logout"),
     path("auth/me/", views.auth_me, name="api-auth-me"),
+    path("dashboard-summary/", views.dashboard_summary, name="api-dashboard-summary"),
     # Legal documents
     path("documents/", views.documents_list, name="api-documents-list"),
     path("documents/<str:document_version_id>/provisions/", views.document_provisions, name="api-document-provisions"),

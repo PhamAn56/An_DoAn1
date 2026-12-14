@@ -1,0 +1,82 @@
+{% extends "cces/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="cces-page-header">
+  <div>
+    <h1 class="cces-page-title">Rà soát tri thức pháp lý</h1>
+    <p class="cces-page-desc">Đối chiếu nguyên văn điều khoản, bằng chứng trích xuất, chẩn đoán phân loại Pellet SWRL và ghi nhận quyết định xác nhận của Chuyên viên.</p>
+  </div>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <select id="revision-selector" class="form-select form-select-sm" style="width:310px;border-radius:10px;" aria-label="Chọn KnowledgeRevision">
+      <option value="">Đang tải danh sách phiên bản tri thức...</option>
+    </select>
+    <a id="btn-goto-params" href="{% url 'cces-parameters' %}" class="btn-cces-outline">
+      <i class="bi bi-sliders"></i> Sang Tham số
+    </a>
+  </div>
+</div>
+
+<div id="review-banner-slot" class="mb-3"></div>
+<div id="review-error-box" class="alert alert-danger d-none mb-3" role="alert"></div>
+
+<div class="cces-split-grid" data-initial-revision="{{ initial_revision_id }}">
+  <!-- Left Panel: Provisions / Obligations List + Confirm Box -->
+  <div class="d-flex flex-column gap-3">
+    <section class="cces-card" aria-label="Danh sách điều khoản cần rà soát">
+      <div class="cces-card-header mb-2">
+        <h2 class="cces-card-title"><i class="bi bi-list-check"></i> Điều khoản trong phạm vi</h2>
+      </div>
+      <div class="d-flex gap-2 mb-3">
+        <input type="search" id="rev-search" class="form-control form-control-sm" placeholder="Tìm điều khoản..." style="border-radius:8px;">
+        <select id="rev-filter" class="form-select form-select-sm" style="width:140px;border-radius:8px;" aria-label="Lọc trạng thái rà soát">
+          <option value="">Tất cả</option>
+          <option value="PENDING">Chờ rà soát</option>
+          <option value="DECIDED">Đã chọn quyết định</option>
+          <option value="NEEDS_MORE_INFO">Cần bổ sung</option>
+          <option value="EXCLUDED_OUT_OF_SCOPE">Ngoài phạm vi</option>
+        </select>
+      </div>
+      <div id="review-provisions-list" class="d-flex flex-column gap-2" style="max-height:420px;overflow-y:auto;">
+        <div class="text-muted text-center py-4">Đang tải dữ liệu...</div>
+      </div>
+    </section>
+
+    <!-- Revision Confirmation Panel -->
+    <section class="cces-card" aria-label="Xác nhận KnowledgeRevision">
+      <h3 class="cces-card-title mb-2" style="font-size:14.5px;"><i class="bi bi-patch-check"></i> Xác nhận phiên bản tri thức</h3>
+      <p style="font-size:12.5px;color:var(--cces-text-secondary);" class="mb-3">
+        Chỉ xác nhận khi tất cả điều khoản trong phạm vi đã có quyết định rõ ràng và đã chạy Pellet Reasoner thành công.
+      </p>
+      <div class="mb-2 form-check">
+        <input type="checkbox" class="form-check-input" id="chk-scope-complete">
+        <label class="form-check-label" for="chk-scope-complete" style="font-size:13px;">Xác nhận phạm vi điều khoản đầy đủ (<code>scope_complete</code>)</label>
+      </div>
+      <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="chk-explicit-no-cost">
+        <label class="form-check-label" for="chk-explicit-no-cost" style="font-size:13px;">Xác nhận toàn bộ không phát sinh chi phí (<code>explicit_no_cost_verified</code>)</label>
+      </div>
+      <div class="mb-3">
+        <label for="confirm-notes" class="form-label fw-semibold" style="font-size:12.5px;">Ghi chú tổng hợp của Chuyên viên</label>
+        <textarea id="confirm-notes" class="form-control form-control-sm" rows="2" placeholder="Ghi nhận căn cứ rà soát..."></textarea>
+      </div>
+      <div id="confirm-progress-hint" class="mb-3" style="font-size:12px;color:var(--cces-text-secondary);"></div>
+      <button type="button" class="btn-cces-primary w-100 justify-content-center" id="btn-confirm-revision" disabled>
+        <i class="bi bi-shield-check"></i> Xác nhận KnowledgeRevision (CONFIRMED)
+      </button>
+    </section>
+  </div>
+
+  <!-- Main Panel: Selected Provision Verbatim + Evidence + Editable Facts + Diagnostics -->
+  <section class="cces-card" id="review-detail-panel" aria-label="Chi tiết rà soát điều khoản">
+    <div class="cces-empty-state">
+      <i class="bi bi-file-earmark-medical"></i>
+      <div>Chọn một điều khoản ở danh sách bên trái để đối chiếu nguyên văn, bằng chứng và chẩn đoán phân loại.</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'cces/js/review.js' %}"></script>
+{% endblock %}

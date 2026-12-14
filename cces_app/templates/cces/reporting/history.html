@@ -1,0 +1,128 @@
+{% extends "cces/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="cces-page-header">
+  <div>
+    <h1 class="cces-page-title">Báo cáo &amp; Lịch sử phân tích</h1>
+    <p class="cces-page-desc">Mở lại toàn bộ kết quả lịch sử, cấu hình tham số và xuất dữ liệu JSON / CSV mà không cần gọi lại LLM hay tính lại chi phí.</p>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<section class="cces-card py-3 mb-4" aria-label="Bộ lọc lịch sử">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <input type="search" id="hist-search" class="form-control form-control-sm" placeholder="Tìm theo Run ID, Revision, Kịch bản..." style="border-radius:8px;">
+    </div>
+    <div class="col-md-3">
+      <select id="hist-version-filter" class="form-select form-select-sm" style="border-radius:8px;" aria-label="Lọc theo phiên bản pháp luật">
+        <option value="">Tất cả phiên bản văn bản</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select id="hist-status-filter" class="form-select form-select-sm" style="border-radius:8px;" aria-label="Lọc theo trạng thái">
+        <option value="">Tất cả trạng thái</option>
+        <option value="Complete">Complete (Đầy đủ)</option>
+        <option value="Partial">Partial (Một phần)</option>
+        <option value="No Cost">No Cost</option>
+        <option value="Insufficient Data">Insufficient Data</option>
+        <option value="READY">READY</option>
+        <option value="PENDING">PENDING</option>
+        <option value="FAILED">FAILED</option>
+      </select>
+    </div>
+    <div class="col-md-2 text-end">
+      <button type="button" class="btn-cces-outline py-1 px-3 w-100 justify-content-center" id="btn-hist-reset" style="font-size:12.5px;">Đặt lại lọc</button>
+    </div>
+  </div>
+</section>
+
+<!-- History Tabs -->
+<section class="cces-card">
+  <ul class="nav nav-tabs mb-3" id="historyTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active fw-semibold" id="tab-calcs" data-bs-toggle="tab" data-bs-target="#pane-calcs" type="button" role="tab">
+        Phiên tính toán &amp; Báo cáo (<span id="cnt-calcs">0</span>)
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-semibold" id="tab-runs" data-bs-toggle="tab" data-bs-target="#pane-runs" type="button" role="tab">
+        Phiên phân tích (<span id="cnt-runs">0</span>)
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-semibold" id="tab-cfgs" data-bs-toggle="tab" data-bs-target="#pane-cfgs" type="button" role="tab">
+        Cấu hình tham số (<span id="cnt-cfgs">0</span>)
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="pane-calcs" role="tabpanel">
+      <div class="cces-table-wrap">
+        <table class="cces-table">
+          <thead>
+            <tr>
+              <th>CalculationRun ID</th>
+              <th>Phiên bản</th>
+              <th>Revision</th>
+              <th>Thực thi</th>
+              <th>Mức độ đầy đủ</th>
+              <th>Thời gian</th>
+              <th class="text-end">Mở &amp; Xuất</th>
+            </tr>
+          </thead>
+          <tbody id="hist-calcs-tbody">
+            <tr><td colspan="7" class="text-center text-muted py-4">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="pane-runs" role="tabpanel">
+      <div class="cces-table-wrap">
+        <table class="cces-table">
+          <thead>
+            <tr>
+              <th>AnalysisRun ID</th>
+              <th>Phiên bản</th>
+              <th>Trạng thái xử lý</th>
+              <th>Số Revisions</th>
+              <th>Thời gian</th>
+              <th class="text-end">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="hist-runs-tbody">
+            <tr><td colspan="6" class="text-center text-muted py-4">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="pane-cfgs" role="tabpanel">
+      <div class="cces-table-wrap">
+        <table class="cces-table">
+          <thead>
+            <tr>
+              <th>Configuration ID</th>
+              <th>Kịch bản</th>
+              <th>Phiên bản / Revision</th>
+              <th>Số tham số</th>
+              <th>Trạng thái khóa</th>
+              <th>Thời gian</th>
+            </tr>
+          </thead>
+          <tbody id="hist-cfgs-tbody">
+            <tr><td colspan="6" class="text-center text-muted py-4">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'cces/js/reports.js' %}"></script>
+{% endblock %}

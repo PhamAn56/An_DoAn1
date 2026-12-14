@@ -179,6 +179,99 @@ def create_analysis_run(
     )
 
 
+def verify_official_reference_data_consistency(
+    workbook_path: Optional[Path] = None,
+    *,
+    strict_extra: bool = False,
+) -> dict[str, Any]:
+    """P02: Verify SQLite LegalDocument & LegalProvision match official Workbook (4 docs, 3 scopes, 159 provs)."""
+    wb_path = workbook_path or settings.CCES_WORKBOOK_PATH
+    loader = DatasetLoader(wb_path, expected_sha256=OFFICIAL_DATASET_SHA256)
+
+    expected_docs: dict[str, dict[str, str]] = {}
+    doc_ver_pairs = sorted({(p.document_id, p.version_id) for p in loader.provisions.values()})
+    for doc_id, ver_id in doc_ver_pairs:
+        d = loader.documents[doc_id]
+        dv_id = f"{doc_id}__{ver_id}"
+        expected_docs[dv_id] = {
+            "document_id": doc_id,
+            "version_id": ver_id,
+            "document_number": d.document_number,
+            "title": d.document_title,
+            "source_url": d.source_url or "",
+        }
+    expected_scopes = {v["version_id"] for v in expected_docs.values()}
+
+    db_docs = {d.document_version_id: d for d in LegalDocument.objects.all()}
+    missing_docs = sorted(set(expected_docs.keys()) - set(db_docs.keys()))
+    extra_docs = sorted(set(db_docs.keys()) - set(expected_docs.keys()))
+    modified_docs: list[dict[str, Any]] = []
+    for dv_id, exp in expected_docs.items():
+        if dv_id not in db_docs:
+            continue
+        cur = db_docs[dv_id]
+        diffs = {
+            k: {"expected": exp[k], "actual": getattr(cur, k) or ""}
+            for k in ("document_id", "version_id", "document_number", "title", "source_url")
+            if (getattr(cur, k) or "") != exp[k]
+        }
+        if diffs:
+            modified_docs.append({"document_version_id": dv_id, "diffs": diffs})
+
+    expected_provs: dict[str, dict[str, str]] = {}
+    for p in loader.provisions.values():
+        expected_provs[p.provision_id] = {
+            "document_version_id": f"{p.document_id}__{p.version_id}",
+            "provision_code": p.provision_code,
+            "provision_text": p.provision_text,
+            "provision_status": p.provision_status or "",
+        }
+
+    db_provs = {p.provision_id: p for p in LegalProvision.objects.all()}
+    missing_provs = sorted(set(expected_provs.keys()) - set(db_provs.keys()))
+    extra_provs = sorted(set(db_provs.keys()) - set(expected_provs.keys()))
+    modified_provs: list[dict[str, Any]] = []
+    for pid, exp in expected_provs.items():
+        if pid not in db_provs:
+            continue
+        cur = db_provs[pid]
+        diffs = {
+            k: {"expected": exp[k], "actual": getattr(cur, k) or ""}
+            for k in ("document_version_id", "provision_code", "provision_text", "provision_status")
+            if (getattr(cur, k) or "") != exp[k]
+        }
+        if diffs:
+            modified_provs.append({"provision_id": pid, "diffs": diffs})
+
+    report = {
+        "workbook_sha256": OFFICIAL_DATASET_SHA256,
+        "expected_document_version_records": len(expected_docs),
+        "expected_legal_version_scopes": len(expected_scopes),
+        "expected_provisions": len(expected_provs),
+        "missing_documents": missing_docs,
+        "extra_documents": extra_docs,
+        "modified_documents": modified_docs,
+        "missing_provisions": missing_provs,
+        "extra_provisions": extra_provs,
+        "modified_provisions": modified_provs,
+    }
+    has_mismatch = bool(
+        missing_docs
+        or modified_docs
+        or missing_provs
+        or modified_provs
+        or (strict_extra and (extra_docs or extra_provs))
+    )
+    if has_mismatch:
+        raise ValidationError(
+            "OFFICIAL_REFERENCE_DATA_MISMATCH: SQLite reference data diverges from official workbook "
+            f"(missing_docs={len(missing_docs)}, modified_docs={len(modified_docs)}, "
+            f"missing_provs={len(missing_provs)}, modified_provs={len(modified_provs)}, "
+            f"extra_docs={len(extra_docs)}, extra_provs={len(extra_provs)})."
+        )
+    return report
+
+
 def prepare_analysis_run(
     run: AnalysisRun,
     *,
@@ -207,16 +300,20 @@ def prepare_analysis_run(
             raise ValidationError("AnalysisRun is already running; duplicate execution blocked.")
     run.refresh_from_db()
 
-    store = storage or ArtifactStorage()
-    version_id = run.document_version.version_id
-    prov_ids = run.analysis_scope.get("provision_ids", [])
-    wb_path = workbook_path or settings.CCES_WORKBOOK_PATH
-    loader = DatasetLoader(wb_path, expected_sha256=OFFICIAL_DATASET_SHA256)
-
-    rev_id = _new_id("rev")
-    rev_dir = store.revision_dir(rev_id)
-
     try:
+        store = storage or ArtifactStorage()
+        version_id = run.document_version.version_id
+        prov_ids = run.analysis_scope.get("provision_ids", [])
+        wb_path = workbook_path or settings.CCES_WORKBOOK_PATH
+        loader = DatasetLoader(wb_path, expected_sha256=OFFICIAL_DATASET_SHA256)
+        # P02: Validate official reference data consistency before using official DatasetLoader
+        official_dv_ids = {f"{p.document_id}__{p.version_id}" for p in loader.provisions.values()}
+        if run.document_version_id in official_dv_ids:
+            verify_official_reference_data_consistency(wb_path, strict_extra=False)
+
+        rev_id = _new_id("rev")
+        rev_dir = store.revision_dir(rev_id)
+
         # P01: Server-side ExtractionService integration
         if extracted_records is None:
             cache = ExtractionCache(cache_dir or settings.CCES_EXTRACTION_CACHE_DIR)
@@ -506,6 +603,25 @@ def confirm_knowledge_revision(
                 "explicit_no_cost_verified requires explicit CONFIRMED_NO_COST decision on all active provisions."
             )
 
+    # Task 19 Section 6: Review Semantic Safety checks
+    comp_pids = {c.get("provision_id") for c in (diag.get("components") or []) if c.get("provision_id")}
+    contradicting_no_cost = sorted(
+        pid for pid, d in by_pid.items()
+        if d["decision"] == "CONFIRMED_NO_COST" and pid in comp_pids
+    )
+    if contradicting_no_cost:
+        raise ValidationError(
+            f"CONFIRMED_NO_COST contradicts existing CostComponent(s) for provision(s): {contradicting_no_cost}"
+        )
+    excluded_without_reason = sorted(
+        pid for pid, d in by_pid.items()
+        if d["decision"] == "EXCLUDED_OUT_OF_SCOPE" and not (d.get("notes") or "").strip()
+    )
+    if excluded_without_reason:
+        raise ValidationError(
+            f"EXCLUDED_OUT_OF_SCOPE requires explicit rationale notes for provision(s): {excluded_without_reason}"
+        )
+
     # Save immutable review_decisions.json artifact
     review_rel, review_sha = store.write_json_immutable(
         f"revisions/{rev.revision_id}/review_decisions.json",
@@ -589,7 +705,8 @@ def get_revision_parameter_recommendations(
                         "value": str(spec.value),
                         "unit": spec.unit,
                         "source": spec.parameter_source,
-                        "parameter_type": spec.parameter_type,
+                        "source_type": "WORKBOOK_REFERENCE",
+                        "parameter_type": "WORKBOOK_REFERENCE",
                     })
 
         warnings = list(c.get("review_flags") or [])
@@ -618,10 +735,14 @@ def get_revision_parameter_recommendations(
         }
         for d in DefaultParameter.objects.all().order_by("parameter_key", "default_parameter_id")
     ]
+    from src.cost_engine.parameters import PARAMETER_UNITS, VALID_SOURCE_TYPES
+
     return {
         "revision_id": rev.revision_id,
         "version_id": manifest["version_id"],
         "review_status": rev.review_status,
+        "parameter_units": dict(PARAMETER_UNITS),
+        "valid_source_types": sorted(VALID_SOURCE_TYPES),
         "components": recommendations,
         "available_default_parameters": defaults,
     }
@@ -787,6 +908,44 @@ def execute_calculation_run(
             f"PRODUCTION calculation blocked: KnowledgeRevision {rev.revision_id} is {rev.review_status}."
         )
 
+    # P01: Verify and load review_decisions.json for CONFIRMED revisions (block PRODUCTION if missing/tampered)
+    review_decisions_map: Optional[dict[str, str]] = None
+    meta_ref = manifest.get("confirmed_metadata_reference") if rev.review_status == "CONFIRMED" else manifest["metadata_reference"]
+    if rev.review_status == "CONFIRMED":
+        rd_ref = manifest.get("review_decisions_reference")
+        cm_ref = manifest.get("confirmed_metadata_reference")
+        if not rd_ref or not cm_ref:
+            raise ReviewGateError(
+                f"CONFIRMED revision {rev.revision_id} is missing review_decisions_reference or confirmed_metadata_reference."
+            )
+        try:
+            cm_obj = json.loads(store.resolve_ref(cm_ref).read_text(encoding="utf-8"))
+            expected_rd_sha = cm_obj.get("review_decisions_sha256")
+            if not expected_rd_sha:
+                raise ReviewGateError(f"confirmed_metadata missing review_decisions_sha256 for {rev.revision_id}.")
+            rd_path = store.verify_file_hash(rd_ref, expected_rd_sha)
+            rd_obj = json.loads(rd_path.read_text(encoding="utf-8"))
+        except ReviewGateError:
+            raise
+        except Exception as exc:
+            raise ReviewGateError(
+                f"Review decisions artifact missing or tampered for {rev.revision_id}: {exc}"
+            ) from exc
+
+        if (
+            rd_obj.get("revision_id") != rev.revision_id
+            or rd_obj.get("analysis_run_id") != rev.analysis_run_id
+            or rd_obj.get("snapshot_hash") != rev.snapshot_hash
+        ):
+            raise ReviewGateError(
+                f"Review decisions identity mismatch for revision {rev.revision_id}."
+            )
+        review_decisions_map = {
+            d["provision_id"]: d["decision"]
+            for d in (rd_obj.get("decisions") or [])
+            if isinstance(d, dict) and d.get("provision_id") and d.get("decision")
+        }
+
     calc_id = _new_id("calc")
     calc = CalculationRun.objects.create(
         calculation_run_id=calc_id,
@@ -820,7 +979,6 @@ def execute_calculation_run(
         description=config.scenario_name,
     )
 
-    meta_ref = manifest.get("confirmed_metadata_reference") if rev.review_status == "CONFIRMED" else manifest["metadata_reference"]
     try:
         res = CostEngineService().calculate(
             CalculationRequest(
@@ -834,6 +992,7 @@ def execute_calculation_run(
                 mode=mode,
                 requested_basis=requested_basis,
                 knowledge_revision_id=rev.revision_id if rev.review_status == "CONFIRMED" else None,
+                review_decisions_by_provision=review_decisions_map,
             )
         )
         rep_ref = ReportInputRef(

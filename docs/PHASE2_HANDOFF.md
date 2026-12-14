@@ -2,9 +2,15 @@
 
 > **Trạng thái hiện tại:**
 > - **Task 08–13:** **ĐÃ NGHIỆM THU MVP** (`cces_tbox.owl` v1.0.0, `src/extraction/`, `src/knowledge_graph/`, `src/reasoning/`, `src/cost_engine/`, `src/reporting/`, checkpoint `ccc3988`).
-> - **Task 14 (Django Backend, Database & API Integration — Final Workflow Fixes P01–P10):** **HOÀN THÀNH** (`Django 5.2.20` LTS + SQLite 8 bảng ERD / 7 FK, Private Artifact Storage, Server-side ExtractionService + Cache, Mandatory Actual Pellet 2.3.1 Reasoning, Structured Analyst Review Confirmation, Parameter Recommendations & strict validation, Session Auth `/api/auth/*`, RBAC/CSRF).
->   - **Kết quả kiểm thử xác minh:** `8/8` Django integration tests (`manage.py test cces_app`, gồm full 16-step Actual Pellet E2E + 14 failure/integrity cases + auth session endpoints) **PASS**; `91/91` Task 09–13 regression tests (`29 + 22 + 20 + 14 + 6`) **PASS** (`99/99` tổng cộng).
-> - **Phase 3 (Frontend UI — Bootstrap, Chart.js, Cytoscape.js):** Chưa bắt đầu; dừng tại **Task 14 Final Acceptance**.
+> - **Task 14 (Django Backend, Database & API Integration):** **ĐÃ NGHIỆM THU MVP** (checkpoint `53b1d79`).
+> - **Phase 3 — Tasks 15–17 (UI/UX Design, Frontend Web Workspace, Cost Dashboard & KG Explorer):** **ĐÃ NGHIỆM THU MVP** (checkpoint `ba11c64`).
+> - **Task 18 (System Integration & Final Web Workflow):** **ĐÃ NGHIỆM THU MVP** (checkpoint `9d76f13`).
+> - **Task 19 + Final Business Logic Consistency Patch (P01–P05):** **HOÀN THÀNH**
+>   - **P01 (Review Decision Enforcement):** `execute_calculation_run()` xác minh SHA-256 và định danh `review_decisions.json` đối với `CONFIRMED` revision (chặn `409` nếu thiếu/giả mạo) và truyền `review_decisions_by_provision` vào `CostEngineService.calculate()`; các điều khoản `EXCLUDED_OUT_OF_SCOPE` / `NEEDS_MORE_INFO` / `CONFIRMED_NO_COST` không tạo Production `CostEstimate` (vẫn bảo toàn `CostComponent` trong KG), toàn bộ excluded hoặc `CONFIRMED_COST` chưa mapping không bao giờ bị diễn giải thành `No Cost` hay `Complete`.
+>   - **P02 (Official Reference Data Consistency):** `verify_official_reference_data_consistency()` đối chiếu toàn bộ trường của `4` bản ghi `LegalDocument` (`3` legal version scopes) và `159` `LegalProvision` trong SQLite với Workbook chính thức (`00666de1...`) trước khi `prepare_analysis_run()` sử dụng `DatasetLoader`.
+>   - **P03 & P04 (Parameter Revision & 2×2 Preview/Production Matrix):** Xác minh chạy 2 `CalculationRun` khác kịch bản trên cùng revision không tạo revision mới, không gọi lại LLM/Extraction/Pellet, giữ nguyên hash OWL/summary/report A; xác minh đầy đủ 4 tổ hợp `Draft/Confirmed × Production/Technical Preview` (`Confirmed + Technical Preview` vẫn mang cờ `is_preview_unconfirmed=True` và `PREVIEW_UNCONFIRMED` trên report/graph/CSV); bổ sung nút điều hướng từ Results về đúng Parameter Configuration của revision.
+>   - **P05 (Official Figures v2 & Shared KG Architecture):** Đồng bộ tài liệu theo Figure 1 (BPM: Analyst & Administrator), Figure 2 (System Operational Process Model: User/Analyst, Frontend, Backend) và Figure 3 (Compliance Cost Estimation Framework: 8 Stage VieCCE + CCES review/parameter preparation). Shared Knowledge Graph là kho tri thức dùng chung về mặt logic, triển khai vật lý bằng OWL snapshots bất biến theo `KnowledgeRevision`/`CalculationRun`.
+>   - **Kết quả kiểm thử xác minh:** `12/12` Django integration/system tests (`manage.py test cces_app`) **PASS**; `20/20` Task 12–13 regression tests **PASS** (`103/103` automated test methods PASS kết hợp Task 09–11); **24-step Full Isolated Browser E2E** + Offline Demo (`tmp/task19_system_testing/`) **PASS**. Task 20–21 chưa hoàn thành; dừng tại **Final Business Logic Acceptance (Task 18–19)**.
 
 ---
 

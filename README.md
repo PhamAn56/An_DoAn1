@@ -62,9 +62,17 @@ CCES kế thừa phương pháp nền tảng của **VieCCE**, tích hợp chu�
 - **Task 11 (SWRL Reasoning Integration):** **ĐÃ NGHIỆM THU MVP** (Actual Pellet 2.3.1 `3/3 CONSISTENT`, `5 AdministrativeCost`, `2 InvestmentCost`, `0 FeeCost`, `1 UNRESOLVED`, 20/20 tests PASS).
 - **Task 12 (Compliance Cost Engine & Parameter Binding):** **ĐÃ NGHIỆM THU MVP** (`c3657e2`; SCM Eq. 7–10, Parameter Binding, audit fixes P01–P09, 14/14 tests PASS).
 - **Task 13 (KG Query, Traceability & Reporting):** **ĐÃ NGHIỆM THU MVP** (`ccc3988`; SPARQL Query Service, Traceability, Cytoscape.js Graph JSON, Dashboard Contract, JSON/CSV Export, 6/6 tests PASS).
-- **Task 14 (Django Backend, Database & API Integration):** Hoàn thành Django 5.2.20 LTS + SQLite (8 bảng ERD, 7 FK `PROTECT`, bất biến `LegalDocument`/`LegalProvision`/`KnowledgeRevision`/`ParameterConfiguration`), Private Artifact Storage, Server-side Extraction (`CACHE_ONLY` / `LIVE_EXTRACTION` / `IMPORTED_ACTUAL_PILOT` / `MOCK_TEST`), Mandatory Actual Pellet 2.3.1 Reasoning, Structured Analyst Review Confirmation (`review_decisions.json`), Parameter Recommendations & strict validation, Session Auth (`/api/auth/*`), RBAC/CSRF (`8/8` Django integration tests gồm full 16-step Actual Pellet E2E PASS + `91/91` Task 09–13 regression tests PASS); đang dừng tại **Task 14 Final Acceptance**.
-- **Phase 3 (Frontend UI — Bootstrap, Chart.js, Cytoscape.js):** Chưa triển khai.
-- **Phase 3–4 (Kiểm thử tích hợp & hoàn thiện báo cáo):** Chưa hoàn thành.
+- **Task 14 (Django Backend, Database & API Integration):** **ĐÃ NGHIỆM THU MVP** (`53b1d79`; Django 5.2.20 LTS + SQLite 8 bảng ERD / 7 FK, Private Artifact Storage, Server-side ExtractionService + Cache, Mandatory Actual Pellet 2.3.1, Structured Analyst Review, RBAC/CSRF).
+- **Phase 3 — Tasks 15–17 (UI/UX Design, Frontend Web Workspace, Cost Dashboard & KG Explorer):** **ĐÃ NGHIỆM THU MVP** (`ba11c64`; 10 màn hình Django Templates + CSS Design System + Bootstrap 5 + Chart.js + Cytoscape.js).
+- **Task 18 (System Integration & Final Web Workflow):** **ĐÃ NGHIỆM THU MVP** (`9d76f13`; P01–P05 parameter contract/provenance, structured Knowledge Review, XSS fixes, Dashboard semantic integrity).
+- **Task 19 (System Testing & Demo Readiness + Final Business Logic Patch):** Hoàn thành ma trận nghiệm thu **UC01–UC09** (`10/10` PASS), **24-step Full Browser E2E** cô lập (Actual Pellet 2.3.1 + Offline Network Block), đóng gói **Local Vendor Assets** (Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Chart.js 4.4.4, Cytoscape.js 3.30.2), và bản vá đồng bộ nghiệp vụ cuối (**P01–P05**: thực thi quyết định `review_decisions.json` trong Cost Engine trước khi tạo `CostEstimate`, kiểm chứng toàn vẹn dữ liệu tham chiếu SQLite vs Workbook chính thức `4` bản ghi / `3` phiên bản / `159` điều khoản, mở rộng kiểm thử Parameter Revision & ma trận `2×2` Production/Technical Preview). Kết quả: `12/12` Django tests PASS + `20/20` Task 12–13 regression tests PASS (`103/103` toàn bộ bộ test tự động PASS). Đang dừng tại **Final Business Logic Acceptance (Task 18–19)**.
+- **Task 20–21 (Experimental Evaluation & Final Thesis Report):** Chưa hoàn thành.
+
+### Chuẩn hóa 3 sơ đồ quy trình chính thức (v2) & Kiến trúc Shared Knowledge Graph
+- **Figure 1 (`CCES_Figure_1_Business_Process_Model_v2.drawio`):** Mô hình quy trình nghiệp vụ mức tổng quan gồm hai tác nhân **Analyst** và **Administrator**.
+- **Figure 2 (`CCES_Figure_2_System_Operational_Process_Model_v2.drawio`):** Mô hình quy trình vận hành hệ thống phân tách rõ tương tác giữa **User/Analyst**, **Frontend** và **Backend**.
+- **Figure 3 (`CCES_Figure_3_Compliance_Cost_Estimation_Framework_v2.drawio`):** Khung phương pháp ước tính chi phí tuân thủ gồm **8 Stage kế thừa VieCCE** kết hợp các bước rà soát tri thức (`Knowledge Review`) và chuẩn bị tham số (`Parameter Preparation`) của CCES.
+- **Lưu trữ Shared Knowledge Graph:** Về mặt logic, CCES vận hành trên một kho tri thức dùng chung (*Shared Knowledge Graph*). Về mặt triển khai vật lý, hệ thống lưu các **OWL snapshots bất biến** theo từng `KnowledgeRevision` và `CalculationRun` (không dùng một file OWL mutable ghi đè trực tiếp) nhằm bảo toàn provenance, immutability và historical traceability. Việc chuẩn hóa bộ Figure không làm thay đổi phương pháp nghiên cứu, kiến trúc hay phạm vi CCES.
 
 ---
 
@@ -115,19 +123,18 @@ CCES/
 
 ## 7. Cài đặt và kiểm thử (Đã kiểm chứng)
 
-Cài đặt phụ thuộc tối thiểu của CCES MVP trong môi trường ảo Python 3.12 (`pip install -r requirements-cces.txt`; cần OpenJDK 11 trên `PATH` khi chạy Pellet Reasoner ở Task 08 & Task 11):
+Cài đặt phụ thuộc tối thiểu của CCES MVP trong môi trường ảo Python 3.12 (`pip install -r requirements-cces.txt`). Cần OpenJDK 11 (`java` trên `PATH`) để chạy Pellet Reasoner (`Task 08`, `Task 11`, `prepare`/`review` trên Web). Toàn bộ thư viện Frontend (Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Chart.js 4.4.4, Cytoscape.js 3.30.2) đã được lưu cục bộ tại `cces_app/static/cces/vendor/` (kèm `LICENSES.txt`), cho phép mở lại báo cáo pilot và KG Explorer **hoàn toàn offline** (riêng chế độ `LIVE_EXTRACTION` vẫn cần kết nối Internet và `GEMINI_API_KEY` trong `.env`).
 
 ```bash
-python tests/test_task09_extraction.py
-python tests/test_task10_kg_construction.py
-python tests/test_task11_reasoning.py
-python tests/test_task12_cost_engine.py
-python tests/test_task13_reporting.py
 python manage.py check
+python manage.py makemigrations --check --dry-run
 python manage.py migrate
-python manage.py import_cces_dataset
-python manage.py import_pilot_artifacts
+python manage.py import_cces_dataset         # Yêu cầu workbook cục bộ tại data/input/Legal_Compliance_Dataset_v2.xlsx
+python manage.py import_pilot_artifacts      # Yêu cầu các snapshot pilot cục bộ tại tmp/
+python manage.py createsuperuser             # Tạo tài khoản Quản trị / Chuyên viên
 python manage.py test cces_app --verbosity=2
+python -m unittest tests/test_task09_extraction.py tests/test_task10_kg_construction.py tests/test_task11_reasoning.py tests/test_task12_cost_engine.py tests/test_task13_reporting.py
+python tests/e2e_full_browser_creation.py    # 24-step Full Browser E2E cô lập + Offline Demo check
 python manage.py runserver 127.0.0.1:8000
 ```
 

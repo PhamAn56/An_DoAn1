@@ -1,0 +1,62 @@
+{% extends "cces/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="cces-page-header">
+  <div>
+    <h1 class="cces-page-title">Phiên phân tích</h1>
+    <p class="cces-page-desc">Điều phối chuẩn bị tri thức pháp lý (Trích xuất → KG → Suy luận Pellet SWRL) và quản lý các phiên bản tri thức.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'cces-documents' %}" class="btn-cces-primary">
+      <i class="bi bi-plus-lg"></i> Tạo phiên mới
+    </a>
+  </div>
+</div>
+
+<div class="cces-split-grid" data-initial-run="{{ initial_run_id }}">
+  <!-- Left: AnalysisRun selector -->
+  <section class="cces-card" aria-label="Danh sách phiên phân tích">
+    <div class="cces-card-header">
+      <h2 class="cces-card-title"><i class="bi bi-folder2-open"></i> Danh sách phiên</h2>
+    </div>
+    <div id="runs-list" class="d-flex flex-column gap-2" style="max-height:580px;overflow-y:auto;">
+      <div class="text-muted text-center py-4">Đang tải danh sách phiên phân tích...</div>
+    </div>
+  </section>
+
+  <!-- Right: Active Workspace Details -->
+  <section class="d-flex flex-column gap-4" id="workspace-main">
+    <div class="cces-card">
+      <div class="cces-empty-state">
+        <i class="bi bi-arrow-left-circle"></i>
+        <div>Chọn một phiên phân tích ở cột bên trái để xem chi tiết và chuẩn bị tri thức.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Live Extraction Quota Confirmation Modal -->
+<div class="modal fade" id="liveConfirmModal" tabindex="-1" aria-labelledby="liveConfirmLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:16px;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="liveConfirmLabel"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Xác nhận trích xuất trực tiếp (LIVE_EXTRACTION)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body" style="font-size:13.5px;line-height:1.6;">
+        <p>Thao tác <strong>LIVE_EXTRACTION</strong> sẽ gửi các điều khoản chưa có cache hợp lệ tới API Google Gemini để trích xuất tri thức pháp lý và <strong>có thể tiêu tốn API quota</strong>.</p>
+        <p class="mb-0 text-muted">Sau khi trích xuất, Backend sẽ tự động xây dựng Đồ thị Tri thức và chạy Pellet Reasoner 2.3.1.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cces-outline" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn-cces-primary" id="btn-confirm-live-exec">Xác nhận chạy LIVE_EXTRACTION</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'cces/js/workspace.js' %}"></script>
+{% endblock %}
