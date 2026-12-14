@@ -262,6 +262,7 @@ class TestTask12CostEngine(unittest.TestCase):
                     {"key": "fee", "cost_class": "FeeCost", "official_fee_vnd": Decimal("500000")},
                 ],
                 confirmed=True,
+                scope_complete=True,
             )
             specs = [
                 # Admin: (3 + 1) * 60000 + 80000 = 320,000; * f=2 * N=10 = 6,400,000/year
@@ -328,6 +329,7 @@ class TestTask12CostEngine(unittest.TestCase):
                 tmp_p / "in",
                 components_spec=[{"key": "admin", "cost_class": "AdministrativeCost"}],
                 confirmed=True,
+                scope_complete=True,
             )
             base_specs = [
                 ParameterValueSpec(uris["admin"], "hourly_wage", Decimal("60000"), "VND/hour", "USER_SCENARIO", "Syn"),
@@ -431,6 +433,7 @@ class TestTask12CostEngine(unittest.TestCase):
                 tmp_p / "in",
                 components_spec=[{"key": "admin", "cost_class": "AdministrativeCost"}],
                 confirmed=True,
+                scope_complete=True,
             )
 
             def _run(run_id: str, wage: str, out_sub: str):

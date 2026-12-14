@@ -60,8 +60,9 @@ CCES kế thừa phương pháp nền tảng của **VieCCE**, tích hợp chu�
 - **Task 09 (LLM Information Extraction):** **ĐÃ NGHIỆM THU MVP** (tích hợp Google Gemini REST `v1beta` độc lập nhà cung cấp, 29/29 offline tests PASS, Actual Pilot 8/10 điều khoản thành công).
 - **Task 10 (Knowledge Graph Construction):** **ĐÃ NGHIỆM THU MVP** (3 Draft/Asserted KG snapshots cô lập theo phiên bản, 22/22 tests PASS).
 - **Task 11 (SWRL Reasoning Integration):** **ĐÃ NGHIỆM THU MVP** (Actual Pellet 2.3.1 `3/3 CONSISTENT`, `5 AdministrativeCost`, `2 InvestmentCost`, `0 FeeCost`, `1 UNRESOLVED`, 20/20 tests PASS).
-- **Task 12 (Compliance Cost Engine & Parameter Binding):** Đã hoàn thiện SCM Eq. (7)–(10), Parameter Binding, Technical Preview và các bản sửa lỗi audit (P01–P09); đang chờ Final Acceptance.
-- **Task 13–14 (Reporting, Traceability, Django Backend & Frontend):** Chưa triển khai.
+- **Task 12 (Compliance Cost Engine & Parameter Binding):** **ĐÃ NGHIỆM THU MVP** (`c3657e2`; SCM Eq. 7–10, Parameter Binding, audit fixes P01–P09, 14/14 tests PASS).
+- **Task 13 (KG Query, Traceability & Reporting):** Hoàn thành SPARQL Query Service, Cost Traceability, Cytoscape.js Graph Explorer Payload, Dashboard Data Contract và JSON/CSV Export (6/6 test suite PASS); đang chờ Review & Acceptance.
+- **Task 14 (Django Backend & Frontend Integration):** Chưa triển khai.
 - **Phase 3–4 (Kiểm thử tích hợp & hoàn thiện báo cáo):** Chưa hoàn thành.
 
 ---
@@ -91,10 +92,11 @@ CCES/
 │   ├── knowledge_graph/                        # [CCES_ACTIVE] Task 10 — Normalized Contract & Draft/Asserted KG Builder
 │   ├── reasoning/                              # [CCES_ACTIVE] Task 11 — Actual Pellet SWRL Reasoning Service
 │   ├── cost_engine/                            # [CCES_ACTIVE] Task 12 — Parameter Loader/Binding, Validator & SCM Cost Engine
+│   ├── reporting/                              # [CCES_ACTIVE] Task 13 — SPARQL Queries, Traceability, Graph Explorer & JSON/CSV Export
 │   ├── core/                                   # [INHERITED_SOURCE] Mã nguồn nền tảng VieCCE (step2–step8)
 │   ├── utils/                                  # [INHERITED_SOURCE] Tiện ích VieCCE gốc
 │   └── baselines/                              # [INHERITED_SOURCE] Các script đánh giá đối chứng của VieCCE cũ
-├── tests/                                      # [CCES_ACTIVE] Bộ kiểm thử Task 09–12 (test_task09..12_*.py)
+├── tests/                                      # [CCES_ACTIVE] Bộ kiểm thử Task 09–13 (test_task09..13_*.py)
 ├── run_all.py, run_all.bat, run_all.sh         # [INHERITED_SOURCE] Script điều phối CLI VieCCE cũ
 ├── demo_chay_query.py, demo_sparql.py          # [INHERITED_SOURCE] Demo SPARQL console VieCCE cũ
 └── legacy/
@@ -116,6 +118,7 @@ python tests/test_task09_extraction.py
 python tests/test_task10_kg_construction.py
 python tests/test_task11_reasoning.py
 python tests/test_task12_cost_engine.py
+python tests/test_task13_reporting.py
 ```
 
 > **Điều kiện tái lập cục bộ:** Một số test tích hợp yêu cầu workbook chính thức cục bộ `data/input/Legal_Compliance_Dataset_v2.xlsx` (không công khai trên GitHub) và các snapshot pilot cục bộ tại `tmp/` (`task09_pilot_gemini_04/`, `task11_draft_kg_pilot_02/`, `task11_inferred_kg_pilot_03/`). Do đó không thể chạy toàn bộ bộ test pilot trên bản clone mới khi chưa có dữ liệu cục bộ tương ứng.
