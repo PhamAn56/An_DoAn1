@@ -334,12 +334,29 @@ class SPARQLQueryService:
                 "justification_text": _lit_str(self.graph.value(ext_ref, CCES_NS.justificationText)),
             }
 
+        amount_str = _lit_str(self.graph.value(est_ref, CCES_NS.costAmount))
+        formula_str = _lit_str(self.graph.value(est_ref, CCES_NS.calculationFormula))
+        prov_code_str = _lit_str(self.graph.value(prov_ref, CCES_NS.provisionCode)) if prov_ref else None
+        doc_num_str = _lit_str(self.graph.value(doc_ref, CCES_NS.documentNumber)) if doc_ref else None
+        provenance_warnings: list[str] = []
+        if not amount_str:
+            provenance_warnings.append("MISSING_PROVENANCE:costAmount")
+        if not formula_str:
+            provenance_warnings.append("MISSING_PROVENANCE:calculationFormula")
+        if not prov_code_str:
+            provenance_warnings.append("MISSING_PROVENANCE:provisionCode")
+        if not doc_num_str:
+            provenance_warnings.append("MISSING_PROVENANCE:documentNumber")
+
         return {
             "estimate_uri": estimate_uri,
-            "trace_complete": len(missing_links) == 0,
+            "trace_complete": (len(missing_links) == 0 and len(provenance_warnings) == 0),
             "missing_links": missing_links,
+            "provenance_warnings": provenance_warnings,
+            "warnings": summary_estimate.get("warnings", []) if summary_estimate else [],
+            "missing_parameters": summary_estimate.get("missing_parameters", []) if summary_estimate else [],
             "cost_type": inferred_classes[0] if len(inferred_classes) == 1 else (",".join(inferred_classes) if inferred_classes else None),
-            "amount": _lit_str(self.graph.value(est_ref, CCES_NS.costAmount)),
+            "amount": amount_str,
             "annual_cost_amount": _lit_str(self.graph.value(est_ref, CCES_NS.annualCostAmount)),
             "once_cost_amount": _lit_str(self.graph.value(est_ref, CCES_NS.onceCostAmount)),
             "currency": _lit_str(self.graph.value(est_ref, CCES_NS.currency)),

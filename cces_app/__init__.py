@@ -1,0 +1,1 @@
+"""CCES Core Django Application."""
