@@ -115,6 +115,7 @@ class CalculationRequest:
     requested_basis: str = BASIS_ANNUAL_POPULATION
     knowledge_revision_id: Optional[str] = None
     formula_version: str = FORMULA_VERSION
+    review_decisions_by_provision: Optional[Mapping[str, str]] = None
 
 
 @dataclass(frozen=True)
@@ -267,6 +268,27 @@ class CostEngineService:
                     proc_ind = onto.search_one(iri=str(proc_uri))
                     sc_link = sidecar_by_proc.get(str(proc_uri), {})
                     prov_id = sc_link.get("provision_id") or str(prov_uri).split("#")[-1]
+
+                    # P01: Enforce verified Analyst review decisions BEFORE creating CostEstimate
+                    # (never delete CostComponent from KG; preserve facts + record explicit diagnostics)
+                    if req.review_decisions_by_provision is not None:
+                        rev_dec = req.review_decisions_by_provision.get(prov_id)
+                        if rev_dec in ("EXCLUDED_OUT_OF_SCOPE", "NEEDS_MORE_INFO", "CONFIRMED_NO_COST"):
+                            inferred_preview = sorted(
+                                str(o).split("#")[-1]
+                                for _, _, o in g_in.triples((comp_uri, RDF.type, None))
+                                if str(o).split("#")[-1] in ALL_COST_SUBCLASSES
+                            )
+                            comp_diagnostics.append({
+                                "component_uri": comp_str,
+                                "procedure_uri": str(proc_uri),
+                                "provision_id": prov_id,
+                                "inferred_cost_class": inferred_preview[0] if len(inferred_preview) == 1 else None,
+                                "status": rev_dec,
+                                "reason": f"REVIEW_DECISION_INELIGIBLE: {rev_dec}",
+                                "estimate_created": False,
+                            })
+                            continue
 
                     # P06: Reject disjoint multi-class CostComponent conflicts (never pick [0] blindly)
                     all_inferred_classes = sorted(
@@ -720,11 +742,28 @@ class CostEngineService:
             "rounding_policy": ROUNDING_POLICY,
         }
 
-        # P01: Strict No Cost semantic safety (empty KG without explicit verified No-Cost evidence -> Insufficient Data)
+        # P01: Strict No Cost & Review Decision completeness semantics
         preserved_diag = in_diag.get("preserved_non_component_cases", {}).get("diagnostics", [])
         unmapped_links = in_diag.get("preserved_non_component_cases", {}).get("sidecar_unmapped_links", [])
+        review_decs = dict(req.review_decisions_by_provision or {})
+        mapped_comp_pids = {d.get("provision_id") for d in comp_diagnostics if d.get("provision_id")}
+        unmapped_confirmed_cost = sorted(
+            pid for pid, dec in review_decs.items()
+            if dec == "CONFIRMED_COST" and pid not in mapped_comp_pids
+        )
+        needs_more_info_provs = sorted(
+            pid for pid, dec in review_decs.items()
+            if dec == "NEEDS_MORE_INFO"
+        )
+        excluded_provs = sorted(
+            pid for pid, dec in review_decs.items()
+            if dec == "EXCLUDED_OUT_OF_SCOPE"
+        )
+        all_excluded = bool(review_decs) and all(dec == "EXCLUDED_OUT_OF_SCOPE" for dec in review_decs.values())
+
         has_blocked_or_failed = any(
             d.get("status") in ("FAILED_EXTRACTION", "NOT_EXECUTED", "BLOCKED_MISSING_CONTEXT_CROSS_REFERENCE")
+            and review_decs.get(d.get("provision_id")) != "EXCLUDED_OUT_OF_SCOPE"
             for d in preserved_diag
         )
         provisions_in_kg = list(g_in.subjects(RDF.type, CCES_NS.LegalProvision))
@@ -742,15 +781,27 @@ class CostEngineService:
             and not has_blocked_or_failed
             and not unmapped_links
             and not dedup_procs
+            and not unmapped_confirmed_cost
+            and not needs_more_info_provs
+            and not all_excluded
         )
 
-        has_unquantified = any(not d.get("estimate_created") for d in comp_diagnostics) or bool(dedup_procs)
+        eligible_comp_diags = [
+            d for d in comp_diagnostics
+            if d.get("status") not in ("EXCLUDED_OUT_OF_SCOPE", "CONFIRMED_NO_COST")
+        ]
+        has_unquantified = (
+            any(not d.get("estimate_created") for d in eligible_comp_diags)
+            or bool(dedup_procs)
+            or bool(unmapped_confirmed_cost)
+            or bool(needs_more_info_provs)
+        )
         all_complete = (
             bool(estimates_out)
             and scope_is_complete
             and not has_unquantified
             and not has_blocked_or_failed
-            and all(d.get("status") == RESULT_COMPLETE for d in comp_diagnostics)
+            and all(d.get("status") == RESULT_COMPLETE for d in eligible_comp_diags)
         )
 
         if explicit_no_cost_verified:
@@ -763,6 +814,10 @@ class CostEngineService:
             overall_result = RESULT_PARTIAL
 
         summary_payload = {
+            "review_decisions_applied": review_decs,
+            "excluded_provisions": excluded_provs,
+            "needs_more_info_provisions": needs_more_info_provs,
+            "unmapped_confirmed_cost_provisions": unmapped_confirmed_cost,
             "calculation_run_id": req.calculation_run_id,
             "version_id": version_id,
             "analysis_run_id": analysis_run_id,

@@ -150,6 +150,13 @@
             </div>
           </div>
           <div class="d-flex gap-2 flex-wrap">
+            ${(() => {
+              const curCalc = calcRuns.find((c) => c.calculation_run_id === calcId);
+              const revTarget = (curCalc && curCalc.revision_id) || meta.knowledge_revision_id || "";
+              return revTarget
+                ? `<a href="/parameters/${encodeURIComponent(revTarget)}/" class="btn-cces-outline"><i class="bi bi-sliders"></i> Cấu hình tham số Revision này</a>`
+                : "";
+            })()}
             <a href="/graph/${encodeURIComponent(calcId)}/" class="btn-cces-outline">
               <i class="bi bi-diagram-3"></i> Khám phá đồ thị
             </a>

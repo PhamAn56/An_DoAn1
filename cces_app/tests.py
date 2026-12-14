@@ -326,7 +326,7 @@ class TestTask14DjangoBackend(TestCase):
         owl_p, meta_p, diag_p, side_p, uris = _build_synthetic_confirmed_kg(
             store.revision_dir(rev_id),
             version_id="V1_SYN",
-            components_spec=[{"key": "admin", "cost_class": "AdministrativeCost"}],
+            components_spec=[{"key": "admin", "cost_class": "AdministrativeCost", "provision_id": "SYN_PROV_1"}],
             confirmed=False,
         )
         kg_rel = store.to_rel_ref(owl_p)
@@ -1098,7 +1098,9 @@ class TestTask14DjangoBackend(TestCase):
         self.assertEqual(r_ok.status_code, 200)
         rev.refresh_from_db()
 
-        # S6: Two CalculationRuns on SAME revision with different parameters -> historical snapshot preserved
+        # S6 (Extended for P03): Two CalculationRuns on SAME revision with different parameters
+        # Verify distinct configs/calcs, zero new revisions, zero LLM/Extraction/Pellet re-runs, and unchanged hashes/report A
+        rev_count_before = KnowledgeRevision.objects.count()
         cfg_a = create_parameter_configuration(
             revision=rev,
             scenario_name="Scenario A",
@@ -1109,28 +1111,262 @@ class TestTask14DjangoBackend(TestCase):
                 {"target_uri": uris["admin"], "parameter_key": "service_cost", "value": "0", "unit": "VND", "source": "A"},
             ],
         )
-        cfg_b = create_parameter_configuration(
-            revision=rev,
-            scenario_name="Scenario B",
-            values=[
-                {"target_uri": uris["admin"], "parameter_key": "hourly_wage", "value": "100000", "unit": "VND/hour", "source": "B"},
-                {"target_uri": uris["admin"], "parameter_key": "preparation_time_hours", "value": "3", "unit": "hours", "source": "B"},
-                {"target_uri": uris["admin"], "parameter_key": "travel_time_hours", "value": "0", "unit": "hours", "source": "B"},
-                {"target_uri": uris["admin"], "parameter_key": "service_cost", "value": "0", "unit": "VND", "source": "B"},
-            ],
-        )
         calc_a = execute_calculation_run(config=cfg_a, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
-        calc_b = execute_calculation_run(config=cfg_b, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        from cces_app.services import build_report_input_ref_for_calculation
+        ref_a_before = build_report_input_ref_for_calculation(calc_a)
+        owl_a_sha_before = sha256_file(ref_a_before.calculated_owl_path)
+        sum_a_sha_before = sha256_file(ref_a_before.calculation_summary_path)
+        rep_a_before = self.analyst_client.get(f"/api/calculation-runs/{calc_a.calculation_run_id}/report/").json()
+
+        with (
+            patch("cces_app.services.ExtractionService", side_effect=AssertionError("Extraction must NOT run on param revision")),
+            patch("cces_app.services.create_extraction_client", side_effect=AssertionError("LLM client must NOT run on param revision")),
+            patch("cces_app.services.ReasoningService.reason_snapshot", side_effect=AssertionError("Pellet must NOT re-run on param revision")),
+        ):
+            cfg_b = create_parameter_configuration(
+                revision=rev,
+                scenario_name="Scenario B",
+                values=[
+                    {"target_uri": uris["admin"], "parameter_key": "hourly_wage", "value": "100000", "unit": "VND/hour", "source": "B"},
+                    {"target_uri": uris["admin"], "parameter_key": "preparation_time_hours", "value": "3", "unit": "hours", "source": "B"},
+                    {"target_uri": uris["admin"], "parameter_key": "travel_time_hours", "value": "0", "unit": "hours", "source": "B"},
+                    {"target_uri": uris["admin"], "parameter_key": "service_cost", "value": "0", "unit": "VND", "source": "B"},
+                ],
+            )
+            calc_b = execute_calculation_run(config=cfg_b, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+
+        self.assertNotEqual(cfg_a.configuration_id, cfg_b.configuration_id)
+        self.assertNotEqual(calc_a.calculation_run_id, calc_b.calculation_run_id)
+        self.assertEqual(KnowledgeRevision.objects.count(), rev_count_before)
+        self.assertEqual(sha256_file(ref_a_before.calculated_owl_path), owl_a_sha_before)
+        self.assertEqual(sha256_file(ref_a_before.calculation_summary_path), sum_a_sha_before)
+
         rep_a = self.analyst_client.get(f"/api/calculation-runs/{calc_a.calculation_run_id}/report/").json()
         rep_b = self.analyst_client.get(f"/api/calculation-runs/{calc_b.calculation_run_id}/report/").json()
         self.assertEqual(rep_a["cost_estimates"][0]["amount"], "100000")
+        self.assertEqual(rep_a_before["report_metadata"]["calculated_owl_sha256"], rep_a["report_metadata"]["calculated_owl_sha256"])
         self.assertEqual(rep_b["cost_estimates"][0]["amount"], "300000")
+        hist_ids = [c["calculation_run_id"] for c in self.analyst_client.get("/api/calculation-runs/").json()["calculation_runs"]]
+        self.assertIn(calc_a.calculation_run_id, hist_ids)
+        self.assertIn(calc_b.calculation_run_id, hist_ids)
 
         # S7: Artifact tampering detected -> 409 INTEGRITY_ERROR without stack trace
-        from cces_app.services import build_report_input_ref_for_calculation
-        calc_owl_p = build_report_input_ref_for_calculation(calc_a).calculated_owl_path
+        calc_owl_p = ref_a_before.calculated_owl_path
         calc_owl_p.write_text(calc_owl_p.read_text(encoding="utf-8") + "\n<!-- tampered -->", encoding="utf-8")
         r_tamper = self.analyst_client.get(f"/api/calculation-runs/{calc_a.calculation_run_id}/report/")
         self.assertEqual(r_tamper.status_code, 409)
         self.assertEqual(r_tamper.json()["error_code"], "INTEGRITY_ERROR")
         self.assertNotIn("Traceback", r_tamper.content.decode("utf-8"))
+
+    # 12. Final Business Logic Consistency Patch: P01 (7 cases), P02 (Official Data Consistency), P04 (2x2 Matrix)
+    def test_12_final_business_logic_p01_p04_consistency(self):
+        from cces_app.services import verify_official_reference_data_consistency
+        from rdflib import Graph, Namespace, RDF
+
+        CCES_NS = Namespace("https://example.org/cces/ontology#")
+        call_command("import_cces_dataset", stdout=io.StringIO())
+
+        # --- P02: Official Reference Data Consistency ---
+        p02_rep = verify_official_reference_data_consistency(strict_extra=True)
+        self.assertEqual(p02_rep["expected_document_version_records"], 4)
+        self.assertEqual(p02_rep["expected_legal_version_scopes"], 3)
+        self.assertEqual(p02_rep["expected_provisions"], 159)
+
+        # Detect modified official provision (bypass model guard via queryset .update to simulate DB drift)
+        orig_text = LegalProvision.objects.get(pk="V1_ND135_2_7_6_0").provision_text
+        LegalProvision.objects.filter(pk="V1_ND135_2_7_6_0").update(provision_text="DRIFTED_TEXT")
+        with self.assertRaises(ValidationError):
+            verify_official_reference_data_consistency(strict_extra=True)
+        # Restore clean text
+        LegalProvision.objects.filter(pk="V1_ND135_2_7_6_0").update(provision_text=orig_text)
+
+        # Helper to create synthetic multi-provision reasoned revision
+        def _make_rev(tag: str, prov_ids: list[str], comps_spec: list[dict]):
+            doc = LegalDocument.objects.create(
+                document_version_id=f"BL_{tag}__V_{tag}",
+                document_id=f"BL_{tag}",
+                version_id=f"V_{tag}",
+                document_number=f"BL-{tag}/2026",
+                title=f"Business Logic Test {tag}",
+            )
+            for pid in prov_ids:
+                LegalProvision.objects.create(
+                    provision_id=pid,
+                    document_version=doc,
+                    provision_code=pid,
+                    provision_text=f"Text for {pid}",
+                    provision_status="Active",
+                )
+            ar = AnalysisRun.objects.create(
+                analysis_run_id=f"syn_ar_V_{tag}",
+                document_version=doc,
+                analysis_scope={"version_id": f"V_{tag}", "provision_ids": prov_ids},
+                processing_status="READY",
+            )
+            store = ArtifactStorage()
+            rev_id = f"rev_bl_{tag}"
+            owl_p, meta_p, diag_p, side_p, uris = _build_synthetic_confirmed_kg(
+                store.revision_dir(rev_id),
+                version_id=f"V_{tag}",
+                components_spec=comps_spec,
+                confirmed=False,
+            )
+            diag_obj = json.loads(diag_p.read_text(encoding="utf-8"))
+            diag_obj["components"] = [
+                {
+                    "component_uri": uris[cs["key"]],
+                    "provision_id": cs["provision_id"],
+                    "inferred_cost_classes": [cs["cost_class"]],
+                    "classification_status": "CLASSIFIED_SINGLE",
+                }
+                for cs in comps_spec
+            ]
+            diag_p.write_text(json.dumps(diag_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+            kg_rel = store.to_rel_ref(owl_p)
+            kg_sha = sha256_file(owl_p)
+            store.write_json_immutable(
+                f"revisions/{rev_id}/manifest.json",
+                {
+                    "revision_id": rev_id,
+                    "analysis_run_id": ar.analysis_run_id,
+                    "version_id": f"V_{tag}",
+                    "reasoned_with_pellet": True,
+                    "kg_reference": kg_rel,
+                    "metadata_reference": store.to_rel_ref(meta_p),
+                    "diagnostics_reference": store.to_rel_ref(diag_p),
+                    "sidecar_reference": store.to_rel_ref(side_p),
+                    "snapshot_hash": kg_sha,
+                },
+            )
+            rev = KnowledgeRevision.objects.create(
+                revision_id=rev_id,
+                analysis_run=ar,
+                kg_reference=kg_rel,
+                snapshot_hash=kg_sha,
+                review_status="DRAFT_PENDING_REVIEW",
+            )
+            return rev, uris, store
+
+        def _admin_vals(uri: str, wage: str = "50000"):
+            return [
+                {"target_uri": uri, "parameter_key": "hourly_wage", "value": wage, "unit": "VND/hour", "source": "Test"},
+                {"target_uri": uri, "parameter_key": "preparation_time_hours", "value": "2", "unit": "hours", "source": "Test"},
+                {"target_uri": uri, "parameter_key": "travel_time_hours", "value": "0", "unit": "hours", "source": "Test"},
+                {"target_uri": uri, "parameter_key": "service_cost", "value": "0", "unit": "VND", "source": "Test"},
+            ]
+
+        # --- P01 Cases 1, 2, 3, 4: Mixed scope (CONFIRMED_COST + EXCLUDED_OUT_OF_SCOPE + NEEDS_MORE_INFO) ---
+        rev_mix, uris_mix, store_mix = _make_rev(
+            "MIX",
+            ["MIX_P1", "MIX_P2", "MIX_P3"],
+            [
+                {"key": "c1", "cost_class": "AdministrativeCost", "provision_id": "MIX_P1"},
+                {"key": "c2", "cost_class": "AdministrativeCost", "provision_id": "MIX_P2"},
+                {"key": "c3", "cost_class": "AdministrativeCost", "provision_id": "MIX_P3"},
+            ],
+        )
+        confirm_knowledge_revision(
+            rev_mix,
+            reviewer_username="analyst1",
+            scope_complete=False,  # required when NEEDS_MORE_INFO present
+            review_decisions=[
+                {"provision_id": "MIX_P1", "decision": "CONFIRMED_COST", "notes": "Eligible"},
+                {"provision_id": "MIX_P2", "decision": "EXCLUDED_OUT_OF_SCOPE", "notes": "Outside study scope"},
+                {"provision_id": "MIX_P3", "decision": "NEEDS_MORE_INFO", "notes": "Awaiting cross-ref"},
+            ],
+        )
+        cfg_mix = create_parameter_configuration(
+            revision=rev_mix,
+            scenario_name="Mixed Scope Scenario",
+            values=_admin_vals(uris_mix["c1"], "60000") + _admin_vals(uris_mix["c2"], "70000") + _admin_vals(uris_mix["c3"], "80000"),
+        )
+        calc_mix = execute_calculation_run(config=cfg_mix, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        rep_mix = self.analyst_client.get(f"/api/calculation-runs/{calc_mix.calculation_run_id}/report/").json()
+        # Only MIX_P1 (120000) is estimated; MIX_P2 & MIX_P3 must NOT produce Production estimates!
+        self.assertEqual(len(rep_mix["cost_estimates"]), 1)
+        self.assertEqual(rep_mix["cost_estimates"][0]["amount"], "120000")
+        self.assertEqual(calc_mix.result_status, "Partial")
+        # All 3 CostComponents remain preserved in calculated OWL KG (never deleted!)
+        from cces_app.services import build_report_input_ref_for_calculation
+        g_mix = Graph().parse(build_report_input_ref_for_calculation(calc_mix).calculated_owl_path)
+        self.assertEqual(len(set(g_mix.subjects(RDF.type, CCES_NS.AdministrativeCost))), 3)
+
+        # --- P01 Case 5: All Excluded -> Insufficient Data (NEVER No Cost or 0 VND) ---
+        rev_ex, uris_ex, _ = _make_rev(
+            "EX", ["EX_P1"], [{"key": "c1", "cost_class": "AdministrativeCost", "provision_id": "EX_P1"}]
+        )
+        confirm_knowledge_revision(
+            rev_ex,
+            reviewer_username="analyst1",
+            scope_complete=True,
+            review_decisions=[{"provision_id": "EX_P1", "decision": "EXCLUDED_OUT_OF_SCOPE", "notes": "Excluded"}],
+        )
+        cfg_ex = create_parameter_configuration(revision=rev_ex, scenario_name="All Excluded", values=_admin_vals(uris_ex["c1"]))
+        calc_ex = execute_calculation_run(config=cfg_ex, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        self.assertEqual(calc_ex.result_status, "Insufficient Data")
+
+        # --- P01 Case 7: CONFIRMED_COST without mapped component -> NEVER No Cost or Complete ---
+        rev_unm, _, _ = _make_rev("UNM", ["UNM_P1"], [])
+        confirm_knowledge_revision(
+            rev_unm,
+            reviewer_username="analyst1",
+            scope_complete=True,
+            review_decisions=[{"provision_id": "UNM_P1", "decision": "CONFIRMED_COST", "notes": "Unmapped cost"}],
+        )
+        cfg_unm = create_parameter_configuration(revision=rev_unm, scenario_name="Unmapped Cost", values=[])
+        calc_unm = execute_calculation_run(config=cfg_unm, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        self.assertEqual(calc_unm.result_status, "Insufficient Data")
+
+        # --- P01 Case 6: Tampered review_decisions.json -> PRODUCTION blocked (ReviewGateError / 409) ---
+        rd_p = store_mix.resolve_ref(f"revisions/{rev_mix.revision_id}/review_decisions.json")
+        rd_p.write_text(rd_p.read_text(encoding="utf-8") + " ", encoding="utf-8")
+        r_tamp_rd = self.analyst_client.post(
+            "/api/calculation-runs/",
+            data=json.dumps({"configuration_id": cfg_mix.configuration_id, "mode": MODE_PRODUCTION}),
+            content_type="application/json",
+        )
+        self.assertEqual(r_tamp_rd.status_code, 409)
+
+        # --- P04: 2x2 Matrix (Draft/Confirmed x Production/Technical Preview) ---
+        rev_p4, uris_p4, _ = _make_rev(
+            "P4", ["P4_P1"], [{"key": "c1", "cost_class": "AdministrativeCost", "provision_id": "P4_P1"}]
+        )
+        cfg_p4 = create_parameter_configuration(revision=rev_p4, scenario_name="P4 Matrix", values=_admin_vals(uris_p4["c1"], "50000"))
+
+        # 1) Draft + Production -> 409 blocked
+        r_dp = self.analyst_client.post(
+            "/api/calculation-runs/",
+            data=json.dumps({"configuration_id": cfg_p4.configuration_id, "mode": MODE_PRODUCTION}),
+            content_type="application/json",
+        )
+        self.assertEqual(r_dp.status_code, 409)
+
+        # 2) Draft + Technical Preview -> is_preview_unconfirmed=True
+        c_dtp = execute_calculation_run(config=cfg_p4, mode="TECHNICAL_PREVIEW", requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        rep_dtp = self.analyst_client.get(f"/api/calculation-runs/{c_dtp.calculation_run_id}/report/").json()
+        self.assertTrue(rep_dtp["report_metadata"]["is_preview_unconfirmed"])
+
+        # Confirm rev_p4
+        confirm_knowledge_revision(
+            rev_p4,
+            reviewer_username="analyst1",
+            scope_complete=True,
+            review_decisions=[{"provision_id": "P4_P1", "decision": "CONFIRMED_COST", "notes": "Confirmed"}],
+        )
+
+        # 3) Confirmed + Production -> is_preview_unconfirmed=False, CSV CONFIRMED
+        c_cp = execute_calculation_run(config=cfg_p4, mode=MODE_PRODUCTION, requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        rep_cp = self.analyst_client.get(f"/api/calculation-runs/{c_cp.calculation_run_id}/report/").json()
+        self.assertFalse(rep_cp["report_metadata"]["is_preview_unconfirmed"])
+        csv_cp = self.analyst_client.get(f"/api/calculation-runs/{c_cp.calculation_run_id}/export/", {"format": "csv"}).content.decode("utf-8-sig")
+        self.assertIn("CONFIRMED", csv_cp)
+        self.assertNotIn("PREVIEW_UNCONFIRMED", csv_cp)
+
+        # 4) Confirmed + Technical Preview -> MUST remain is_preview_unconfirmed=True across report, graph & CSV!
+        c_ctp = execute_calculation_run(config=cfg_p4, mode="TECHNICAL_PREVIEW", requested_basis=BASIS_PER_EVENT_PER_ENTITY)
+        rep_ctp = self.analyst_client.get(f"/api/calculation-runs/{c_ctp.calculation_run_id}/report/").json()
+        self.assertTrue(rep_ctp["report_metadata"]["is_preview_unconfirmed"])
+        graph_ctp = self.analyst_client.get(f"/api/calculation-runs/{c_ctp.calculation_run_id}/graph/").json()
+        self.assertTrue(any("PREVIEW_UNCONFIRMED" in w for w in graph_ctp["warnings"]))
+        csv_ctp = self.analyst_client.get(f"/api/calculation-runs/{c_ctp.calculation_run_id}/export/", {"format": "csv"}).content.decode("utf-8-sig")
+        self.assertIn("PREVIEW_UNCONFIRMED", csv_ctp)
