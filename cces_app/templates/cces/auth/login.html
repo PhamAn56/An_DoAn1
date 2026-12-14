@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Đăng nhập — CCES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'cces/css/design-system.css' %}" rel="stylesheet">
+</head>
+<body>
+  <div class="cces-login-page">
+    <!-- Brand Story Panel -->
+    <section class="cces-login-brand-panel" aria-label="Giới thiệu hệ thống CCES">
+      <div class="d-flex align-items-center gap-3">
+        <div class="cces-brand-mark" style="width:46px;height:46px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 12 12 17 22 12"></polyline>
+            <polyline points="2 17 12 22 22 17"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div style="font-size:20px;font-weight:700;letter-spacing:0.05em;">CCES</div>
+          <div style="font-size:12.5px;color:#94A3B8;">Compliance Cost Estimation System</div>
+        </div>
+      </div>
+
+      <div style="max-width:460px;">
+        <h1 style="font-size:30px;font-weight:700;line-height:1.28;letter-spacing:-0.02em;margin-bottom:16px;">
+          Ước tính chi phí tuân thủ văn bản quy phạm pháp luật có khả năng truy vết
+        </h1>
+        <p style="font-size:14.5px;color:#CBD5E1;line-height:1.7;margin-bottom:28px;">
+          Nền tảng kết hợp Mô hình Quy trình Nghiệp vụ (BPM), Ontology &amp; Suy luận SWRL Pellet, Đồ thị Tri thức (Knowledge Graph) và Mô hình Chi phí Tiêu chuẩn (SCM).
+        </p>
+        <div class="d-flex flex-column gap-3" style="font-size:13.5px;color:#E2E8F0;">
+          <div class="d-flex align-items-center gap-2"><i class="bi bi-check2-circle text-info"></i> Trích xuất nghĩa vụ pháp lý có kiểm chứng nguyên văn</div>
+          <div class="d-flex align-items-center gap-2"><i class="bi bi-check2-circle text-info"></i> Phân loại chi phí bằng Pellet SWRL &amp; Rà soát Chuyên viên</div>
+          <div class="d-flex align-items-center gap-2"><i class="bi bi-check2-circle text-info"></i> Truy vết đầy đủ từ điều khoản đến từng ước tính chi phí</div>
+        </div>
+      </div>
+
+      <div style="font-size:12px;color:#94A3B8;">
+        Đồ án 1 — Hệ thống thông tin quản lý · Đại học Bách khoa Hà Nội
+      </div>
+    </section>
+
+    <!-- Login Form Panel -->
+    <main class="cces-login-form-panel">
+      <div class="cces-login-card">
+        <div class="mb-4">
+          <div class="d-flex align-items-center gap-2 mb-2 d-lg-none">
+            <span class="cces-badge cces-badge-info">CCES</span>
+          </div>
+          <h2 style="font-size:22px;font-weight:700;margin:0;color:var(--cces-text);">Đăng nhập hệ thống</h2>
+          <p class="mt-1 mb-0" style="font-size:13.5px;color:var(--cces-text-secondary);">
+            Sử dụng tài khoản Chuyên viên phân tích hoặc Quản trị viên được cấp.
+          </p>
+        </div>
+
+        <div id="login-error" class="alert alert-danger d-none py-2 px-3" role="alert" style="font-size:13px;border-radius:10px;"></div>
+
+        <form id="cces-login-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" id="login-next" value="{{ next_url|default:'/' }}">
+
+          <div class="mb-3">
+            <label for="username" class="form-label fw-semibold" style="font-size:13px;">Tên đăng nhập</label>
+            <input type="text" class="form-control" id="username" name="username" autocomplete="username" required
+                   placeholder="Nhập tên đăng nhập" style="padding:10px 12px;border-radius:10px;">
+          </div>
+
+          <div class="mb-4">
+            <label for="password" class="form-label fw-semibold" style="font-size:13px;">Mật khẩu</label>
+            <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required
+                   placeholder="Nhập mật khẩu" style="padding:10px 12px;border-radius:10px;">
+          </div>
+
+          <button type="submit" class="btn-cces-primary w-100 justify-content-center py-2" id="login-submit">
+            <span id="login-btn-text">Đăng nhập</span>
+            <span id="login-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="{% static 'cces/js/cces-api.js' %}"></script>
+  <script>
+    (function () {
+      const form = document.getElementById("cces-login-form");
+      const errBox = document.getElementById("login-error");
+      const submitBtn = document.getElementById("login-submit");
+      const btnText = document.getElementById("login-btn-text");
+      const spinner = document.getElementById("login-spinner");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errBox.classList.add("d-none");
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        if (!username || !password) {
+          errBox.textContent = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.";
+          errBox.classList.remove("d-none");
+          return;
+        }
+        submitBtn.disabled = true;
+        btnText.textContent = "Đang xác thực...";
+        spinner.classList.remove("d-none");
+        try {
+          await CCES.api("/api/auth/login/", {
+            method: "POST",
+            body: { username, password },
+          });
+          const next = document.getElementById("login-next").value || "/";
+          window.location.href = next.startsWith("/") ? next : "/";
+        } catch (err) {
+          errBox.textContent = err.message || "Tên đăng nhập hoặc mật khẩu không đúng.";
+          errBox.classList.remove("d-none");
+        } finally {
+          submitBtn.disabled = false;
+          btnText.textContent = "Đăng nhập";
+          spinner.classList.add("d-none");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+{% extends "cces/base.html" %}
+{% load static %}
+
+{% block content %}
+<!-- A. Page Header -->
+<div class="cces-page-header">
+  <div>
+    <h1 class="cces-page-title">Tổng quan</h1>
+    <p class="cces-page-desc">Theo dõi tiến độ phân tích chi phí tuân thủ văn bản quy phạm pháp luật và truy vết kết quả lượng hóa.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'cces-documents' %}" class="btn-cces-primary">
+      <i class="bi bi-plus-lg"></i> Tạo phiên phân tích
+    </a>
+  </div>
+</div>
+
+<div id="dashboard-error" class="alert alert-danger d-none mb-4" role="alert"></div>
+
+<!-- B. Active Analysis Hero Card -->
+<section class="cces-hero-banner mb-4" aria-label="Phiên phân tích đang theo dõi">
+  <div id="active-run-container">
+    <div class="d-flex align-items-center gap-3 py-2">
+      <div class="spinner-border spinner-border-sm text-info" role="status"></div>
+      <span>Đang tải phiên phân tích gần nhất...</span>
+    </div>
+  </div>
+</section>
+
+<!-- C. KPI Cards (4 Real Metrics from Backend — No Cross-Version Totals or Fake Growth %) -->
+<section class="row g-3 mb-4" aria-label="Chỉ số tổng quan hệ thống">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="cces-kpi-card">
+      <div class="cces-kpi-icon blue"><i class="bi bi-journal-bookmark"></i></div>
+      <div>
+        <div class="cces-kpi-label">Phiên bản pháp luật</div>
+        <div class="cces-kpi-value" id="kpi-docs">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="cces-kpi-card">
+      <div class="cces-kpi-icon cyan"><i class="bi bi-file-earmark-text"></i></div>
+      <div>
+        <div class="cces-kpi-label">Điều khoản pháp luật</div>
+        <div class="cces-kpi-value" id="kpi-provs">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="cces-kpi-card">
+      <div class="cces-kpi-icon teal"><i class="bi bi-layers"></i></div>
+      <div>
+        <div class="cces-kpi-label">Phiên phân tích</div>
+        <div class="cces-kpi-value" id="kpi-runs">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="cces-kpi-card">
+      <div class="cces-kpi-icon green"><i class="bi bi-calculator"></i></div>
+      <div>
+        <div class="cces-kpi-label">Khoản chi phí đã lượng hóa</div>
+        <div class="cces-kpi-value" id="kpi-ests">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- D. Analysis Summary Chart + Recent Analyses Table -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-lg-5">
+    <section class="cces-card h-100 d-flex flex-column">
+      <div class="cces-card-header">
+        <h2 class="cces-card-title"><i class="bi bi-bar-chart-fill"></i> Phân bố thành phần chi phí</h2>
+        <span class="text-muted" style="font-size:12px;">Theo phân loại SWRL</span>
+      </div>
+      <div id="chart-wrap" class="flex-grow-1 d-flex align-items-center justify-content-center" style="min-height:240px;position:relative;">
+        <canvas id="cces-cost-class-chart" aria-label="Biểu đồ phân bố CostComponent theo loại"></canvas>
+      </div>
+      <div id="chart-empty" class="cces-empty-state d-none">
+        <i class="bi bi-bar-chart"></i>
+        <div>Chưa có dữ liệu phân loại chi phí để hiển thị biểu đồ.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <section class="cces-card h-100">
+      <div class="cces-card-header">
+        <h2 class="cces-card-title"><i class="bi bi-list-ul"></i> Các phiên phân tích gần đây</h2>
+        <a href="{% url 'cces-reports' %}" class="text-decoration-none fw-semibold" style="font-size:13px;color:var(--cces-blue);">
+          Xem tất cả <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div class="cces-table-wrap">
+        <table class="cces-table">
+          <thead>
+            <tr>
+              <th>Phiên phân tích</th>
+              <th>Văn bản / Phiên bản</th>
+              <th>Trạng thái</th>
+              <th>Thời gian</th>
+              <th class="text-end">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="recent-runs-tbody">
+            <tr><td colspan="5" class="text-center text-muted py-4">Đang tải dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- E. Quick Cost Traceability Snapshot -->
+<section class="cces-card" aria-label="Truy vết chi phí gần nhất">
+  <div class="cces-card-header">
+    <div>
+      <h2 class="cces-card-title"><i class="bi bi-link-45deg"></i> Truy vết chi phí gần nhất</h2>
+      <div style="font-size:12.5px;color:var(--cces-text-secondary);margin-top:2px;">
+        Liên kết trực tiếp từ điều khoản pháp lý đến thành phần chi phí và ước tính lượng hóa.
+      </div>
+    </div>
+    <div id="trace-shortcut-btn"></div>
+  </div>
+  <div id="trace-preview-body">
+    <div class="text-muted py-3" style="font-size:13px;">Đang tải dữ liệu truy vết...</div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{% static 'cces/js/dashboard.js' %}"></script>
+{% endblock %}

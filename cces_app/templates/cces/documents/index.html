@@ -1,0 +1,91 @@
+{% extends "cces/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="cces-page-header">
+  <div>
+    <h1 class="cces-page-title">Văn bản pháp luật</h1>
+    <p class="cces-page-desc">Chọn một phiên bản văn bản và các điều khoản thuộc cùng phiên bản để khởi tạo phiên phân tích độc lập.</p>
+  </div>
+  <div>
+    <button type="button" class="btn-cces-primary" id="btn-create-run" disabled>
+      <i class="bi bi-play-fill"></i> Tạo phiên phân tích (<span id="selected-count">0</span>)
+    </button>
+  </div>
+</div>
+
+<div id="docs-alert" class="alert d-none mb-3" role="alert"></div>
+
+<div class="cces-split-grid">
+  <!-- Left: Document Versions List -->
+  <section class="cces-card" aria-label="Danh mục phiên bản văn bản">
+    <div class="cces-card-header">
+      <h2 class="cces-card-title"><i class="bi bi-journals"></i> Phiên bản văn bản</h2>
+    </div>
+    <div id="doc-versions-list" class="d-flex flex-column gap-2">
+      <div class="text-muted py-3 text-center">Đang tải danh mục văn bản...</div>
+    </div>
+    <div class="mt-3 p-3 rounded-3" style="background:var(--cces-info-bg);border:1px solid var(--cces-info-border);font-size:12.5px;color:#0369A1;">
+      <i class="bi bi-info-circle-fill me-1"></i>
+      Mỗi phiên phân tích chỉ áp dụng trên <strong>một phiên bản văn bản duy nhất</strong> (không trộn V1, V2, V3).
+    </div>
+  </section>
+
+  <!-- Right: Provisions Table + Verbatim Preview -->
+  <section class="cces-card" aria-label="Danh sách điều khoản">
+    <div class="cces-card-header flex-wrap">
+      <div>
+        <h2 class="cces-card-title" id="selected-doc-title"><i class="bi bi-file-text"></i> Điều khoản thuộc phiên bản</h2>
+        <div id="selected-doc-meta" style="font-size:12.5px;color:var(--cces-text-secondary);margin-top:2px;">Chọn một phiên bản bên trái để xem điều khoản.</div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <input type="search" id="prov-search" class="form-control form-control-sm" placeholder="Tìm mã hoặc nội dung điều khoản..." style="width:230px;border-radius:8px;">
+        <select id="prov-status-filter" class="form-select form-select-sm" style="width:160px;border-radius:8px;" aria-label="Lọc trạng thái điều khoản">
+          <option value="">Tất cả trạng thái</option>
+        </select>
+        <button type="button" class="btn-cces-outline py-1 px-2" id="btn-select-all-valid" style="font-size:12.5px;">Chọn tất cả hợp lệ</button>
+        <button type="button" class="btn-cces-outline py-1 px-2" id="btn-clear-sel" style="font-size:12.5px;">Bỏ chọn</button>
+      </div>
+    </div>
+
+    <div class="cces-table-wrap" style="max-height:460px;overflow-y:auto;">
+      <table class="cces-table">
+        <thead>
+          <tr>
+            <th style="width:36px;"><span class="visually-hidden">Chọn</span></th>
+            <th>Mã điều khoản</th>
+            <th>Nội dung tóm tắt</th>
+            <th>Trạng thái</th>
+            <th class="text-end">Nguyên văn</th>
+          </tr>
+        </thead>
+        <tbody id="provisions-tbody">
+          <tr><td colspan="5" class="text-center text-muted py-5">Hãy chọn một phiên bản văn bản pháp luật ở cột bên trái.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Provision Verbatim Modal -->
+<div class="modal fade" id="provisionModal" tabindex="-1" aria-labelledby="provisionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content" style="border-radius:16px;border:1px solid var(--cces-border);">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title fw-bold" id="provisionModalLabel">Nội dung nguyên văn điều khoản</h5>
+          <div id="modal-prov-sub" class="cces-mono text-muted" style="font-size:12px;"></div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-prov-text" style="white-space:pre-wrap;font-size:14px;line-height:1.7;color:var(--cces-text);"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'cces/js/documents.js' %}"></script>
+{% endblock %}

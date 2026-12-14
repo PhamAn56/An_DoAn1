@@ -207,16 +207,16 @@ def prepare_analysis_run(
             raise ValidationError("AnalysisRun is already running; duplicate execution blocked.")
     run.refresh_from_db()
 
-    store = storage or ArtifactStorage()
-    version_id = run.document_version.version_id
-    prov_ids = run.analysis_scope.get("provision_ids", [])
-    wb_path = workbook_path or settings.CCES_WORKBOOK_PATH
-    loader = DatasetLoader(wb_path, expected_sha256=OFFICIAL_DATASET_SHA256)
-
-    rev_id = _new_id("rev")
-    rev_dir = store.revision_dir(rev_id)
-
     try:
+        store = storage or ArtifactStorage()
+        version_id = run.document_version.version_id
+        prov_ids = run.analysis_scope.get("provision_ids", [])
+        wb_path = workbook_path or settings.CCES_WORKBOOK_PATH
+        loader = DatasetLoader(wb_path, expected_sha256=OFFICIAL_DATASET_SHA256)
+
+        rev_id = _new_id("rev")
+        rev_dir = store.revision_dir(rev_id)
+
         # P01: Server-side ExtractionService integration
         if extracted_records is None:
             cache = ExtractionCache(cache_dir or settings.CCES_EXTRACTION_CACHE_DIR)

@@ -1,0 +1,64 @@
+{% extends "cces/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="cces-page-header">
+  <div>
+    <h1 class="cces-page-title">Tham số chi phí tuân thủ</h1>
+    <p class="cces-page-desc">Cấu hình tham số định lượng theo từng CostComponent (Standard Cost Model). Giá trị chưa có căn cứ giữ nguyên <strong>Chưa xác định</strong> — không thay bằng 0 hoặc 1.</p>
+  </div>
+  <div class="d-flex gap-2 align-items-center flex-wrap">
+    <select id="param-rev-selector" class="form-select form-select-sm" style="width:320px;border-radius:10px;" aria-label="Chọn KnowledgeRevision">
+      <option value="">Đang tải danh sách phiên bản tri thức...</option>
+    </select>
+  </div>
+</div>
+
+<div id="param-alert" class="alert d-none mb-3" role="alert"></div>
+
+<div class="row g-4" data-initial-revision="{{ initial_revision_id }}">
+  <!-- Main Editable Components Parameter Table -->
+  <div class="col-12 col-xl-8">
+    <section class="cces-card">
+      <div class="cces-card-header flex-wrap">
+        <h2 class="cces-card-title"><i class="bi bi-sliders2"></i> Tham số theo từng CostComponent</h2>
+        <div class="d-flex gap-2 align-items-center">
+          <input type="text" id="scenario-name" class="form-control form-control-sm" placeholder="Tên kịch bản tham số..." value="Kịch bản ước tính mới" style="width:230px;border-radius:8px;">
+          <button type="button" class="btn-cces-primary py-2 px-3" id="btn-save-config" disabled>
+            <i class="bi bi-save"></i> Lưu cấu hình
+          </button>
+        </div>
+      </div>
+
+      <div id="components-param-container">
+        <div class="text-muted text-center py-5">Đang tải đề xuất tham số từ Backend...</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Right: Saved Parameter Configurations & Default Parameters -->
+  <div class="col-12 col-xl-4 d-flex flex-column gap-4">
+    <section class="cces-card">
+      <div class="cces-card-header">
+        <h2 class="cces-card-title"><i class="bi bi-archive"></i> Cấu hình đã lưu</h2>
+      </div>
+      <div id="saved-configs-list" class="d-flex flex-column gap-2">
+        <div class="text-muted text-center py-3" style="font-size:13px;">Đang tải...</div>
+      </div>
+    </section>
+
+    <section class="cces-card">
+      <div class="cces-card-header">
+        <h2 class="cces-card-title"><i class="bi bi-database-gear"></i> Tham số mặc định hệ thống</h2>
+      </div>
+      <div id="default-params-list" style="font-size:13px;">
+        <div class="text-muted text-center py-3">Đang tải...</div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'cces/js/parameters.js' %}"></script>
+{% endblock %}

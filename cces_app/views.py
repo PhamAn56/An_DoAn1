@@ -33,6 +33,7 @@ from .models import (
     DefaultParameter,
     KnowledgeRevision,
     LegalDocument,
+    LegalProvision,
     ParameterConfiguration,
 )
 from .services import (
@@ -435,10 +436,32 @@ def default_parameters_collection(request):
         return JsonResponse({"error_code": "VALIDATION_ERROR", "message": str(exc)}, status=400)
 
 
-@require_http_methods(["POST"])
+@require_http_methods(["GET", "POST"])
 def parameter_configurations_create(request):
     if err := _require_role(request):
         return err
+    if request.method == "GET":
+        qs = ParameterConfiguration.objects.select_related(
+            "revision__analysis_run__document_version"
+        ).all()
+        rev_filter = request.GET.get("revision_id", "").strip()
+        if rev_filter:
+            qs = qs.filter(revision_id=rev_filter)
+        rows = [
+            {
+                "configuration_id": cfg.configuration_id,
+                "revision_id": cfg.revision_id,
+                "analysis_run_id": cfg.revision.analysis_run_id,
+                "version_id": cfg.revision.analysis_run.document_version.version_id,
+                "review_status": cfg.revision.review_status,
+                "scenario_name": cfg.scenario_name,
+                "is_locked": cfg.is_locked(),
+                "value_count": cfg.values.count(),
+                "created_at": cfg.created_at.isoformat(),
+            }
+            for cfg in qs
+        ]
+        return JsonResponse({"parameter_configurations": rows})
     data, err = _parse_json_body(request)
     if err:
         return err
@@ -660,3 +683,83 @@ def calculation_run_export(request, calculation_run_id: str):
         return JsonResponse({"error_code": "NOT_FOUND", "message": "CalculationRun not found."}, status=404)
     except (ReportIntegrityError, ArtifactSecurityError, ValidationError) as exc:
         return JsonResponse({"error_code": "INTEGRITY_ERROR", "message": str(exc)}, status=409)
+
+
+@require_GET
+def dashboard_summary(request):
+    """Lightweight read-only summary aggregating real DB records for the Dashboard (no hard-coded metrics)."""
+    if err := _require_role(request):
+        return err
+    doc_count = LegalDocument.objects.count()
+    prov_count = LegalProvision.objects.count()
+    run_count = AnalysisRun.objects.count()
+    calc_runs = list(
+        CalculationRun.objects.select_related(
+            "configuration__revision__analysis_run__document_version"
+        ).order_by("-created_at")
+    )
+    recent_runs_qs = AnalysisRun.objects.select_related("document_version").order_by("-created_at")[:6]
+    recent_runs = []
+    for r in recent_runs_qs:
+        latest_rev = r.revisions.order_by("-created_at").first()
+        latest_cfg = (
+            ParameterConfiguration.objects.filter(revision__analysis_run=r).order_by("-created_at").first()
+        )
+        latest_calc = (
+            CalculationRun.objects.filter(configuration__revision__analysis_run=r).order_by("-created_at").first()
+        )
+        recent_runs.append({
+            "analysis_run_id": r.analysis_run_id,
+            "document_version_id": r.document_version_id,
+            "version_id": r.document_version.version_id,
+            "document_number": r.document_version.document_number,
+            "document_title": r.document_version.title,
+            "provision_count": len(r.analysis_scope.get("provision_ids") or []),
+            "processing_status": r.processing_status,
+            "latest_revision_id": latest_rev.revision_id if latest_rev else None,
+            "latest_review_status": latest_rev.review_status if latest_rev else None,
+            "has_parameter_config": latest_cfg is not None,
+            "latest_calculation_run_id": latest_calc.calculation_run_id if latest_calc else None,
+            "latest_result_status": latest_calc.result_status if latest_calc else None,
+            "created_at": r.created_at.isoformat(),
+        })
+
+    # Count quantified estimates from real reports without summing amounts across versions
+    quantified_estimates_count = 0
+    cost_class_counts: dict[str, int] = {}
+    result_status_counts: dict[str, int] = {}
+    latest_calc_summary = None
+    for idx, c in enumerate(calc_runs):
+        result_status_counts[c.result_status] = result_status_counts.get(c.result_status, 0) + 1
+        try:
+            ref = build_report_input_ref_for_calculation(c)
+            rep = ReportingService().generate_report(ref)
+            ests = rep.get("cost_estimates") or []
+            quantified_estimates_count += len(ests)
+            for k, v in (rep.get("classification_distribution") or {}).items():
+                cost_class_counts[k] = cost_class_counts.get(k, 0) + int(v)
+            if idx == 0:
+                latest_calc_summary = {
+                    "calculation_run_id": c.calculation_run_id,
+                    "version_id": c.configuration.revision.analysis_run.document_version.version_id,
+                    "result_status": c.result_status,
+                    "is_preview_unconfirmed": rep["report_metadata"]["is_preview_unconfirmed"],
+                    "estimate_count": len(ests),
+                    "first_estimate": ests[0] if ests else None,
+                }
+        except Exception:
+            continue
+
+    return JsonResponse({
+        "kpis": {
+            "document_versions": doc_count,
+            "legal_provisions": prov_count,
+            "analysis_runs": run_count,
+            "quantified_estimates": quantified_estimates_count,
+        },
+        "active_run": recent_runs[0] if recent_runs else None,
+        "recent_runs": recent_runs[:5],
+        "cost_class_distribution": cost_class_counts,
+        "result_status_distribution": result_status_counts,
+        "latest_calculation": latest_calc_summary,
+    })

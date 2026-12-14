@@ -807,3 +807,48 @@ class TestTask14DjangoBackend(TestCase):
         out = c.post("/api/auth/logout/")
         self.assertEqual(out.status_code, 200)
         self.assertEqual(c.get("/api/auth/me/").status_code, 401)
+
+    # 9. Phase 3 Web UI Screens, Auth Redirect, Dashboard Summary & Parameter Config List
+    def test_09_phase3_web_ui_pages_and_dashboard_summary(self):
+        call_command("import_cces_dataset", stdout=io.StringIO())
+        call_command("import_pilot_artifacts", stdout=io.StringIO())
+
+        # Anonymous user redirected to /login/
+        anon_home = self.anon_client.get("/")
+        self.assertEqual(anon_home.status_code, 302)
+        self.assertIn("/login/", anon_home["Location"])
+
+        # Login page loads with CSRF cookie
+        login_page = self.anon_client.get("/login/")
+        self.assertEqual(login_page.status_code, 200)
+        self.assertIn("csrftoken", login_page.cookies)
+
+        # Authenticated Analyst can render all Web UI screens
+        calc_v3 = CalculationRun.objects.get(configuration__revision__revision_id="pilot_rev_V3_ND58_POST243")
+        for url in [
+            "/",
+            "/documents/",
+            "/analyses/",
+            "/review/",
+            "/parameters/",
+            "/results/",
+            f"/trace/{calc_v3.calculation_run_id}/",
+            "/graph/",
+            "/reports/",
+        ]:
+            resp = self.analyst_client.get(url)
+            self.assertEqual(resp.status_code, 200, f"Failed rendering {url}")
+
+        # Dashboard summary returns real DB counts (zero hard-coded mock metrics)
+        dash = self.analyst_client.get("/api/dashboard-summary/")
+        self.assertEqual(dash.status_code, 200)
+        d = dash.json()
+        self.assertEqual(d["kpis"]["document_versions"], 4)
+        self.assertEqual(d["kpis"]["legal_provisions"], 159)
+        self.assertEqual(d["kpis"]["analysis_runs"], 3)
+        self.assertEqual(d["kpis"]["quantified_estimates"], 3)
+
+        # Parameter configurations collection GET works
+        cfgs = self.analyst_client.get("/api/parameter-configurations/")
+        self.assertEqual(cfgs.status_code, 200)
+        self.assertEqual(len(cfgs.json()["parameter_configurations"]), 3)

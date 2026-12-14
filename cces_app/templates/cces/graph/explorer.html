@@ -1,0 +1,75 @@
+{% extends "cces/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="cces-page-header">
+  <div>
+    <h1 class="cces-page-title">Khám phá Đồ thị Tri thức (Knowledge Graph Explorer)</h1>
+    <p class="cces-page-desc">Trực quan hóa đồ thị nghiệp vụ CCES từ RDF/OWL thực tế (loại trừ TBox, RDF lists và SWRL atoms).</p>
+  </div>
+  <div class="d-flex gap-2 align-items-center flex-wrap">
+    <select id="graph-calc-selector" class="form-select form-select-sm" style="width:300px;border-radius:10px;" aria-label="Chọn CalculationRun">
+      <option value="">Đang tải danh sách phiên tính toán...</option>
+    </select>
+    <button type="button" class="btn-cces-outline d-none" id="btn-reset-full-graph">
+      <i class="bi bi-arrows-fullscreen"></i> Xem toàn bộ đồ thị
+    </button>
+  </div>
+</div>
+
+<!-- Toolbar & Filters -->
+<section class="cces-card py-3 mb-3" aria-label="Công cụ điều khiển đồ thị">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <input type="search" id="graph-search" class="form-control form-control-sm" placeholder="Tìm thực thể (node)..." style="width:210px;border-radius:8px;">
+      <select id="graph-type-filter" class="form-select form-select-sm" style="width:185px;border-radius:8px;" aria-label="Lọc loại thực thể">
+        <option value="">Tất cả loại thực thể</option>
+      </select>
+      <select id="graph-layout-select" class="form-select form-select-sm" style="width:155px;border-radius:8px;" aria-label="Chọn bố cục đồ thị">
+        <option value="cose">Bố cục Force (COSE)</option>
+        <option value="breadthfirst">Phân cấp (Tree)</option>
+        <option value="circle">Vòng tròn (Circle)</option>
+      </select>
+    </div>
+    <div class="d-flex align-items-center gap-1">
+      <button type="button" class="btn-cces-outline py-1 px-2" id="btn-zoom-in" title="Phóng to" aria-label="Phóng to"><i class="bi bi-zoom-in"></i></button>
+      <button type="button" class="btn-cces-outline py-1 px-2" id="btn-zoom-out" title="Thu nhỏ" aria-label="Thu nhỏ"><i class="bi bi-zoom-out"></i></button>
+      <button type="button" class="btn-cces-outline py-1 px-2" id="btn-fit" title="Vừa khung hình" aria-label="Vừa khung hình"><i class="bi bi-aspect-ratio"></i></button>
+      <button type="button" class="btn-cces-outline py-1 px-2" id="btn-reset-layout" title="Đặt lại bố cục" aria-label="Đặt lại bố cục"><i class="bi bi-arrow-counterclockwise"></i></button>
+    </div>
+  </div>
+</section>
+
+<div id="graph-warnings-slot" class="mb-3"></div>
+
+<!-- Main Graph Canvas + Entity Detail Side Panel -->
+<div class="cces-graph-layout" data-initial-calc="{{ initial_calc_id }}" data-initial-root="{{ initial_root_uri }}">
+  <section class="cces-card p-3 d-flex flex-column">
+    <div class="d-flex justify-content-between align-items-center mb-2 px-1" style="font-size:12.5px;color:var(--cces-text-secondary);">
+      <span id="graph-stats">Đang tải đồ thị...</span>
+      <span>Nhấp chọn thực thể để tô sáng lân cận và xem thuộc tính</span>
+    </div>
+    <div id="cy-canvas" class="cces-cy-canvas" role="img" aria-label="Biểu đồ Knowledge Graph CCES"></div>
+
+    <!-- Legend -->
+    <div class="d-flex flex-wrap gap-3 mt-3 pt-2 border-top" style="font-size:12px;color:var(--cces-text-secondary);" id="graph-legend"></div>
+  </section>
+
+  <aside class="cces-card d-flex flex-column" id="entity-detail-panel" aria-label="Chi tiết thực thể được chọn">
+    <div class="cces-card-header">
+      <h2 class="cces-card-title"><i class="bi bi-info-circle"></i> Chi tiết thực thể</h2>
+    </div>
+    <div id="entity-detail-body" class="flex-grow-1">
+      <div class="cces-empty-state py-5">
+        <i class="bi bi-cursor"></i>
+        <div>Nhấp vào một nút (node) bất kỳ trên đồ thị để xem thuộc tính, quan hệ và khám phá đồ thị con.</div>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+<script src="{% static 'cces/js/graph-explorer.js' %}"></script>
+{% endblock %}

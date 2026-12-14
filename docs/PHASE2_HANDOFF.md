@@ -2,9 +2,9 @@
 
 > **Trạng thái hiện tại:**
 > - **Task 08–13:** **ĐÃ NGHIỆM THU MVP** (`cces_tbox.owl` v1.0.0, `src/extraction/`, `src/knowledge_graph/`, `src/reasoning/`, `src/cost_engine/`, `src/reporting/`, checkpoint `ccc3988`).
-> - **Task 14 (Django Backend, Database & API Integration — Final Workflow Fixes P01–P10):** **HOÀN THÀNH** (`Django 5.2.20` LTS + SQLite 8 bảng ERD / 7 FK, Private Artifact Storage, Server-side ExtractionService + Cache, Mandatory Actual Pellet 2.3.1 Reasoning, Structured Analyst Review Confirmation, Parameter Recommendations & strict validation, Session Auth `/api/auth/*`, RBAC/CSRF).
->   - **Kết quả kiểm thử xác minh:** `8/8` Django integration tests (`manage.py test cces_app`, gồm full 16-step Actual Pellet E2E + 14 failure/integrity cases + auth session endpoints) **PASS**; `91/91` Task 09–13 regression tests (`29 + 22 + 20 + 14 + 6`) **PASS** (`99/99` tổng cộng).
-> - **Phase 3 (Frontend UI — Bootstrap, Chart.js, Cytoscape.js):** Chưa bắt đầu; dừng tại **Task 14 Final Acceptance**.
+> - **Task 14 (Django Backend, Database & API Integration):** **ĐÃ NGHIỆM THU MVP** (checkpoint `53b1d79`).
+> - **Phase 3 — Tasks 15–17 (UI/UX Design, Frontend Web Workspace, Cost Dashboard & KG Explorer):** **HOÀN THÀNH** (Design System `design-system.css`, shared API client `cces-api.js`, reusable `base.html`, toàn bộ 10 màn hình `/login/`, `/`, `/documents/`, `/analyses/`, `/review/`, `/parameters/`, `/results/`, `/trace/<id>/`, `/graph/`, `/reports/`, Chart.js Dashboard & Cytoscape.js KG Explorer).
+>   - **Kết quả kiểm thử xác minh:** `9/9` Django Backend + Phase 3 UI integration tests (`manage.py test cces_app`, gồm full 16-step Actual Pellet E2E + 14 failure cases + 10 Web UI screens) **PASS**; `91/91` Task 09–13 regression tests **PASS** (`100/100` tổng cộng); kiểm thử trình duyệt thực tế bằng Google Chrome headless (`1440×900`, `10/10` screenshots tại `tmp/phase3_ui_review/`, `0` console/JS errors). Đang dừng tại **Task 15–17 Review & Acceptance**.
 
 ---
 

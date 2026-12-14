@@ -62,9 +62,9 @@ CCES kế thừa phương pháp nền tảng của **VieCCE**, tích hợp chu�
 - **Task 11 (SWRL Reasoning Integration):** **ĐÃ NGHIỆM THU MVP** (Actual Pellet 2.3.1 `3/3 CONSISTENT`, `5 AdministrativeCost`, `2 InvestmentCost`, `0 FeeCost`, `1 UNRESOLVED`, 20/20 tests PASS).
 - **Task 12 (Compliance Cost Engine & Parameter Binding):** **ĐÃ NGHIỆM THU MVP** (`c3657e2`; SCM Eq. 7–10, Parameter Binding, audit fixes P01–P09, 14/14 tests PASS).
 - **Task 13 (KG Query, Traceability & Reporting):** **ĐÃ NGHIỆM THU MVP** (`ccc3988`; SPARQL Query Service, Traceability, Cytoscape.js Graph JSON, Dashboard Contract, JSON/CSV Export, 6/6 tests PASS).
-- **Task 14 (Django Backend, Database & API Integration):** Hoàn thành Django 5.2.20 LTS + SQLite (8 bảng ERD, 7 FK `PROTECT`, bất biến `LegalDocument`/`LegalProvision`/`KnowledgeRevision`/`ParameterConfiguration`), Private Artifact Storage, Server-side Extraction (`CACHE_ONLY` / `LIVE_EXTRACTION` / `IMPORTED_ACTUAL_PILOT` / `MOCK_TEST`), Mandatory Actual Pellet 2.3.1 Reasoning, Structured Analyst Review Confirmation (`review_decisions.json`), Parameter Recommendations & strict validation, Session Auth (`/api/auth/*`), RBAC/CSRF (`8/8` Django integration tests gồm full 16-step Actual Pellet E2E PASS + `91/91` Task 09–13 regression tests PASS); đang dừng tại **Task 14 Final Acceptance**.
-- **Phase 3 (Frontend UI — Bootstrap, Chart.js, Cytoscape.js):** Chưa triển khai.
-- **Phase 3–4 (Kiểm thử tích hợp & hoàn thiện báo cáo):** Chưa hoàn thành.
+- **Task 14 (Django Backend, Database & API Integration):** **ĐÃ NGHIỆM THU MVP** (`53b1d79`; Django 5.2.20 LTS + SQLite 8 bảng ERD / 7 FK, Private Artifact Storage, Server-side ExtractionService + Cache, Mandatory Actual Pellet 2.3.1, Structured Analyst Review, RBAC/CSRF).
+- **Phase 3 — Tasks 15–17 (UI/UX Design, Frontend Web Workspace, Cost Dashboard & KG Explorer):** Hoàn thành toàn bộ 10 màn hình Web Application (Django Templates + CSS Design System + Bootstrap 5 + Chart.js + Cytoscape.js) kết nối trực tiếp Backend APIs, kiểm thử trực quan trên Google Chrome headless (10/10 screenshots, `0` console/JS errors) và `9/9` Django integration tests PASS; đang dừng tại **Task 15–17 Review & Acceptance**.
+- **Phase 4 (Kiểm thử tích hợp toàn hệ thống & hoàn thiện báo cáo):** Chưa bắt đầu.
 
 ---
 
