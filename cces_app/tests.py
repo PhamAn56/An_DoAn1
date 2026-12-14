@@ -852,3 +852,122 @@ class TestTask14DjangoBackend(TestCase):
         cfgs = self.analyst_client.get("/api/parameter-configurations/")
         self.assertEqual(cfgs.status_code, 200)
         self.assertEqual(len(cfgs.json()["parameter_configurations"]), 3)
+
+    # 10. Task 18 P01-P05 Regression: FeeCost contract, provenance, reviewed_corrections & Dashboard no double-count
+    def test_10_task18_p01_p05_integration_contracts(self):
+        call_command("import_cces_dataset", stdout=io.StringIO())
+        call_command("import_pilot_artifacts", stdout=io.StringIO())
+
+        # P01 & P05: Authoritative parameter_units & available_default_parameters on recommendations
+        dp_fee = DefaultParameter.objects.create(
+            default_parameter_id="dp_fee_test",
+            parameter_key="fee_amount",
+            value=Decimal("500000"),
+            unit="VND",
+            source="Circular Fee Schedule",
+        )
+        recs = self.analyst_client.get("/api/knowledge-revisions/pilot_rev_V1_ND135/parameter-recommendations/").json()
+        self.assertEqual(recs["parameter_units"]["fee_amount"], "VND")
+        self.assertEqual(recs["parameter_units"]["frequency_per_year"], "events/year")
+        self.assertTrue(any(d["default_parameter_id"] == "dp_fee_test" for d in recs["available_default_parameters"]))
+
+        # P01 & P05: FeeCost synthetic fixture with fee_amount (DEFAULT_PARAMETER), events/year (WORKBOOK_REFERENCE) & entities
+        doc = LegalDocument.objects.create(
+            document_version_id="FEE_DOC__V1_FEE",
+            document_id="FEE_DOC",
+            version_id="V1_FEE",
+            document_number="FEE-01/2026",
+            title="Synthetic Fee Regulation",
+        )
+        LegalProvision.objects.create(
+            provision_id="FEE_P1",
+            document_version=doc,
+            provision_code="Art 5",
+            provision_text="Enterprise pays official fee.",
+            provision_status="Active",
+        )
+        ar_fee = AnalysisRun.objects.create(
+            analysis_run_id="syn_ar_V1_FEE",
+            document_version=doc,
+            analysis_scope={"version_id": "V1_FEE", "provision_ids": ["FEE_P1"]},
+            processing_status="READY",
+        )
+        store = ArtifactStorage()
+        owl_p, meta_p, diag_p, side_p, uris = _build_synthetic_confirmed_kg(
+            store.revision_dir("rev_fee_1"),
+            version_id="V1_FEE",
+            components_spec=[{"key": "fee", "cost_class": "FeeCost"}],
+            confirmed=False,
+        )
+        kg_rel = store.to_rel_ref(owl_p)
+        kg_sha = sha256_file(owl_p)
+        diag_obj = json.loads(diag_p.read_text(encoding="utf-8"))
+        diag_obj["components"] = [{
+            "component_uri": uris["fee"],
+            "provision_id": "FEE_P1",
+            "inferred_cost_classes": ["FeeCost"],
+            "classification_status": "CLASSIFIED_SINGLE",
+        }]
+        diag_p.write_text(json.dumps(diag_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+        store.write_json_immutable(
+            "revisions/rev_fee_1/manifest.json",
+            {
+                "revision_id": "rev_fee_1",
+                "analysis_run_id": ar_fee.analysis_run_id,
+                "version_id": "V1_FEE",
+                "reasoned_with_pellet": True,
+                "kg_reference": kg_rel,
+                "metadata_reference": store.to_rel_ref(meta_p),
+                "diagnostics_reference": store.to_rel_ref(diag_p),
+                "sidecar_reference": store.to_rel_ref(side_p),
+                "snapshot_hash": kg_sha,
+            },
+        )
+        rev_fee = KnowledgeRevision.objects.create(
+            revision_id="rev_fee_1",
+            analysis_run=ar_fee,
+            kg_reference=kg_rel,
+            snapshot_hash=kg_sha,
+            review_status="DRAFT_PENDING_REVIEW",
+        )
+        cfg_resp = self.analyst_client.post(
+            "/api/parameter-configurations/",
+            data=json.dumps({
+                "revision_id": rev_fee.revision_id,
+                "scenario_name": "FeeCost Provenance Test",
+                "values": [
+                    {"target_uri": uris["fee"], "parameter_key": "fee_amount", "default_parameter_id": dp_fee.default_parameter_id},
+                    {"target_uri": uris["fee"], "parameter_key": "frequency_per_year", "value": "2", "unit": "events/year", "source": "Workbook", "parameter_type": "WORKBOOK_REFERENCE"},
+                    {"target_uri": uris["fee"], "parameter_key": "affected_entities", "value": "10", "unit": "entities", "source": "Analyst", "parameter_type": "USER_SCENARIO"},
+                ],
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(cfg_resp.status_code, 201, cfg_resp.content)
+        cfg_detail = self.analyst_client.get(f"/api/parameter-configurations/{cfg_resp.json()['configuration_id']}/").json()
+        by_key = {v["parameter_key"]: v for v in cfg_detail["values"]}
+        self.assertEqual(by_key["fee_amount"]["parameter_type"], "DEFAULT_PARAMETER")
+        self.assertEqual(Decimal(by_key["fee_amount"]["value"]), Decimal("500000"))
+        self.assertEqual(by_key["frequency_per_year"]["parameter_type"], "WORKBOOK_REFERENCE")
+        self.assertEqual(by_key["frequency_per_year"]["unit"], "events/year")
+        self.assertEqual(by_key["affected_entities"]["parameter_type"], "USER_SCENARIO")
+
+        # P04: Dashboard semantic integrity — distinct legal_version_scopes vs document_version_records, no double-count
+        dash1 = self.analyst_client.get("/api/dashboard-summary/").json()
+        self.assertEqual(dash1["kpis"]["document_version_records"], 5)  # 4 official + 1 synthetic
+        self.assertEqual(dash1["kpis"]["legal_version_scopes"], 4)  # 3 official + 1 synthetic
+        # Running 2 CalculationRuns on the same revision must NOT double-count CostComponents in active scope
+        c1 = execute_calculation_run(
+            config=ParameterConfiguration.objects.get(pk=cfg_resp.json()["configuration_id"]),
+            mode="TECHNICAL_PREVIEW",
+            requested_basis=BASIS_PER_EVENT_PER_ENTITY,
+        )
+        c2 = execute_calculation_run(
+            config=ParameterConfiguration.objects.get(pk=cfg_resp.json()["configuration_id"]),
+            mode="TECHNICAL_PREVIEW",
+            requested_basis=BASIS_PER_EVENT_PER_ENTITY,
+        )
+        self.assertNotEqual(c1.calculation_run_id, c2.calculation_run_id)
+        dash2 = self.analyst_client.get("/api/dashboard-summary/").json()
+        self.assertEqual(dash2["kpis"]["unique_cost_components_active_scope"], 1, {"active": dash2["active_run"], "errors": dash2["artifact_errors"], "dist": dash2["cost_class_distribution"]})
+        self.assertEqual(sum(dash2["cost_class_distribution"].values()), 1)

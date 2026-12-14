@@ -5,6 +5,22 @@
   let calcRuns = [];
   let configs = [];
 
+  function syncProductionModeAvailability() {
+    const cfgSel = document.getElementById("new-calc-config");
+    const modeSel = document.getElementById("new-calc-mode");
+    const prodOpt = modeSel ? modeSel.querySelector('option[value="PRODUCTION"]') : null;
+    if (!cfgSel || !modeSel || !prodOpt) return;
+    const cfg = configs.find((c) => c.configuration_id === cfgSel.value);
+    const isConfirmed = Boolean(cfg && cfg.review_status === "CONFIRMED");
+    prodOpt.disabled = !isConfirmed;
+    prodOpt.textContent = isConfirmed
+      ? "Production (Revision đã CONFIRMED)"
+      : "Production (Bị khóa — Revision chưa CONFIRMED)";
+    if (!isConfirmed && modeSel.value === "PRODUCTION") {
+      modeSel.value = "TECHNICAL_PREVIEW";
+    }
+  }
+
   async function loadInitial(preferCalcId) {
     const urlParams = new URLSearchParams(window.location.search);
     const prefillCfg = urlParams.get("configuration_id") || "";
@@ -27,6 +43,8 @@
         cfgSel.value = prefillCfg;
       }
     }
+    syncProductionModeAvailability();
+    cfgSel.onchange = syncProductionModeAvailability;
 
     const calcSel = document.getElementById("calc-run-selector");
     if (!calcRuns.length) {

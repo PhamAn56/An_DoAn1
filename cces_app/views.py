@@ -42,6 +42,7 @@ from .services import (
     create_analysis_run,
     create_parameter_configuration,
     execute_calculation_run,
+    get_revision_manifest,
     get_revision_obligations,
     get_revision_parameter_recommendations,
     prepare_analysis_run,
@@ -687,26 +688,33 @@ def calculation_run_export(request, calculation_run_id: str):
 
 @require_GET
 def dashboard_summary(request):
-    """Lightweight read-only summary aggregating real DB records for the Dashboard (no hard-coded metrics)."""
+    """P04: Semantically accurate, lineage-consistent Dashboard summary (zero double-counting, fast summary reads)."""
     if err := _require_role(request):
         return err
-    doc_count = LegalDocument.objects.count()
+
+    store = ArtifactStorage()
+    doc_records_count = LegalDocument.objects.count()
+    version_scopes_count = LegalDocument.objects.values("version_id").distinct().count()
     prov_count = LegalProvision.objects.count()
     run_count = AnalysisRun.objects.count()
-    calc_runs = list(
-        CalculationRun.objects.select_related(
-            "configuration__revision__analysis_run__document_version"
-        ).order_by("-created_at")
-    )
+    rev_count = KnowledgeRevision.objects.count()
+
     recent_runs_qs = AnalysisRun.objects.select_related("document_version").order_by("-created_at")[:6]
     recent_runs = []
+    artifact_errors: list[str] = []
+
     for r in recent_runs_qs:
+        # Strict revision -> configuration -> calculation lineage (never mix older revision results)
         latest_rev = r.revisions.order_by("-created_at").first()
         latest_cfg = (
-            ParameterConfiguration.objects.filter(revision__analysis_run=r).order_by("-created_at").first()
+            latest_rev.parameter_configurations.order_by("-created_at").first()
+            if latest_rev is not None
+            else None
         )
         latest_calc = (
-            CalculationRun.objects.filter(configuration__revision__analysis_run=r).order_by("-created_at").first()
+            latest_cfg.calculation_runs.order_by("-created_at").first()
+            if latest_cfg is not None
+            else None
         )
         recent_runs.append({
             "analysis_run_id": r.analysis_run_id,
@@ -719,47 +727,98 @@ def dashboard_summary(request):
             "latest_revision_id": latest_rev.revision_id if latest_rev else None,
             "latest_review_status": latest_rev.review_status if latest_rev else None,
             "has_parameter_config": latest_cfg is not None,
+            "latest_configuration_id": latest_cfg.configuration_id if latest_cfg else None,
             "latest_calculation_run_id": latest_calc.calculation_run_id if latest_calc else None,
             "latest_result_status": latest_calc.result_status if latest_calc else None,
             "created_at": r.created_at.isoformat(),
         })
 
-    # Count quantified estimates from real reports without summing amounts across versions
+    # Active revision classification distribution (unique CostComponents in active scope, ZERO double-counting)
+    active_run = recent_runs[0] if recent_runs else None
+    active_cost_class_dist: dict[str, int] = {}
+    unique_comp_count_active = 0
+    chart_scope: dict[str, Any] = {
+        "revision_id": None,
+        "version_id": None,
+        "counting_semantics": "UNIQUE_COST_COMPONENTS_IN_ACTIVE_REVISION",
+    }
+    if active_run and active_run.get("latest_revision_id"):
+        try:
+            active_rev = KnowledgeRevision.objects.get(pk=active_run["latest_revision_id"])
+            manifest = get_revision_manifest(active_rev, store)
+            diag = json.loads(store.resolve_ref(manifest["diagnostics_reference"]).read_text(encoding="utf-8"))
+            seen_comp_uris: set[str] = set()
+            for c in diag.get("components") or []:
+                uri = c.get("component_uri") or c.get("uri")
+                if not uri or uri in seen_comp_uris:
+                    continue
+                seen_comp_uris.add(uri)
+                classes = c.get("inferred_cost_classes") or ([c["inferred_type"]] if c.get("inferred_type") else [])
+                label = classes[0] if len(classes) == 1 else ("MULTI_LABEL" if len(classes) > 1 else "UNRESOLVED")
+                active_cost_class_dist[label] = active_cost_class_dist.get(label, 0) + 1
+            unique_comp_count_active = len(seen_comp_uris)
+            chart_scope["revision_id"] = active_rev.revision_id
+            chart_scope["version_id"] = active_run["version_id"]
+        except Exception as exc:
+            artifact_errors.append(f"Active revision diagnostics error ({active_run['latest_revision_id']}): {exc}")
+
+    # Count CostEstimate records from the latest CalculationRun per AnalysisRun using fast stored summaries
     quantified_estimates_count = 0
-    cost_class_counts: dict[str, int] = {}
     result_status_counts: dict[str, int] = {}
     latest_calc_summary = None
-    for idx, c in enumerate(calc_runs):
+    seen_analysis_runs: set[str] = set()
+    all_calcs = CalculationRun.objects.select_related(
+        "configuration__revision__analysis_run__document_version"
+    ).order_by("-created_at")
+
+    for c in all_calcs:
         result_status_counts[c.result_status] = result_status_counts.get(c.result_status, 0) + 1
+        ar_id = c.configuration.revision.analysis_run_id
+        if ar_id in seen_analysis_runs:
+            continue
+        seen_analysis_runs.add(ar_id)
         try:
             ref = build_report_input_ref_for_calculation(c)
-            rep = ReportingService().generate_report(ref)
-            ests = rep.get("cost_estimates") or []
+            summary = json.loads(ref.calculation_summary_path.read_text(encoding="utf-8"))
+            ests = summary.get("estimates") or summary.get("cost_estimates") or []
             quantified_estimates_count += len(ests)
-            for k, v in (rep.get("classification_distribution") or {}).items():
-                cost_class_counts[k] = cost_class_counts.get(k, 0) + int(v)
-            if idx == 0:
+            if latest_calc_summary is None and ests:
+                e0 = ests[0]
                 latest_calc_summary = {
                     "calculation_run_id": c.calculation_run_id,
                     "version_id": c.configuration.revision.analysis_run.document_version.version_id,
                     "result_status": c.result_status,
-                    "is_preview_unconfirmed": rep["report_metadata"]["is_preview_unconfirmed"],
+                    "is_preview_unconfirmed": bool(summary.get("is_preview_unconfirmed", summary.get("mode") != "PRODUCTION")),
                     "estimate_count": len(ests),
-                    "first_estimate": ests[0] if ests else None,
+                    "first_estimate": {
+                        "estimate_uri": e0.get("estimate_uri"),
+                        "amount": e0.get("amount"),
+                        "currency": e0.get("currency", "VND"),
+                        "cost_type": e0.get("cost_type"),
+                        "calculation_basis": e0.get("actual_basis") or e0.get("calculation_basis"),
+                        "provision_code": e0.get("provision_id"),
+                        "component_uri": e0.get("component_uri"),
+                    },
                 }
-        except Exception:
-            continue
+        except Exception as exc:
+            artifact_errors.append(f"Calculation summary error ({c.calculation_run_id}): {exc}")
 
     return JsonResponse({
         "kpis": {
-            "document_versions": doc_count,
+            "document_versions": doc_records_count,
+            "document_version_records": doc_records_count,
+            "legal_version_scopes": version_scopes_count,
             "legal_provisions": prov_count,
             "analysis_runs": run_count,
+            "knowledge_revisions": rev_count,
+            "unique_cost_components_active_scope": unique_comp_count_active,
             "quantified_estimates": quantified_estimates_count,
         },
-        "active_run": recent_runs[0] if recent_runs else None,
+        "active_run": active_run,
         "recent_runs": recent_runs[:5],
-        "cost_class_distribution": cost_class_counts,
+        "chart_scope": chart_scope,
+        "cost_class_distribution": active_cost_class_dist,
         "result_status_distribution": result_status_counts,
         "latest_calculation": latest_calc_summary,
+        "artifact_errors": artifact_errors,
     })

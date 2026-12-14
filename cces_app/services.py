@@ -589,7 +589,8 @@ def get_revision_parameter_recommendations(
                         "value": str(spec.value),
                         "unit": spec.unit,
                         "source": spec.parameter_source,
-                        "parameter_type": spec.parameter_type,
+                        "source_type": "WORKBOOK_REFERENCE",
+                        "parameter_type": "WORKBOOK_REFERENCE",
                     })
 
         warnings = list(c.get("review_flags") or [])
@@ -618,10 +619,14 @@ def get_revision_parameter_recommendations(
         }
         for d in DefaultParameter.objects.all().order_by("parameter_key", "default_parameter_id")
     ]
+    from src.cost_engine.parameters import PARAMETER_UNITS, VALID_SOURCE_TYPES
+
     return {
         "revision_id": rev.revision_id,
         "version_id": manifest["version_id"],
         "review_status": rev.review_status,
+        "parameter_units": dict(PARAMETER_UNITS),
+        "valid_source_types": sorted(VALID_SOURCE_TYPES),
         "components": recommendations,
         "available_default_parameters": defaults,
     }

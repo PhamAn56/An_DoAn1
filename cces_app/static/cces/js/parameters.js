@@ -1,21 +1,44 @@
-/** Screen 06 — Cost Parameter Configuration (UC04 — Zero SCM Math in JS) */
+/** Screen 06 — Cost Parameter Configuration (P01 & P05 Authoritative Contract & Provenance) */
 (function () {
   "use strict";
 
-  const PARAM_META = {
-    hourly_wage: { label: "Tiền lương giờ (w)", unit: "VND/hour" },
-    preparation_time_hours: { label: "Thời gian chuẩn bị (t_prep)", unit: "hours" },
-    travel_time_hours: { label: "Thời gian di chuyển (t_travel)", unit: "hours" },
-    service_cost: { label: "Chi phí dịch vụ ngoài (C_service)", unit: "VND" },
-    investment_amount: { label: "Chi phí đầu tư (C_investment)", unit: "VND" },
-    official_fee: { label: "Phí / Lệ phí chính thức (C_fee)", unit: "VND" },
-    frequency_per_year: { label: "Tần suất / năm (f)", unit: "times/year" },
-    affected_entities: { label: "Số đối tượng chịu tác động (N)", unit: "entities" },
+  const PARAM_LABELS = {
+    hourly_wage: "Tiền lương giờ (w)",
+    preparation_time_hours: "Thời gian chuẩn bị (t_prep)",
+    travel_time_hours: "Thời gian di chuyển (t_travel)",
+    service_cost: "Chi phí dịch vụ ngoài (C_service)",
+    investment_amount: "Chi phí đầu tư (C_investment)",
+    fee_amount: "Phí / Lệ phí chính thức (C_fee)",
+    frequency_per_year: "Tần suất / năm (f)",
+    affected_entities: "Số đối tượng chịu tác động (N)",
   };
 
   let allRevisions = [];
   let activeRevId = "";
   let recData = null;
+  let authoritativeUnits = {
+    frequency_per_year: "events/year",
+    affected_entities: "entities",
+    hourly_wage: "VND/hour",
+    preparation_time_hours: "hours",
+    travel_time_hours: "hours",
+    service_cost: "VND",
+    fee_amount: "VND",
+    investment_amount: "VND",
+  };
+
+  function provenanceBadge(srcType) {
+    if (srcType === "WORKBOOK_REFERENCE") {
+      return '<span class="cces-badge cces-badge-info" style="font-size:11px;">WORKBOOK_REFERENCE</span>';
+    }
+    if (srcType === "DEFAULT_PARAMETER") {
+      return '<span class="cces-badge cces-badge-success" style="font-size:11px;">DEFAULT_PARAMETER</span>';
+    }
+    if (srcType === "USER_SCENARIO") {
+      return '<span class="cces-badge cces-badge-warning" style="font-size:11px;">USER_SCENARIO</span>';
+    }
+    return '<span class="cces-badge cces-badge-neutral" style="font-size:11px;">Chưa xác định</span>';
+  }
 
   async function loadRevisions(preferRevId) {
     const runsRes = await CCES.api("/api/analysis-runs/");
@@ -55,9 +78,12 @@
         CCES.api(`/api/parameter-configurations/?revision_id=${encodeURIComponent(revId)}`),
       ]);
       recData = recs;
+      if (recs.parameter_units && typeof recs.parameter_units === "object") {
+        authoritativeUnits = Object.assign({}, authoritativeUnits, recs.parameter_units);
+      }
       renderComponents(recs);
       renderSavedConfigs(cfgsRes.parameter_configurations || []);
-      renderDefaultParams(recs.default_parameters || []);
+      renderDefaultParams(recs.available_default_parameters || []);
       document.getElementById("btn-save-config").disabled = !(recs.components && recs.components.length);
     } catch (err) {
       alertBox.className = "alert alert-danger mb-3";
@@ -68,6 +94,7 @@
   function renderComponents(recs) {
     const host = document.getElementById("components-param-container");
     const comps = recs.components || [];
+    const defaults = recs.available_default_parameters || [];
     if (!comps.length) {
       host.innerHTML = `<div class="cces-empty-state"><i class="bi bi-question-circle"></i><div>Phiên bản tri thức này chưa có CostComponent nào để cấu hình tham số.</div></div>`;
       return;
@@ -103,32 +130,43 @@
                 <thead>
                   <tr>
                     <th>Tham số</th>
-                    <th>Giá trị (để trống = Chưa xác định)</th>
+                    <th>Giá trị (trống = Chưa xác định)</th>
                     <th>Đơn vị</th>
+                    <th>Default / Nguồn gốc</th>
                     <th>Nguồn căn cứ</th>
                     <th>Tham chiếu Workbook</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${allKeys.map((key) => {
-                    const meta = PARAM_META[key] || { label: key, unit: "" };
+                    const label = PARAM_LABELS[key] || key;
+                    const unit = authoritativeUnits[key] || "";
                     const wb = wbMap[key];
                     const isReq = (c.required_unit_parameters || []).includes(key);
+                    const matchingDefaults = defaults.filter((d) => d.parameter_key === key);
                     return `
-                      <tr data-param-row="${CCES.escapeHtml(key)}">
+                      <tr data-param-row="${CCES.escapeHtml(key)}" data-source-type="" data-default-id="">
                         <td>
-                          <div class="fw-semibold" style="font-size:13px;">${CCES.escapeHtml(meta.label)}</div>
-                          <div class="cces-mono text-muted" style="font-size:11px;">${CCES.escapeHtml(key)} ${isReq ? '<span class="text-danger">*</span>' : '(tùy chọn)'}</div>
+                          <div class="fw-semibold" style="font-size:13px;">${CCES.escapeHtml(label)}</div>
+                          <div class="cces-mono text-muted" style="font-size:11px;">${CCES.escapeHtml(key)} ${isReq ? '<span class="text-danger">*</span>' : "(tùy chọn)"}</div>
                         </td>
-                        <td style="width:180px;">
+                        <td style="width:155px;">
                           <input type="text" class="form-control form-control-sm param-val-input tabular-nums"
                                  data-key="${CCES.escapeHtml(key)}" placeholder="Chưa xác định">
                         </td>
-                        <td style="width:110px;">
-                          <input type="text" class="form-control form-control-sm param-unit-input"
-                                 value="${CCES.escapeHtml(wb ? wb.unit : meta.unit)}">
+                        <td style="width:105px;">
+                          <input type="text" class="form-control form-control-sm param-unit-input cces-mono"
+                                 value="${CCES.escapeHtml(wb ? wb.unit : unit)}" readonly title="Đơn vị chuẩn từ Backend PARAMETER_UNITS">
                         </td>
-                        <td style="width:180px;">
+                        <td style="width:165px;">
+                          ${matchingDefaults.length ? `
+                            <select class="form-select form-select-sm mb-1 param-default-select" aria-label="Chọn tham số mặc định cho ${CCES.escapeHtml(key)}">
+                              <option value="">-- Nhập / Workbook --</option>
+                              ${matchingDefaults.map((d) => `<option value="${CCES.escapeHtml(d.default_parameter_id)}">${CCES.escapeHtml(d.default_parameter_id)} (${CCES.formatDecimalVN(d.value)})</option>`).join("")}
+                            </select>` : ""}
+                          <div class="param-prov-badge">${provenanceBadge("")}</div>
+                        </td>
+                        <td style="width:170px;">
                           <input type="text" class="form-control form-control-sm param-src-input"
                                  value="" placeholder="Nguồn tham số...">
                         </td>
@@ -143,6 +181,50 @@
         </div>`;
     }).join("");
 
+    // Bind DefaultParameter selector (authoritative DB copy)
+    host.querySelectorAll(".param-default-select").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const row = sel.closest("[data-param-row]");
+        const valInp = row.querySelector(".param-val-input");
+        const unitInp = row.querySelector(".param-unit-input");
+        const srcInp = row.querySelector(".param-src-input");
+        const badgeHost = row.querySelector(".param-prov-badge");
+        const dpId = sel.value;
+
+        if (!dpId) {
+          row.setAttribute("data-default-id", "");
+          row.setAttribute("data-source-type", valInp.value.trim() ? "USER_SCENARIO" : "");
+          valInp.readOnly = false;
+          srcInp.readOnly = false;
+          badgeHost.innerHTML = provenanceBadge(valInp.value.trim() ? "USER_SCENARIO" : "");
+          return;
+        }
+        const dp = defaults.find((d) => d.default_parameter_id === dpId);
+        if (!dp) return;
+        row.setAttribute("data-default-id", dp.default_parameter_id);
+        row.setAttribute("data-source-type", "DEFAULT_PARAMETER");
+        valInp.value = dp.value;
+        unitInp.value = dp.unit;
+        srcInp.value = dp.source;
+        valInp.readOnly = true;
+        srcInp.readOnly = true;
+        badgeHost.innerHTML = provenanceBadge("DEFAULT_PARAMETER");
+      });
+    });
+
+    // Bind manual edits -> switch provenance to USER_SCENARIO transparently
+    host.querySelectorAll(".param-val-input, .param-src-input").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const row = inp.closest("[data-param-row]");
+        if (row.getAttribute("data-default-id")) return;
+        const valRaw = row.querySelector(".param-val-input").value.trim();
+        const st = valRaw !== "" ? "USER_SCENARIO" : "";
+        row.setAttribute("data-source-type", st);
+        row.querySelector(".param-prov-badge").innerHTML = provenanceBadge(st);
+      });
+    });
+
+    // Bind Workbook Reference apply -> preserve exact WORKBOOK_REFERENCE provenance
     host.querySelectorAll(".btn-apply-wb").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.getAttribute("data-comp-idx"));
@@ -151,11 +233,20 @@
         (comp.workbook_reference_values || []).forEach((w) => {
           const row = card.querySelector(`[data-param-row="${w.parameter_key}"]`);
           if (!row) return;
-          row.querySelector(".param-val-input").value = w.value;
-          row.querySelector(".param-unit-input").value = w.unit || "";
-          row.querySelector(".param-src-input").value = w.source || "Workbook Cost_Parameters";
+          const dpSel = row.querySelector(".param-default-select");
+          if (dpSel) dpSel.value = "";
+          row.setAttribute("data-default-id", "");
+          row.setAttribute("data-source-type", "WORKBOOK_REFERENCE");
+          const valInp = row.querySelector(".param-val-input");
+          const srcInp = row.querySelector(".param-src-input");
+          valInp.readOnly = false;
+          srcInp.readOnly = false;
+          valInp.value = w.value;
+          row.querySelector(".param-unit-input").value = w.unit || authoritativeUnits[w.parameter_key] || "";
+          srcInp.value = w.source || "Workbook Cost_Parameters";
+          row.querySelector(".param-prov-badge").innerHTML = provenanceBadge("WORKBOOK_REFERENCE");
         });
-        CCES.showToast(`Đã điền tham chiếu workbook cho ${CCES.localName(comp.component_uri)}.`, "info");
+        CCES.showToast(`Đã áp dụng tham chiếu WORKBOOK_REFERENCE cho ${CCES.localName(comp.component_uri)}.`, "info");
       });
     });
   }
@@ -190,8 +281,8 @@
     host.innerHTML = defaults.map((d) => `
       <div class="py-2 border-bottom d-flex justify-content-between gap-2">
         <div>
-          <div class="fw-semibold">${CCES.escapeHtml(d.parameter_key)}</div>
-          <div class="text-muted" style="font-size:11.5px;">${CCES.escapeHtml(d.source)}</div>
+          <div class="fw-semibold cces-mono" style="font-size:12px;">${CCES.escapeHtml(d.parameter_key)}</div>
+          <div class="text-muted" style="font-size:11.5px;">${CCES.escapeHtml(d.default_parameter_id)} · ${CCES.escapeHtml(d.source)}</div>
         </div>
         <div class="text-end tabular-nums fw-semibold">${CCES.formatDecimalVN(d.value)} ${CCES.escapeHtml(d.unit)}</div>
       </div>`).join("");
@@ -202,20 +293,31 @@
     const scenarioName = (document.getElementById("scenario-name").value || "").trim() || "Kịch bản tham số";
     const cards = document.querySelectorAll("#components-param-container [data-comp-uri]");
     const values = [];
+
     cards.forEach((card) => {
       const targetUri = card.getAttribute("data-comp-uri");
       card.querySelectorAll("[data-param-row]").forEach((row) => {
         const key = row.getAttribute("data-param-row");
+        const dpId = row.getAttribute("data-default-id") || "";
+        const srcType = row.getAttribute("data-source-type") || "";
         const valRaw = row.querySelector(".param-val-input").value.trim();
-        const unit = row.querySelector(".param-unit-input").value.trim();
-        const src = row.querySelector(".param-src-input").value.trim() || (valRaw ? "Analyst input" : "Unknown");
-        if (valRaw !== "") {
+        const unit = row.querySelector(".param-unit-input").value.trim() || authoritativeUnits[key] || "";
+        const src = row.querySelector(".param-src-input").value.trim();
+
+        if (dpId) {
+          values.push({
+            target_uri: targetUri,
+            parameter_key: key,
+            default_parameter_id: dpId,
+          });
+        } else if (valRaw !== "") {
           values.push({
             target_uri: targetUri,
             parameter_key: key,
             value: valRaw,
             unit,
-            source: src,
+            source: src || (srcType === "WORKBOOK_REFERENCE" ? "Workbook Cost_Parameters" : "User scenario assumption"),
+            parameter_type: srcType === "WORKBOOK_REFERENCE" ? "WORKBOOK_REFERENCE" : "USER_SCENARIO",
           });
         }
       });

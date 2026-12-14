@@ -210,10 +210,25 @@
   async function loadDashboard() {
     try {
       const data = await CCES.api("/api/dashboard-summary/");
-      document.getElementById("kpi-docs").textContent = CCES.formatDecimalVN(data.kpis.document_versions);
-      document.getElementById("kpi-provs").textContent = CCES.formatDecimalVN(data.kpis.legal_provisions);
-      document.getElementById("kpi-runs").textContent = CCES.formatDecimalVN(data.kpis.analysis_runs);
-      document.getElementById("kpi-ests").textContent = CCES.formatDecimalVN(data.kpis.quantified_estimates);
+      const kpis = data.kpis || {};
+      document.getElementById("kpi-docs").innerHTML = `${CCES.formatDecimalVN(kpis.legal_version_scopes)} <span style="font-size:12px;font-weight:500;color:var(--cces-text-secondary);">(${CCES.formatDecimalVN(kpis.document_version_records)} bản ghi)</span>`;
+      document.getElementById("kpi-provs").textContent = CCES.formatDecimalVN(kpis.legal_provisions);
+      document.getElementById("kpi-runs").textContent = CCES.formatDecimalVN(kpis.analysis_runs);
+      document.getElementById("kpi-ests").textContent = CCES.formatDecimalVN(kpis.quantified_estimates);
+
+      if (data.chart_scope && data.chart_scope.version_id) {
+        const sub = document.querySelector("#chart-wrap")?.closest("section")?.querySelector(".text-muted");
+        if (sub) {
+          sub.textContent = `Phạm vi ${data.chart_scope.version_id} (${kpis.unique_cost_components_active_scope || 0} component duy nhất)`;
+        }
+      }
+
+      if (data.artifact_errors && data.artifact_errors.length) {
+        const box = document.getElementById("dashboard-error");
+        box.className = "alert alert-warning mb-4";
+        box.textContent = "Cảnh báo toàn vẹn artifact: " + data.artifact_errors.join(" | ");
+      }
+
       renderActiveRun(data.active_run);
       renderRecentRuns(data.recent_runs);
       renderChart(data.cost_class_distribution);
