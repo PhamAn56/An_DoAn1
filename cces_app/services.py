@@ -506,6 +506,25 @@ def confirm_knowledge_revision(
                 "explicit_no_cost_verified requires explicit CONFIRMED_NO_COST decision on all active provisions."
             )
 
+    # Task 19 Section 6: Review Semantic Safety checks
+    comp_pids = {c.get("provision_id") for c in (diag.get("components") or []) if c.get("provision_id")}
+    contradicting_no_cost = sorted(
+        pid for pid, d in by_pid.items()
+        if d["decision"] == "CONFIRMED_NO_COST" and pid in comp_pids
+    )
+    if contradicting_no_cost:
+        raise ValidationError(
+            f"CONFIRMED_NO_COST contradicts existing CostComponent(s) for provision(s): {contradicting_no_cost}"
+        )
+    excluded_without_reason = sorted(
+        pid for pid, d in by_pid.items()
+        if d["decision"] == "EXCLUDED_OUT_OF_SCOPE" and not (d.get("notes") or "").strip()
+    )
+    if excluded_without_reason:
+        raise ValidationError(
+            f"EXCLUDED_OUT_OF_SCOPE requires explicit rationale notes for provision(s): {excluded_without_reason}"
+        )
+
     # Save immutable review_decisions.json artifact
     review_rel, review_sha = store.write_json_immutable(
         f"revisions/{rev.revision_id}/review_decisions.json",

@@ -27,7 +27,9 @@ def _base_ctx(request, active_nav: str, page_title: str, breadcrumb: list[tuple[
 def login_page(request):
     if request.user.is_authenticated:
         return redirect("cces-dashboard")
-    return render(request, "cces/auth/login.html", {"next_url": request.GET.get("next", "/")})
+    raw_next = (request.GET.get("next") or "/").strip()
+    safe_next = raw_next if (raw_next.startswith("/") and not raw_next.startswith("//") and "\\" not in raw_next) else "/"
+    return render(request, "cces/auth/login.html", {"next_url": safe_next})
 
 
 @login_required

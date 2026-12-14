@@ -64,8 +64,9 @@ CCES kế thừa phương pháp nền tảng của **VieCCE**, tích hợp chu�
 - **Task 13 (KG Query, Traceability & Reporting):** **ĐÃ NGHIỆM THU MVP** (`ccc3988`; SPARQL Query Service, Traceability, Cytoscape.js Graph JSON, Dashboard Contract, JSON/CSV Export, 6/6 tests PASS).
 - **Task 14 (Django Backend, Database & API Integration):** **ĐÃ NGHIỆM THU MVP** (`53b1d79`; Django 5.2.20 LTS + SQLite 8 bảng ERD / 7 FK, Private Artifact Storage, Server-side ExtractionService + Cache, Mandatory Actual Pellet 2.3.1, Structured Analyst Review, RBAC/CSRF).
 - **Phase 3 — Tasks 15–17 (UI/UX Design, Frontend Web Workspace, Cost Dashboard & KG Explorer):** **ĐÃ NGHIỆM THU MVP** (`ba11c64`; 10 màn hình Django Templates + CSS Design System + Bootstrap 5 + Chart.js + Cytoscape.js).
-- **Task 18 (System Integration & Final Web Workflow):** Hoàn thành tích hợp toàn quy trình Web End-to-End và các bản sửa lỗi P01–P05 (đồng bộ hợp đồng tham số `fee_amount`/`events/year`/`available_default_parameters`, bảo toàn provenance `WORKBOOK_REFERENCE`/`DEFAULT_PARAMETER`/`USER_SCENARIO`, chỉnh sửa có cấu trúc đầy đủ trên Knowledge Review theo Controlled Vocabulary, vá XSS `innerHTML`, chuẩn hóa ngữ nghĩa Dashboard không đếm trùng `CostComponent`, khóa tùy chọn `PRODUCTION` trên UI khi revision chưa `CONFIRMED`, bổ sung `tests/e2e_browser_workflow.py`). Kết quả: `10/10` Django integration tests PASS + `91/91` Task 09–13 regression tests PASS (`101/101` tổng cộng) + kiểm thử Chrome CDP E2E trên 4 kích thước màn hình (`1920×1080`, `1440×900`, `1366×768`, `768×1024`) PASS (`0` lỗi console/JS); đang dừng tại **Task 18 Review & Acceptance**.
-- **Phase 4 — Tasks 19–21 (System Testing toàn diện theo Use Case & hoàn thiện báo cáo):** Chưa bắt đầu.
+- **Task 18 (System Integration & Final Web Workflow):** **ĐÃ NGHIỆM THU MVP** (`9d76f13`; P01–P05 parameter contract/provenance, structured Knowledge Review, XSS fixes, Dashboard semantic integrity).
+- **Task 19 (System Testing & Demo Readiness):** Hoàn thành ma trận nghiệm thu **UC01–UC09** (`10/10` PASS), kiểm thử **24-step Full Browser E2E** trong môi trường cô lập (Actual Pellet 2.3.1 + xác minh DB & artifacts), kiểm thử bảo mật/khôi phục (`CONFIRMED_NO_COST` contradiction, `NEEDS_MORE_INFO`, `EXCLUDED` rationale, open redirect, OWL tampering `409`, `DatasetLoader` failure recovery), và đóng gói **Local Vendor Assets** (Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Chart.js 4.4.4, Cytoscape.js 3.30.2) giúp trình diễn **100% Offline Demo** khi không có Internet (`102/102` automated test methods PASS + `24/24` Offline Browser E2E PASS); đang dừng tại **Task 19 Review & Acceptance**.
+- **Task 20–21 (Experimental Evaluation & Final Thesis Report):** Chưa bắt đầu.
 
 ---
 
@@ -116,19 +117,18 @@ CCES/
 
 ## 7. Cài đặt và kiểm thử (Đã kiểm chứng)
 
-Cài đặt phụ thuộc tối thiểu của CCES MVP trong môi trường ảo Python 3.12 (`pip install -r requirements-cces.txt`; cần OpenJDK 11 trên `PATH` khi chạy Pellet Reasoner ở Task 08 & Task 11):
+Cài đặt phụ thuộc tối thiểu của CCES MVP trong môi trường ảo Python 3.12 (`pip install -r requirements-cces.txt`). Cần OpenJDK 11 (`java` trên `PATH`) để chạy Pellet Reasoner (`Task 08`, `Task 11`, `prepare`/`review` trên Web). Toàn bộ thư viện Frontend (Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Chart.js 4.4.4, Cytoscape.js 3.30.2) đã được lưu cục bộ tại `cces_app/static/cces/vendor/` (kèm `LICENSES.txt`), cho phép mở lại báo cáo pilot và KG Explorer **hoàn toàn offline** (riêng chế độ `LIVE_EXTRACTION` vẫn cần kết nối Internet và `GEMINI_API_KEY` trong `.env`).
 
 ```bash
-python tests/test_task09_extraction.py
-python tests/test_task10_kg_construction.py
-python tests/test_task11_reasoning.py
-python tests/test_task12_cost_engine.py
-python tests/test_task13_reporting.py
 python manage.py check
+python manage.py makemigrations --check --dry-run
 python manage.py migrate
-python manage.py import_cces_dataset
-python manage.py import_pilot_artifacts
+python manage.py import_cces_dataset         # Yêu cầu workbook cục bộ tại data/input/Legal_Compliance_Dataset_v2.xlsx
+python manage.py import_pilot_artifacts      # Yêu cầu các snapshot pilot cục bộ tại tmp/
+python manage.py createsuperuser             # Tạo tài khoản Quản trị / Chuyên viên
 python manage.py test cces_app --verbosity=2
+python -m unittest tests/test_task09_extraction.py tests/test_task10_kg_construction.py tests/test_task11_reasoning.py tests/test_task12_cost_engine.py tests/test_task13_reporting.py
+python tests/e2e_full_browser_creation.py    # 24-step Full Browser E2E cô lập + Offline Demo check
 python manage.py runserver 127.0.0.1:8000
 ```
 
