@@ -98,6 +98,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CCES_ARTIFACT_ROOT = Path(
     os.getenv("CCES_ARTIFACT_ROOT", str(BASE_DIR / "private_artifacts"))
 ).resolve()
+CCES_EXTRACTION_CACHE_DIR = Path(
+    os.getenv("CCES_EXTRACTION_CACHE_DIR", str(CCES_ARTIFACT_ROOT / "extraction_cache"))
+).resolve()
 CCES_WORKBOOK_PATH = Path(
     os.getenv("CCES_WORKBOOK_PATH", str(BASE_DIR / "data" / "input" / "Legal_Compliance_Dataset_v2.xlsx"))
 ).resolve()

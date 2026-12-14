@@ -12,9 +12,11 @@ from decimal import Decimal
 import json
 from typing import Any
 
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse, JsonResponse
+from django.middleware.csrf import get_token
 from django.views.decorators.http import require_GET, require_http_methods
 
 from src.cost_engine import (
@@ -40,6 +42,7 @@ from .services import (
     create_parameter_configuration,
     execute_calculation_run,
     get_revision_obligations,
+    get_revision_parameter_recommendations,
     prepare_analysis_run,
     review_knowledge_revision,
 )
@@ -78,6 +81,47 @@ def _parse_json_body(request) -> tuple[dict[str, Any] | None, JsonResponse | Non
         return data, None
     except json.JSONDecodeError:
         return None, JsonResponse({"error_code": "BAD_REQUEST", "message": "Invalid JSON body."}, status=400)
+
+
+# --- Session Authentication (P09 Frontend Readiness) ---
+
+@require_http_methods(["POST"])
+def auth_login(request):
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    user = authenticate(
+        request,
+        username=str(data.get("username", "")),
+        password=str(data.get("password", "")),
+    )
+    if user is None:
+        return JsonResponse({"error_code": "INVALID_CREDENTIALS", "message": "Invalid username or password."}, status=401)
+    login(request, user)
+    return JsonResponse({
+        "username": user.username,
+        "roles": sorted(user.groups.values_list("name", flat=True)),
+        "is_admin": _is_admin(user),
+        "csrf_token": get_token(request),
+    })
+
+
+@require_http_methods(["POST"])
+def auth_logout(request):
+    logout(request)
+    return JsonResponse({"status": "logged_out"})
+
+
+@require_GET
+def auth_me(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error_code": "UNAUTHORIZED", "message": "Authentication required."}, status=401)
+    return JsonResponse({
+        "username": request.user.username,
+        "roles": sorted(request.user.groups.values_list("name", flat=True)),
+        "is_admin": _is_admin(request.user),
+        "csrf_token": get_token(request),
+    })
 
 
 # --- Legal Documents ---
@@ -149,7 +193,7 @@ def analysis_runs_collection(request):
         run = create_analysis_run(
             document_version_id=data.get("document_version_id", ""),
             provision_ids=data.get("provision_ids") or [],
-            source_mode=data.get("source_mode", "LIVE_OR_MOCK"),
+            source_mode=data.get("source_mode", "CACHE_ONLY"),
         )
         return JsonResponse(
             {
@@ -198,12 +242,19 @@ def analysis_run_prepare(request, analysis_run_id: str):
     data, err = _parse_json_body(request)
     if err:
         return err
+    extraction_mode = str(data.get("extraction_mode", "CACHE_ONLY"))
+    if extraction_mode not in ("CACHE_ONLY", "LIVE_EXTRACTION"):
+        return JsonResponse(
+            {"error_code": "BAD_REQUEST", "message": "extraction_mode must be CACHE_ONLY or LIVE_EXTRACTION."},
+            status=400,
+        )
     try:
         run = AnalysisRun.objects.get(pk=analysis_run_id)
+        # P02: HTTP endpoint ALWAYS enforces Actual Pellet reasoning (never bypassable by client)
         rev = prepare_analysis_run(
             run,
-            extracted_records=data.get("extracted_records"),
-            run_pellet=bool(data.get("run_pellet", False)),
+            extraction_mode=extraction_mode,
+            run_pellet=True,
         )
         return JsonResponse({
             "analysis_run_id": run.analysis_run_id,
@@ -283,10 +334,13 @@ def knowledge_revision_review(request, revision_id: str):
         updated = data.get("updated_records")
         if not isinstance(updated, list) or not updated:
             return JsonResponse({"error_code": "BAD_REQUEST", "message": "updated_records list required."}, status=400)
+        # P02: HTTP review endpoint ALWAYS refreshes Actual Pellet reasoning
         new_rev = review_knowledge_revision(
             rev,
             updated_records=updated,
-            run_pellet=bool(data.get("run_pellet", False)),
+            reviewer_username=request.user.username,
+            review_notes=str(data.get("review_notes", "")),
+            run_pellet=True,
         )
         return JsonResponse(
             {
@@ -314,6 +368,8 @@ def knowledge_revision_confirm(request, revision_id: str):
         rev = KnowledgeRevision.objects.get(pk=revision_id)
         confirmed = confirm_knowledge_revision(
             rev,
+            reviewer_username=request.user.username,
+            review_decisions=data.get("review_decisions") or [],
             scope_complete=bool(data.get("scope_complete", False)),
             explicit_no_cost_verified=bool(data.get("explicit_no_cost_verified", False)),
             review_notes=str(data.get("review_notes", "")),
@@ -327,6 +383,19 @@ def knowledge_revision_confirm(request, revision_id: str):
         return JsonResponse({"error_code": "NOT_FOUND", "message": "KnowledgeRevision not found."}, status=404)
     except (ValidationError, ArtifactSecurityError) as exc:
         return JsonResponse({"error_code": "CONFIRMATION_ERROR", "message": str(exc)}, status=400)
+
+
+@require_GET
+def knowledge_revision_parameter_recommendations(request, revision_id: str):
+    if err := _require_role(request):
+        return err
+    try:
+        rev = KnowledgeRevision.objects.get(pk=revision_id)
+        return JsonResponse(get_revision_parameter_recommendations(rev))
+    except KnowledgeRevision.DoesNotExist:
+        return JsonResponse({"error_code": "NOT_FOUND", "message": "KnowledgeRevision not found."}, status=404)
+    except (ArtifactSecurityError, ValidationError, FileNotFoundError) as exc:
+        return JsonResponse({"error_code": "RECOMMENDATION_ERROR", "message": str(exc)}, status=400)
 
 
 # --- Default Parameters & Parameter Configurations (UC04, UC09) ---

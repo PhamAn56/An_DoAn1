@@ -63,6 +63,24 @@ class LegalDocument(models.Model):
             )
         ]
 
+    def clean(self) -> None:
+        if self.pk and LegalDocument.objects.filter(pk=self.pk).exists():
+            old = LegalDocument.objects.get(pk=self.pk)
+            if AnalysisRun.objects.filter(document_version_id=self.pk).exists():
+                if (
+                    old.document_id != self.document_id
+                    or old.version_id != self.version_id
+                    or old.document_number != self.document_number
+                    or old.title != self.title
+                ):
+                    raise ValidationError(
+                        "Cannot mutate LegalDocument already referenced by an AnalysisRun."
+                    )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
     def __str__(self) -> str:
         return f"{self.document_version_id} ({self.document_number})"
 
@@ -83,6 +101,23 @@ class LegalProvision(models.Model):
 
     class Meta:
         db_table = "legal_provision"
+
+    def clean(self) -> None:
+        if self.pk and LegalProvision.objects.filter(pk=self.pk).exists():
+            old = LegalProvision.objects.get(pk=self.pk)
+            if AnalysisRun.objects.filter(document_version_id=old.document_version_id).exists():
+                if (
+                    old.document_version_id != self.document_version_id
+                    or old.provision_code != self.provision_code
+                    or old.provision_text != self.provision_text
+                ):
+                    raise ValidationError(
+                        "Cannot mutate LegalProvision already referenced by an AnalysisRun."
+                    )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         return f"{self.provision_id} [{self.provision_status}]"
@@ -143,7 +178,8 @@ class KnowledgeRevision(models.Model):
             old = KnowledgeRevision.objects.get(pk=self.pk)
             if old.review_status == "CONFIRMED":
                 if (
-                    old.kg_reference != self.kg_reference
+                    old.analysis_run_id != self.analysis_run_id
+                    or old.kg_reference != self.kg_reference
                     or old.snapshot_hash != self.snapshot_hash
                     or old.schema_version != self.schema_version
                     or old.review_status != self.review_status

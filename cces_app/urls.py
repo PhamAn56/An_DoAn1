@@ -6,6 +6,10 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # Session authentication (P09)
+    path("auth/login/", views.auth_login, name="api-auth-login"),
+    path("auth/logout/", views.auth_logout, name="api-auth-logout"),
+    path("auth/me/", views.auth_me, name="api-auth-me"),
     # Legal documents
     path("documents/", views.documents_list, name="api-documents-list"),
     path("documents/<str:document_version_id>/provisions/", views.document_provisions, name="api-document-provisions"),
@@ -19,6 +23,7 @@ urlpatterns = [
     path("knowledge-revisions/<str:revision_id>/obligations/", views.knowledge_revision_obligations, name="api-revision-obligations"),
     path("knowledge-revisions/<str:revision_id>/review/", views.knowledge_revision_review, name="api-revision-review"),
     path("knowledge-revisions/<str:revision_id>/confirm/", views.knowledge_revision_confirm, name="api-revision-confirm"),
+    path("knowledge-revisions/<str:revision_id>/parameter-recommendations/", views.knowledge_revision_parameter_recommendations, name="api-revision-param-recommendations"),
     # Parameters
     path("default-parameters/", views.default_parameters_collection, name="api-default-parameters"),
     path("parameter-configurations/", views.parameter_configurations_create, name="api-param-configs-create"),

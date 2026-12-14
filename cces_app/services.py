@@ -1,7 +1,22 @@
-"""CCES Backend Service Adapters (Orchestrating Task 09–13 Modules for UC01–UC09)."""
+"""CCES Backend Service Adapters (P01–P07 Hardened Workflow for UC01–UC09).
+
+Implements:
+- P01: Server-side ExtractionService + create_extraction_client() + ExtractionCache
+       with explicit modes (CACHE_ONLY, LIVE_EXTRACTION, IMPORTED_ACTUAL_PILOT, MOCK_TEST).
+- P02: Mandatory Actual Pellet reasoning (run_pellet=True default); unreasoned artifacts
+       cannot be marked READY or CONFIRMED.
+- P03: Structured Analyst Review Confirmation contract with immutable review_decisions.json.
+- P04: Strict scope/provenance validation (analysis_run_id, version_id, selected provisions,
+       source_text_hash, and separate reviewed_corrections.json provenance).
+- P06: Target URI membership check against revision KG, strict non-truncating integer
+       validation for affected_entities, authoritative DefaultParameter copy, and
+       get_revision_parameter_recommendations().
+- P07: Atomic AnalysisRun status claim and safe error handling.
+"""
 from __future__ import annotations
 
-from decimal import Decimal
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 import json
 from pathlib import Path
 from typing import Any, Optional
@@ -10,20 +25,28 @@ import uuid
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from rdflib import Graph, Namespace, RDF
 
 from src.cost_engine import (
     BASIS_ANNUAL_POPULATION,
     CalculationRequest,
     CostEngineService,
     MODE_PRODUCTION,
-    MODE_TECHNICAL_PREVIEW,
     ParameterConfiguration as EngineParamConfig,
     ParameterValidationError,
     ParameterValueSpec,
     ReviewGateError,
+    WorkbookParameterLoader,
     validate_parameter_configuration,
 )
-from src.extraction import DatasetLoader, ExtractionService, OFFICIAL_DATASET_SHA256
+from src.extraction import (
+    DatasetLoader,
+    ExtractionCache,
+    ExtractionService,
+    LLMClientError,
+    OFFICIAL_DATASET_SHA256,
+    create_extraction_client,
+)
 from src.knowledge_graph import build_draft_kg_for_version
 from src.reasoning import ReasoningService
 from src.reporting import ReportInputRef, ReportingService
@@ -40,17 +63,97 @@ from .models import (
 )
 from .storage import ArtifactStorage, sha256_file
 
+CCES_NS = Namespace("https://example.org/cces/ontology#")
+VALID_EXTRACTION_MODES = frozenset({"CACHE_ONLY", "LIVE_EXTRACTION", "IMPORTED_ACTUAL_PILOT", "MOCK_TEST"})
+VALID_REVIEW_DECISIONS = frozenset({
+    "CONFIRMED_COST",
+    "CONFIRMED_NO_COST",
+    "EXCLUDED_OUT_OF_SCOPE",
+    "NEEDS_MORE_INFO",
+})
+
+REQUIRED_PARAMS_BY_CLASS: dict[str, dict[str, list[str]]] = {
+    "AdministrativeCost": {
+        "required_unit": ["hourly_wage", "preparation_time_hours", "travel_time_hours", "service_cost"],
+        "optional_scaling": ["frequency_per_year", "affected_entities"],
+    },
+    "InvestmentCost": {
+        "required_unit": ["investment_amount"],
+        "optional_scaling": ["affected_entities"],
+    },
+    "FeeCost": {
+        "required_unit": ["fee_amount"],
+        "optional_scaling": ["frequency_per_year", "affected_entities"],
+    },
+}
+
+
+class _CacheOnlyBlockedTransport:
+    """Fail-closed transport for CACHE_ONLY mode: NEVER calls external Gemini API."""
+
+    def generate_content(self, **kwargs):
+        raise LLMClientError(
+            "CACHE_MISS: no compatible extraction cache entry found in CACHE_ONLY mode. "
+            "Switch to LIVE_EXTRACTION to invoke Gemini API.",
+            error_code="CACHE_MISS",
+            retryable=False,
+        )
+
 
 def _new_id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:12]}"
+
+
+def _validate_records_scope_and_provenance(
+    records: list[dict[str, Any]],
+    *,
+    run: AnalysisRun,
+    loader: DatasetLoader,
+) -> None:
+    """P04: Verify records match AnalysisRun ID, version_id, selected provision scope & source_text_hash."""
+    expected_ver = run.document_version.version_id
+    expected_provs = set(run.analysis_scope.get("provision_ids") or [])
+    seen_provs: set[str] = set()
+
+    for rec in records:
+        meta = rec.get("metadata") or {}
+        pid = meta.get("provision_id")
+        if meta.get("analysis_run_id") != run.analysis_run_id:
+            raise ValidationError(
+                f"Record analysis_run_id mismatch for {pid!r}: "
+                f"expected {run.analysis_run_id!r}, got {meta.get('analysis_run_id')!r}"
+            )
+        if meta.get("version_id") != expected_ver:
+            raise ValidationError(
+                f"Record version_id mismatch for {pid!r}: "
+                f"expected {expected_ver!r}, got {meta.get('version_id')!r}"
+            )
+        if pid not in expected_provs:
+            raise ValidationError(
+                f"Out-of-scope provision_id {pid!r} not in AnalysisRun scope {sorted(expected_provs)}"
+            )
+        prov_rec = loader.get_provision(pid)
+        if meta.get("source_text_hash") != prov_rec.source_text_hash:
+            raise ValidationError(
+                f"source_text_hash mismatch for {pid!r}: extraction does not match official workbook text."
+            )
+        seen_provs.add(pid)
+
+    missing_provs = sorted(expected_provs - seen_provs)
+    if missing_provs:
+        raise ValidationError(
+            f"Missing selected provision(s) from extraction records: {missing_provs}"
+        )
 
 
 def create_analysis_run(
     *,
     document_version_id: str,
     provision_ids: list[str],
-    source_mode: str = "MOCK_OR_CACHE",
+    source_mode: str = "CACHE_ONLY",
 ) -> AnalysisRun:
+    if source_mode not in VALID_EXTRACTION_MODES:
+        raise ValidationError(f"Unsupported source_mode: {source_mode!r}")
     doc_ver = LegalDocument.objects.get(pk=document_version_id)
     if not provision_ids:
         raise ValidationError("provision_ids must be a non-empty list.")
@@ -79,20 +182,32 @@ def create_analysis_run(
 def prepare_analysis_run(
     run: AnalysisRun,
     *,
+    extraction_mode: str = "CACHE_ONLY",
     extracted_records: Optional[list[dict[str, Any]]] = None,
     llm_client: Any = None,
-    run_pellet: bool = False,
+    run_pellet: bool = True,
     storage: Optional[ArtifactStorage] = None,
+    cache_dir: Optional[Path] = None,
     workbook_path: Optional[Path] = None,
+    review_provenance: Optional[dict[str, Any]] = None,
+    previous_extraction_ref: Optional[str] = None,
 ) -> KnowledgeRevision:
-    """UC02: Run Extraction (or use provided records) -> Draft KG -> Pellet -> KnowledgeRevision."""
-    if run.processing_status == "RUNNING":
-        raise ValidationError("AnalysisRun is already running; duplicate execution blocked.")
+    """UC02: Server-side Extraction -> Draft KG -> Mandatory Actual Pellet -> KnowledgeRevision."""
+    if extraction_mode not in VALID_EXTRACTION_MODES:
+        raise ValidationError(f"Unsupported extraction_mode: {extraction_mode!r}")
+
+    # P07: Atomic status claim prevents concurrent double-execution of the same AnalysisRun
+    with transaction.atomic():
+        claimed = (
+            AnalysisRun.objects.filter(pk=run.pk)
+            .exclude(processing_status="RUNNING")
+            .update(processing_status="RUNNING")
+        )
+        if claimed != 1:
+            raise ValidationError("AnalysisRun is already running; duplicate execution blocked.")
+    run.refresh_from_db()
 
     store = storage or ArtifactStorage()
-    run.processing_status = "RUNNING"
-    run.save(update_fields=["processing_status"])
-
     version_id = run.document_version.version_id
     prov_ids = run.analysis_scope.get("provision_ids", [])
     wb_path = workbook_path or settings.CCES_WORKBOOK_PATH
@@ -102,17 +217,47 @@ def prepare_analysis_run(
     rev_dir = store.revision_dir(rev_id)
 
     try:
+        # P01: Server-side ExtractionService integration
         if extracted_records is None:
-            if llm_client is None:
-                raise ValidationError("Either extracted_records or llm_client must be provided.")
-            ext_svc = ExtractionService(client=llm_client)
+            cache = ExtractionCache(cache_dir or settings.CCES_EXTRACTION_CACHE_DIR)
+            if extraction_mode == "MOCK_TEST":
+                if llm_client is None:
+                    raise ValidationError("MOCK_TEST mode requires an explicit server-side llm_client.")
+                client = llm_client
+            elif extraction_mode == "CACHE_ONLY":
+                client = create_extraction_client(
+                    transport=_CacheOnlyBlockedTransport(),
+                    env_file=settings.BASE_DIR / ".env",
+                )
+            elif extraction_mode == "LIVE_EXTRACTION":
+                client = llm_client or create_extraction_client(env_file=settings.BASE_DIR / ".env")
+            else:
+                raise ValidationError(
+                    f"extraction_mode={extraction_mode!r} requires imported or server-side records."
+                )
+
+            ext_svc = ExtractionService(client=client, cache=cache)
             provs = loader.select_provisions(version_id=version_id, provision_ids=prov_ids)
             extracted_records = [
                 ext_svc.extract_provision(p, analysis_run_id=run.analysis_run_id)
                 for p in provs
             ]
+            # Fail loudly in CACHE_ONLY if any provision hit CACHE_MISS
+            if extraction_mode == "CACHE_ONLY":
+                cache_misses = [
+                    r["metadata"]["provision_id"]
+                    for r in extracted_records
+                    if any("CACHE_MISS" in e for e in r.get("validation_errors", []))
+                ]
+                if cache_misses:
+                    raise ValidationError(
+                        f"CACHE_MISS in CACHE_ONLY mode for provisions {cache_misses}; "
+                        "no compatible cache found and Gemini API was not called."
+                    )
 
-        # Build Draft/Asserted KG in isolated revision directory
+        # P04: Strict scope & provenance validation on all records
+        _validate_records_scope_and_provenance(extracted_records, run=run, loader=loader)
+
         draft_res = build_draft_kg_for_version(
             version_id=version_id,
             records=extracted_records,
@@ -122,12 +267,25 @@ def prepare_analysis_run(
             analyst_confirmed=False,
         )
 
-        # Save extraction records alongside revision for Analyst Review
-        store.write_json_immutable(
-            f"revisions/{rev_id}/extraction_records.json",
-            {"analysis_run_id": run.analysis_run_id, "records": extracted_records},
-        )
+        # P04: Preserve original extraction provenance separately from reviewed corrections
+        if review_provenance is not None and previous_extraction_ref is not None:
+            ext_rel = previous_extraction_ref
+            corr_rel, _ = store.write_json_immutable(
+                f"revisions/{rev_id}/reviewed_corrections.json",
+                {**review_provenance, "reviewed_records": extracted_records},
+            )
+        else:
+            ext_rel, _ = store.write_json_immutable(
+                f"revisions/{rev_id}/extraction_records.json",
+                {
+                    "analysis_run_id": run.analysis_run_id,
+                    "extraction_mode": extraction_mode,
+                    "records": extracted_records,
+                },
+            )
+            corr_rel = None
 
+        # P02: Mandatory Actual Pellet Reasoning for READY/confirmable revisions
         if run_pellet:
             inf_res = ReasoningService().reason_snapshot(
                 asserted_owl_path=draft_res.owl_path,
@@ -142,15 +300,17 @@ def prepare_analysis_run(
             kg_path = inf_res.inferred_owl_path
             meta_rel = store.to_rel_ref(inf_res.metadata_path)
             diag_rel = store.to_rel_ref(inf_res.diagnostics_path)
+            target_run_status = "READY"
         else:
+            # Diagnostic-only unreasoned snapshot: NEVER mark READY or allow confirmation
             kg_path = draft_res.owl_path
             meta_rel = store.to_rel_ref(draft_res.metadata_path)
             diag_rel = store.to_rel_ref(draft_res.sidecar_path)
+            target_run_status = "PENDING"
 
         kg_rel = store.to_rel_ref(kg_path)
         snap_hash = sha256_file(kg_path)
 
-        # Write revision manifest for uniform lookup across services
         store.write_json_immutable(
             f"revisions/{rev_id}/manifest.json",
             {
@@ -161,10 +321,11 @@ def prepare_analysis_run(
                 "metadata_reference": meta_rel,
                 "diagnostics_reference": diag_rel,
                 "sidecar_reference": store.to_rel_ref(draft_res.sidecar_path),
-                "extraction_reference": f"revisions/{rev_id}/extraction_records.json",
+                "extraction_reference": ext_rel,
+                "reviewed_corrections_reference": corr_rel,
                 "snapshot_hash": snap_hash,
                 "reasoned_with_pellet": run_pellet,
-                "source_mode": run.analysis_scope.get("source_mode", "MOCK_OR_CACHE"),
+                "extraction_mode": extraction_mode,
             },
         )
 
@@ -176,20 +337,24 @@ def prepare_analysis_run(
             schema_version="1.0.0",
             review_status="DRAFT_PENDING_REVIEW",
         )
-        run.processing_status = "READY"
+        run.processing_status = target_run_status
         run.save(update_fields=["processing_status"])
         return rev
     except Exception:
-        if run.processing_status != "FAILED":
-            run.processing_status = "FAILED"
-            run.save(update_fields=["processing_status"])
+        run.processing_status = "FAILED"
+        run.save(update_fields=["processing_status"])
         raise
 
 
 def get_revision_manifest(rev: KnowledgeRevision, storage: Optional[ArtifactStorage] = None) -> dict[str, Any]:
     store = storage or ArtifactStorage()
     manifest_p = store.resolve_ref(f"revisions/{rev.revision_id}/manifest.json")
-    return json.loads(manifest_p.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
+    if manifest.get("revision_id") != rev.revision_id or manifest.get("analysis_run_id") != rev.analysis_run_id:
+        raise ValidationError("Revision manifest identity mismatch.")
+    if manifest.get("snapshot_hash") != rev.snapshot_hash:
+        raise ValidationError("Revision manifest snapshot_hash mismatch.")
+    return manifest
 
 
 def get_revision_obligations(rev: KnowledgeRevision, storage: Optional[ArtifactStorage] = None) -> dict[str, Any]:
@@ -199,20 +364,27 @@ def get_revision_obligations(rev: KnowledgeRevision, storage: Optional[ArtifactS
     manifest = get_revision_manifest(rev, store)
     sidecar = json.loads(store.resolve_ref(manifest["sidecar_reference"]).read_text(encoding="utf-8"))
     diag = json.loads(store.resolve_ref(manifest["diagnostics_reference"]).read_text(encoding="utf-8"))
+
+    ext_records: list[dict[str, Any]] = []
     ext_ref = manifest.get("extraction_reference")
-    ext_records = (
-        json.loads(store.resolve_ref(ext_ref).read_text(encoding="utf-8")).get("records", [])
-        if ext_ref and store.resolve_ref(ext_ref).is_file()
-        else []
-    )
+    if ext_ref and store.resolve_ref(ext_ref).is_file():
+        ext_records = json.loads(store.resolve_ref(ext_ref).read_text(encoding="utf-8")).get("records", [])
+
+    reviewed_corrections = None
+    corr_ref = manifest.get("reviewed_corrections_reference")
+    if corr_ref and store.resolve_ref(corr_ref).is_file():
+        reviewed_corrections = json.loads(store.resolve_ref(corr_ref).read_text(encoding="utf-8"))
+
     return {
         "revision_id": rev.revision_id,
         "analysis_run_id": rev.analysis_run_id,
         "version_id": manifest["version_id"],
         "review_status": rev.review_status,
+        "reasoned_with_pellet": bool(manifest.get("reasoned_with_pellet")),
         "obligations_sidecar": sidecar.get("sidecar_links", []),
         "diagnostics": diag,
         "extraction_records": ext_records,
+        "reviewed_corrections": reviewed_corrections,
     }
 
 
@@ -220,19 +392,34 @@ def review_knowledge_revision(
     rev: KnowledgeRevision,
     *,
     updated_records: list[dict[str, Any]],
-    run_pellet: bool = False,
+    reviewer_username: str,
+    review_notes: str = "",
+    run_pellet: bool = True,
     storage: Optional[ArtifactStorage] = None,
     workbook_path: Optional[Path] = None,
 ) -> KnowledgeRevision:
-    """UC03: Apply Analyst-reviewed fact edits by creating a NEW KnowledgeRevision (preserving old)."""
+    """UC03: Create NEW KnowledgeRevision with Actual Pellet refresh; preserve original extraction & old revision."""
+    if rev.review_status == "SUPERSEDED":
+        raise ValidationError("Cannot review a SUPERSEDED revision; review the latest active revision.")
     store = storage or ArtifactStorage()
     store.verify_file_hash(rev.kg_reference, rev.snapshot_hash)
+    prev_manifest = get_revision_manifest(rev, store)
+
     new_rev = prepare_analysis_run(
         rev.analysis_run,
+        extraction_mode=prev_manifest.get("extraction_mode", "CACHE_ONLY"),
         extracted_records=updated_records,
         run_pellet=run_pellet,
         storage=store,
         workbook_path=workbook_path,
+        previous_extraction_ref=prev_manifest.get("extraction_reference"),
+        review_provenance={
+            "previous_revision_id": rev.revision_id,
+            "previous_snapshot_hash": rev.snapshot_hash,
+            "reviewer_username": reviewer_username,
+            "review_notes": review_notes,
+            "reviewed_utc": datetime.now(timezone.utc).isoformat(),
+        },
     )
     if rev.review_status == "DRAFT_PENDING_REVIEW":
         rev.review_status = "SUPERSEDED"
@@ -243,56 +430,215 @@ def review_knowledge_revision(
 def confirm_knowledge_revision(
     rev: KnowledgeRevision,
     *,
+    reviewer_username: str,
+    review_decisions: list[dict[str, Any]],
     scope_complete: bool = False,
     explicit_no_cost_verified: bool = False,
     review_notes: str = "",
     storage: Optional[ArtifactStorage] = None,
 ) -> KnowledgeRevision:
-    """UC03: Confirm a KnowledgeRevision after verifying scope completeness & No-Cost evidence."""
-    if rev.review_status == "CONFIRMED":
-        raise ValidationError("KnowledgeRevision is already CONFIRMED.")
-    if rev.review_status == "REJECTED_INCONSISTENT":
-        raise ValidationError("Cannot confirm a REJECTED_INCONSISTENT revision.")
+    """P03: Confirm a Pellet-reasoned KnowledgeRevision using structured per-provision review decisions."""
+    if rev.review_status != "DRAFT_PENDING_REVIEW":
+        raise ValidationError(
+            f"Only DRAFT_PENDING_REVIEW revisions can be confirmed (current: {rev.review_status!r})."
+        )
 
     store = storage or ArtifactStorage()
     store.verify_file_hash(rev.kg_reference, rev.snapshot_hash)
     manifest = get_revision_manifest(rev, store)
+
+    if not manifest.get("reasoned_with_pellet"):
+        raise ValidationError("Cannot confirm an unreasoned revision; Actual Pellet reasoning is mandatory.")
+
+    if not isinstance(review_decisions, list) or not review_decisions:
+        raise ValidationError("review_decisions must be a non-empty list covering selected provisions.")
+
+    expected_provs = set(rev.analysis_run.analysis_scope.get("provision_ids") or [])
+    by_pid: dict[str, dict[str, Any]] = {}
+    for dec in review_decisions:
+        if not isinstance(dec, dict):
+            raise ValidationError("Each review decision must be a JSON object.")
+        pid = dec.get("provision_id")
+        decision = dec.get("decision")
+        if not pid or pid not in expected_provs:
+            raise ValidationError(f"Invalid or out-of-scope provision_id in review_decisions: {pid!r}")
+        if decision not in VALID_REVIEW_DECISIONS:
+            raise ValidationError(f"Invalid review decision {decision!r} for {pid!r}")
+        if pid in by_pid:
+            raise ValidationError(f"Duplicate review decision for provision_id: {pid!r}")
+        by_pid[pid] = {
+            "provision_id": pid,
+            "decision": decision,
+            "notes": str(dec.get("notes", "")),
+        }
+
+    missing_decisions = sorted(expected_provs - set(by_pid.keys()))
+    if missing_decisions:
+        raise ValidationError(f"Missing review decisions for provisions in scope: {missing_decisions}")
+
     diag = json.loads(store.resolve_ref(manifest["diagnostics_reference"]).read_text(encoding="utf-8"))
     preserved_diags = diag.get("preserved_non_component_cases", {}).get("diagnostics", [])
-    has_incomplete = any(
-        d.get("status") in ("FAILED_EXTRACTION", "NOT_EXECUTED", "BLOCKED_MISSING_CONTEXT_CROSS_REFERENCE")
+    incomplete_pids = {
+        d.get("provision_id")
         for d in preserved_diags
-    )
+        if d.get("status") in ("FAILED_EXTRACTION", "NOT_EXECUTED", "BLOCKED_MISSING_CONTEXT_CROSS_REFERENCE")
+    }
+    unresolved_incomplete = [
+        pid for pid in incomplete_pids
+        if by_pid.get(pid, {}).get("decision") != "EXCLUDED_OUT_OF_SCOPE"
+    ]
+    needs_info_pids = [pid for pid, d in by_pid.items() if d["decision"] == "NEEDS_MORE_INFO"]
 
-    if scope_complete and has_incomplete:
+    if scope_complete and (unresolved_incomplete or needs_info_pids):
         raise ValidationError(
-            "Cannot mark scope_complete=True while FAILED, NOT_EXECUTED, or BLOCKED provisions remain."
+            f"Cannot mark scope_complete=True while unresolved/incomplete provisions remain: "
+            f"{sorted(set(unresolved_incomplete) | set(needs_info_pids))}"
         )
+
     if explicit_no_cost_verified:
         if not scope_complete:
             raise ValidationError("explicit_no_cost_verified requires scope_complete=True.")
         if diag.get("components"):
             raise ValidationError("Cannot mark explicit_no_cost_verified=True when CostComponents exist.")
+        non_excluded = [d for d in by_pid.values() if d["decision"] != "EXCLUDED_OUT_OF_SCOPE"]
+        if not non_excluded or any(d["decision"] != "CONFIRMED_NO_COST" for d in non_excluded):
+            raise ValidationError(
+                "explicit_no_cost_verified requires explicit CONFIRMED_NO_COST decision on all active provisions."
+            )
 
-    # Create a new confirmed metadata file (never mutating historical draft metadata)
+    # Save immutable review_decisions.json artifact
+    review_rel, review_sha = store.write_json_immutable(
+        f"revisions/{rev.revision_id}/review_decisions.json",
+        {
+            "revision_id": rev.revision_id,
+            "snapshot_hash": rev.snapshot_hash,
+            "analysis_run_id": rev.analysis_run_id,
+            "reviewer_username": reviewer_username,
+            "reviewed_utc": datetime.now(timezone.utc).isoformat(),
+            "scope_complete": scope_complete,
+            "explicit_no_cost_verified": explicit_no_cost_verified,
+            "review_notes": review_notes,
+            "decisions": list(by_pid.values()),
+        },
+    )
+
     meta_p = store.resolve_ref(manifest["metadata_reference"])
     meta_obj = json.loads(meta_p.read_text(encoding="utf-8"))
     meta_obj["review_status"] = "CONFIRMED"
     meta_obj["analyst_confirmed"] = True
     meta_obj["scope_complete"] = scope_complete
     meta_obj["explicit_no_cost_verified"] = explicit_no_cost_verified
+    meta_obj["reviewer_username"] = reviewer_username
+    meta_obj["review_decisions_sha256"] = review_sha
     meta_obj["review_notes"] = review_notes
     confirmed_meta_rel = f"revisions/{rev.revision_id}/confirmed_metadata.json"
     store.write_json_immutable(confirmed_meta_rel, meta_obj)
 
-    # Update manifest pointer to confirmed metadata
     manifest_p = store.resolve_ref(f"revisions/{rev.revision_id}/manifest.json")
     manifest["confirmed_metadata_reference"] = confirmed_meta_rel
+    manifest["review_decisions_reference"] = review_rel
     manifest_p.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     rev.review_status = "CONFIRMED"
     rev.save()
     return rev
+
+
+def get_revision_parameter_recommendations(
+    rev: KnowledgeRevision,
+    *,
+    storage: Optional[ArtifactStorage] = None,
+    workbook_path: Optional[Path] = None,
+) -> dict[str, Any]:
+    """P06: Return CostComponents, required parameter keys, safe workbook refs, DefaultParameters & warnings."""
+    store = storage or ArtifactStorage()
+    store.verify_file_hash(rev.kg_reference, rev.snapshot_hash)
+    manifest = get_revision_manifest(rev, store)
+    diag = json.loads(store.resolve_ref(manifest["diagnostics_reference"]).read_text(encoding="utf-8"))
+
+    wb_path = workbook_path or settings.CCES_WORKBOOK_PATH
+    param_loader = WorkbookParameterLoader(wb_path, expected_sha256=OFFICIAL_DATASET_SHA256) if wb_path.is_file() else None
+
+    comps = diag.get("components", [])
+    comps_by_prov: dict[str, list[dict]] = {}
+    for c in comps:
+        if c.get("provision_id"):
+            comps_by_prov.setdefault(c["provision_id"], []).append(c)
+
+    dedup_provs = {
+        d.get("provision_id")
+        for d in diag.get("preserved_non_component_cases", {}).get("shared_dedup_procedures", [])
+        if d.get("provision_id")
+    }
+
+    recommendations = []
+    for c in comps:
+        pid = c.get("provision_id")
+        inferred_classes = c.get("inferred_cost_classes") or []
+        cost_cls = inferred_classes[0] if len(inferred_classes) == 1 else None
+        req_info = REQUIRED_PARAMS_BY_CLASS.get(cost_cls or "", {"required_unit": [], "optional_scaling": []})
+
+        wb_refs = []
+        # Never blindly copy provision-level params across multiple components
+        if param_loader and pid and len(comps_by_prov.get(pid, [])) == 1 and cost_cls is not None:
+            row = param_loader.get(pid)
+            if row is not None:
+                for spec in row.to_target_specs(c["component_uri"]):
+                    wb_refs.append({
+                        "parameter_key": spec.parameter_key,
+                        "value": str(spec.value),
+                        "unit": spec.unit,
+                        "source": spec.parameter_source,
+                        "parameter_type": spec.parameter_type,
+                    })
+
+        warnings = list(c.get("review_flags") or [])
+        if pid in dedup_provs:
+            warnings.append("ALLOCATION_REQUIRED: shared document basis across multiple Procedures.")
+
+        recommendations.append({
+            "component_uri": c["component_uri"],
+            "procedure_uri": c.get("procedure_uri"),
+            "provision_id": pid,
+            "inferred_cost_class": cost_cls,
+            "classification_status": c.get("classification_status"),
+            "required_unit_parameters": req_info["required_unit"],
+            "optional_scaling_parameters": req_info["optional_scaling"],
+            "workbook_reference_values": wb_refs,
+            "warnings": sorted(set(warnings)),
+        })
+
+    defaults = [
+        {
+            "default_parameter_id": d.default_parameter_id,
+            "parameter_key": d.parameter_key,
+            "value": str(d.value),
+            "unit": d.unit,
+            "source": d.source,
+        }
+        for d in DefaultParameter.objects.all().order_by("parameter_key", "default_parameter_id")
+    ]
+    return {
+        "revision_id": rev.revision_id,
+        "version_id": manifest["version_id"],
+        "review_status": rev.review_status,
+        "components": recommendations,
+        "available_default_parameters": defaults,
+    }
+
+
+def _parse_strict_non_neg_int(raw: Any) -> int:
+    if isinstance(raw, bool):
+        raise ParameterValidationError("affected_entities cannot be boolean.")
+    try:
+        d = Decimal(str(raw))
+    except InvalidOperation as exc:
+        raise ParameterValidationError(f"Invalid affected_entities value: {raw!r}") from exc
+    if not d.is_finite() or d < 0 or d != int(d):
+        raise ParameterValidationError(
+            f"affected_entities must be a non-negative integer without fractional part, got {raw!r}"
+        )
+    return int(d)
 
 
 def create_parameter_configuration(
@@ -302,28 +648,94 @@ def create_parameter_configuration(
     values: list[dict[str, Any]],
     storage: Optional[ArtifactStorage] = None,
 ) -> ParameterConfiguration:
-    """UC04: Create ParameterConfiguration + validated ParameterValues tied to a KnowledgeRevision."""
+    """P06: Validate target_uri in revision KG, strict int affected_entities & authoritative DefaultParameter."""
     store = storage or ArtifactStorage()
-    store.verify_file_hash(revision.kg_reference, revision.snapshot_hash)
+    kg_path = store.verify_file_hash(revision.kg_reference, revision.snapshot_hash)
     manifest = get_revision_manifest(revision, store)
     version_id = manifest["version_id"]
 
-    # Validate non-null values via Cost Engine validator before saving to DB
+    # Collect valid CostComponent URIs directly from the revision's KG
+    g = Graph().parse(kg_path)
+    valid_comp_uris: set[str] = set()
+    for cls_name in ("CostComponent", "AdministrativeCost", "InvestmentCost", "FeeCost", "LegalRiskCost", "InformalCost"):
+        valid_comp_uris.update(str(s) for s in g.subjects(RDF.type, CCES_NS[cls_name]))
+
+    normalized_items: list[dict[str, Any]] = []
     engine_specs: list[ParameterValueSpec] = []
+    seen_pairs: set[tuple[str, str]] = set()
+
     for item in values:
-        val = item.get("value")
-        if val is not None:
-            parsed_val: Decimal | int = int(val) if item["parameter_key"] == "affected_entities" else Decimal(str(val))
+        target_uri = item.get("target_uri", "")
+        if target_uri not in valid_comp_uris:
+            raise ParameterValidationError(
+                f"INVALID_TARGET_URI: {target_uri!r} is not a CostComponent in revision {revision.revision_id}"
+            )
+
+        dp: Optional[DefaultParameter] = None
+        if item.get("default_parameter_id"):
+            dp = DefaultParameter.objects.get(pk=item["default_parameter_id"])
+            # Authoritatively enforce DB DefaultParameter fields (reject client mismatch)
+            if item.get("parameter_key") and item["parameter_key"] != dp.parameter_key:
+                raise ParameterValidationError("parameter_key does not match referenced DefaultParameter.")
+            if item.get("unit") and item["unit"] != dp.unit:
+                raise ParameterValidationError("unit does not match referenced DefaultParameter.")
+            if item.get("value") is not None and Decimal(str(item["value"])) != dp.value:
+                raise ParameterValidationError("value does not match referenced DefaultParameter.")
+            pkey = dp.parameter_key
+            unit = dp.unit
+            source = dp.source
+            raw_val: Any = dp.value
+            ptype = "DEFAULT_PARAMETER"
+        else:
+            pkey = item.get("parameter_key", "")
+            unit = item.get("unit", "")
+            source = item.get("source", "")
+            raw_val = item.get("value")
+            ptype = item.get("parameter_type", "USER_SCENARIO")
+
+        pair = (target_uri, pkey)
+        if pair in seen_pairs:
+            raise ParameterValidationError(f"Duplicate (target_uri, parameter_key): {pair}")
+        seen_pairs.add(pair)
+
+        parsed_decimal: Optional[Decimal] = None
+        if raw_val is not None:
+            if pkey == "affected_entities":
+                int_val = _parse_strict_non_neg_int(raw_val)
+                parsed_decimal = Decimal(int_val)
+                spec_val: Decimal | int = int_val
+            else:
+                try:
+                    parsed_decimal = Decimal(str(raw_val))
+                except InvalidOperation as exc:
+                    raise ParameterValidationError(f"Invalid decimal value for {pkey}: {raw_val!r}") from exc
+                spec_val = parsed_decimal
             engine_specs.append(
                 ParameterValueSpec(
-                    target_uri=item["target_uri"],
-                    parameter_key=item["parameter_key"],
-                    value=parsed_val,
-                    unit=item["unit"],
-                    source_type=item.get("parameter_type", "USER_SCENARIO"),
-                    parameter_source=item.get("source", "User Scenario"),
+                    target_uri=target_uri,
+                    parameter_key=pkey,
+                    value=spec_val,
+                    unit=unit,
+                    source_type=ptype if ptype in ("WORKBOOK_REFERENCE", "DEFAULT_PARAMETER", "USER_SCENARIO") else "USER_SCENARIO",
+                    parameter_source=source,
                 )
             )
+        else:
+            # Validate key & unit even when value is None (Unknown)
+            from src.cost_engine.parameters import PARAMETER_UNITS
+            if pkey not in PARAMETER_UNITS or unit != PARAMETER_UNITS[pkey]:
+                raise ParameterValidationError(f"Invalid parameter_key/unit for null value: {pkey!r}/{unit!r}")
+
+        normalized_items.append({
+            "default_parameter": dp,
+            "target_uri": target_uri,
+            "parameter_key": pkey,
+            "value": parsed_decimal,
+            "unit": unit,
+            "source": source or "Unknown",
+            "parameter_type": ptype,
+        })
+
     validate_parameter_configuration(
         EngineParamConfig(config_id="precheck", version_id=version_id, values=tuple(engine_specs))
     )
@@ -334,21 +746,17 @@ def create_parameter_configuration(
             revision=revision,
             scenario_name=scenario_name,
         )
-        for item in values:
-            dp = None
-            if item.get("default_parameter_id"):
-                dp = DefaultParameter.objects.get(pk=item["default_parameter_id"])
-            val = item.get("value")
+        for ni in normalized_items:
             ParameterValue.objects.create(
                 parameter_value_id=_new_id("pv"),
                 configuration=cfg,
-                default_parameter=dp,
-                target_uri=item["target_uri"],
-                parameter_key=item["parameter_key"],
-                value=Decimal(str(val)) if val is not None else None,
-                unit=item["unit"],
-                source=item.get("source", "User Scenario"),
-                parameter_type=item.get("parameter_type", "USER_SCENARIO"),
+                default_parameter=ni["default_parameter"],
+                target_uri=ni["target_uri"],
+                parameter_key=ni["parameter_key"],
+                value=ni["value"],
+                unit=ni["unit"],
+                source=ni["source"],
+                parameter_type=ni["parameter_type"],
             )
     return cfg
 
@@ -367,9 +775,8 @@ def execute_calculation_run(
     manifest = get_revision_manifest(rev, store)
     version_id = manifest["version_id"]
 
-    # DB-authoritative Production Gate (never trust client-supplied confirmation flags)
     if mode == MODE_PRODUCTION and rev.review_status != "CONFIRMED":
-        calc = CalculationRun.objects.create(
+        CalculationRun.objects.create(
             calculation_run_id=_new_id("calc"),
             configuration=config,
             execution_status="BLOCKED_REVIEW_GATE",
@@ -389,7 +796,6 @@ def execute_calculation_run(
         formula_version="CCES_SCM_v1.0",
     )
 
-    # Reconstruct immutable EngineParamConfig from DB ParameterValues (skipping None=Unknown)
     specs: list[ParameterValueSpec] = []
     for pv in config.values.all():
         if pv.value is None:
@@ -430,7 +836,6 @@ def execute_calculation_run(
                 knowledge_revision_id=rev.revision_id if rev.review_status == "CONFIRMED" else None,
             )
         )
-        # Generate & export structured report immediately under private report_dir
         rep_ref = ReportInputRef(
             calculated_owl_path=res.calculated_owl_path,
             calculation_summary_path=res.summary_path,
