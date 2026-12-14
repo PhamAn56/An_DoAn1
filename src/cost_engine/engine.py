@@ -301,7 +301,7 @@ class CostEngineService:
                     bound = req.parameter_config.values_for_target(comp_str)
                     warnings: list[str] = []
 
-                    # P04: Validate allocation rule content, target, method, basis, and approval
+                    # P04 + Task 13 Sec 4: Validate allocation rule; even when valid, flag ALLOCATION_NOT_IMPLEMENTED if not split
                     if prov_id in dedup_prov_ids:
                         rule = req.parameter_config.allocation_rules.get(comp_str)
                         ok_alloc, alloc_reason = is_valid_approved_allocation_rule(comp_str, rule)
@@ -309,6 +309,11 @@ class CostEngineService:
                             warnings.append(
                                 f"ALLOCATION_REQUIRED: shared document basis across multiple Procedures "
                                 f"({alloc_reason})."
+                            )
+                        else:
+                            warnings.append(
+                                "ALLOCATION_NOT_IMPLEMENTED: approved allocation rule recorded, "
+                                "but automated shared-cost splitting is deferred beyond MVP."
                             )
 
                     # P03: Read KG-native frequencyPerYear with full provenance & conflict check
@@ -637,7 +642,8 @@ class CostEngineService:
         if sha256_file(in_owl) != before_sha:
             raise RuntimeError(f"Inferred input KG modified unexpectedly: {in_owl}")
 
-        # P02: Safe multi-tier aggregation (never sum per-entity costs across incompatible scopes)
+        # P02 + Task 13 Sec 4: Safe multi-tier aggregation
+        scope_is_complete = in_meta.get("scope_complete") is True
         comparable_groups: dict[str, list[dict[str, Any]]] = {}
         confirmed_pop_aggregates: dict[str, Decimal] = {}
         non_aggregatable: list[dict[str, Any]] = []
@@ -647,7 +653,12 @@ class CostEngineService:
             if is_pop:
                 pop_key = f"{est['calculation_basis']}|{est['time_basis']}|{est['currency']}"
                 comparable_groups.setdefault(pop_key, []).append(est)
-                if req.mode == MODE_PRODUCTION and is_confirmed:
+                if (
+                    req.mode == MODE_PRODUCTION
+                    and is_confirmed
+                    and scope_is_complete
+                    and not est["warnings"]
+                ):
                     confirmed_pop_aggregates[pop_key] = (
                         confirmed_pop_aggregates.get(pop_key, Decimal("0")) + Decimal(est["amount"])
                     )
@@ -736,6 +747,7 @@ class CostEngineService:
         has_unquantified = any(not d.get("estimate_created") for d in comp_diagnostics) or bool(dedup_procs)
         all_complete = (
             bool(estimates_out)
+            and scope_is_complete
             and not has_unquantified
             and not has_blocked_or_failed
             and all(d.get("status") == RESULT_COMPLETE for d in comp_diagnostics)
