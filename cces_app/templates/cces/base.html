@@ -7,121 +7,129 @@
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{{ page_title }} — CCES</title>
 
-  <!-- Local Vendor Assets (Offline Demo Ready) -->
+  <!-- Local Vendor Assets (Offline Ready — Zero External CDN Dependency) -->
+  <link href="{% static 'cces/vendor/fonts/be-vietnam-pro/be-vietnam-pro.css' %}" rel="stylesheet">
   <link href="{% static 'cces/vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
   <link href="{% static 'cces/vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
 
-  <!-- CCES Design System -->
+  <!-- CCES HUST/FaMI Institutional Design System -->
   <link href="{% static 'cces/css/design-system.css' %}" rel="stylesheet">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
   <div class="cces-shell" id="cces-shell">
-    <!-- Left Navy Sidebar -->
-    <aside class="cces-sidebar" aria-label="Điều hướng chính">
-      <a class="cces-brand" href="{% url 'cces-dashboard' %}">
-        <div class="cces-brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-            <polyline points="2 12 12 17 22 12"></polyline>
-            <polyline points="2 17 12 22 22 17"></polyline>
-          </svg>
+    <!-- Top Institutional White Header (HUST + FaMI Official Logos & User Controls) -->
+    <header class="cces-inst-header">
+      <a class="cces-inst-left" href="{% url 'cces-dashboard' %}" aria-label="Trang chủ CCES — Đại học Bách khoa Hà Nội, Khoa Toán – Tin">
+        <div class="cces-logo-group">
+          <img src="{% static 'cces/img/hust-logo.png' %}" alt="Logo Đại học Bách khoa Hà Nội" class="cces-logo-img">
+          <span class="cces-logo-divider" aria-hidden="true"></span>
+          <img src="{% static 'cces/img/fami-logo.png' %}" alt="Logo Khoa Toán – Tin" class="cces-logo-img">
         </div>
-        <div class="cces-brand-text">
-          <div class="cces-brand-title">CCES</div>
-          <div class="cces-brand-sub">Hệ thống ước tính chi phí tuân thủ</div>
+        <div class="cces-inst-titles">
+          <span class="cces-inst-uni">ĐẠI HỌC BÁCH KHOA HÀ NỘI</span>
+          <span class="cces-inst-faculty">KHOA TOÁN – TIN</span>
         </div>
       </a>
 
-      <nav class="cces-nav">
-        <div class="cces-nav-section-title">Không gian làm việc</div>
-        <a href="{% url 'cces-dashboard' %}" class="cces-nav-link {% if active_nav == 'dashboard' %}active{% endif %}">
-          <i class="bi bi-house-door"></i>
-          <span class="cces-nav-label">Tổng quan</span>
-        </a>
-        <a href="{% url 'cces-documents' %}" class="cces-nav-link {% if active_nav == 'documents' %}active{% endif %}">
-          <i class="bi bi-journal-text"></i>
-          <span class="cces-nav-label">Văn bản pháp luật</span>
-        </a>
-        <a href="{% url 'cces-analyses' %}" class="cces-nav-link {% if active_nav == 'analyses' %}active{% endif %}">
-          <i class="bi bi-play-circle"></i>
-          <span class="cces-nav-label">Phiên phân tích</span>
-        </a>
-        <a href="{% url 'cces-review' %}" class="cces-nav-link {% if active_nav == 'review' %}active{% endif %}">
-          <i class="bi bi-layers"></i>
-          <span class="cces-nav-label">Rà soát tri thức</span>
-        </a>
-        <a href="{% url 'cces-parameters' %}" class="cces-nav-link {% if active_nav == 'parameters' %}active{% endif %}">
-          <i class="bi bi-sliders"></i>
-          <span class="cces-nav-label">Tham số chi phí</span>
-        </a>
+      <div class="cces-inst-right">
+        <div class="cces-user-block">
+          <div class="cces-user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+          <div class="cces-user-role">{{ primary_role }}</div>
+        </div>
+        <span class="cces-header-vsep d-none d-sm-block" aria-hidden="true"></span>
+        <button type="button" class="btn-cces-logout" id="cces-logout-btn" title="Đăng xuất">
+          <i class="bi bi-box-arrow-right"></i>
+          <span class="d-none d-sm-inline">Đăng xuất</span>
+        </button>
+      </div>
+    </header>
 
-        <div class="cces-nav-section-title">Phân tích &amp; Tri thức</div>
-        <a href="{% url 'cces-results' %}" class="cces-nav-link {% if active_nav == 'results' %}active{% endif %}">
-          <i class="bi bi-bar-chart-line"></i>
-          <span class="cces-nav-label">Kết quả &amp; Báo cáo</span>
-        </a>
-        <a href="{% url 'cces-graph' %}" class="cces-nav-link {% if active_nav == 'graph' %}active{% endif %}">
-          <i class="bi bi-diagram-3"></i>
-          <span class="cces-nav-label">Khám phá đồ thị</span>
-        </a>
-        <a href="{% url 'cces-reports' %}" class="cces-nav-link {% if active_nav == 'reports' %}active{% endif %}">
-          <i class="bi bi-clock-history"></i>
-          <span class="cces-nav-label">Lịch sử &amp; Xuất dữ liệu</span>
-        </a>
-
-        {% if is_cces_admin %}
-        <div class="cces-nav-section-title">Hệ thống</div>
-        <a href="/admin/" class="cces-nav-link" target="_blank" rel="noopener">
-          <i class="bi bi-shield-lock"></i>
-          <span class="cces-nav-label">Quản trị</span>
-        </a>
-        {% endif %}
-      </nav>
-
-      <div class="cces-sidebar-footer">
-        <div class="cces-sidebar-footer-text">
-          <div style="color:#E2E8F0;font-weight:600;">CCES Ontology v1.0.0</div>
-          <div>Standard Cost Model · Pellet SWRL</div>
+    <!-- Full-Width HUST Red System Identity Bar -->
+    <div class="cces-brand-bar" role="banner">
+      <div class="cces-brand-bar-left">
+        <button type="button" class="cces-sidebar-toggle" id="cces-sidebar-toggle" aria-label="Thu gọn hoặc mở rộng thanh điều hướng">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="cces-system-name">
+          CCES<span class="cces-system-sep">|</span>Hệ thống ước tính chi phí tuân thủ
         </div>
       </div>
-    </aside>
+    </div>
 
-    <!-- Main Area -->
-    <div class="cces-main-wrap">
-      <header class="cces-topbar">
-        <div class="cces-topbar-left">
-          <button type="button" class="cces-sidebar-toggle" id="cces-sidebar-toggle" aria-label="Thu gọn hoặc mở rộng thanh điều hướng">
-            <i class="bi bi-list"></i>
-          </button>
-          <ol class="cces-breadcrumb" aria-label="Breadcrumb">
-            {% for label, href in breadcrumb %}
-              {% if not forloop.first %}<li aria-hidden="true"><i class="bi bi-chevron-right" style="font-size:11px;"></i></li>{% endif %}
-              <li>
-                {% if href %}<a href="{{ href }}">{{ label }}</a>{% else %}<span class="current">{{ label }}</span>{% endif %}
-              </li>
-            {% endfor %}
-          </ol>
-        </div>
+    <!-- Workspace Body: Left Light Sidebar + Main Content -->
+    <div class="cces-body-wrap">
+      <aside class="cces-sidebar" aria-label="Điều hướng chính">
+        <nav class="cces-nav">
+          <a href="{% url 'cces-dashboard' %}" class="cces-nav-link {% if active_nav == 'dashboard' %}active{% endif %}">
+            <i class="bi bi-house-door"></i>
+            <span class="cces-nav-label">Tổng quan</span>
+          </a>
+          <a href="{% url 'cces-documents' %}" class="cces-nav-link {% if active_nav == 'documents' %}active{% endif %}">
+            <i class="bi bi-file-earmark-text"></i>
+            <span class="cces-nav-label">Văn bản pháp luật</span>
+          </a>
+          <a href="{% url 'cces-analyses' %}" class="cces-nav-link {% if active_nav == 'analyses' %}active{% endif %}">
+            <i class="bi bi-play-circle"></i>
+            <span class="cces-nav-label">Phiên phân tích</span>
+          </a>
+          <a href="{% url 'cces-review' %}" class="cces-nav-link {% if active_nav == 'review' %}active{% endif %}">
+            <i class="bi bi-layers"></i>
+            <span class="cces-nav-label">Rà soát tri thức</span>
+          </a>
+          <a href="{% url 'cces-parameters' %}" class="cces-nav-link {% if active_nav == 'parameters' %}active{% endif %}">
+            <i class="bi bi-sliders"></i>
+            <span class="cces-nav-label">Tham số chi phí</span>
+          </a>
+          <a href="{% url 'cces-results' %}" class="cces-nav-link {% if active_nav == 'results' %}active{% endif %}">
+            <i class="bi bi-bar-chart-line"></i>
+            <span class="cces-nav-label">Kết quả &amp; Báo cáo</span>
+          </a>
+          <a href="{% url 'cces-graph' %}" class="cces-nav-link {% if active_nav == 'graph' %}active{% endif %}">
+            <i class="bi bi-diagram-3"></i>
+            <span class="cces-nav-label">Khám phá đồ thị</span>
+          </a>
+          <a href="{% url 'cces-reports' %}" class="cces-nav-link {% if active_nav == 'reports' %}active{% endif %}">
+            <i class="bi bi-clock-history"></i>
+            <span class="cces-nav-label">Lịch sử &amp; Xuất dữ liệu</span>
+          </a>
 
-        <div class="cces-topbar-right">
-          <div class="cces-user-chip">
-            <div class="cces-avatar" aria-hidden="true">{{ request.user.username|slice:":2" }}</div>
-            <div class="cces-user-meta">
-              <div class="cces-user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
-              <div class="cces-user-role">{{ primary_role }}</div>
-            </div>
+          {% if is_cces_admin %}
+          <div class="cces-nav-section-title">Hệ thống</div>
+          <a href="/admin/" class="cces-nav-link" target="_blank" rel="noopener">
+            <i class="bi bi-shield-lock"></i>
+            <span class="cces-nav-label">Quản trị</span>
+          </a>
+          {% endif %}
+        </nav>
+
+        <div class="cces-sidebar-footer">
+          <div class="cces-sidebar-footer-text">
+            <div class="cces-sidebar-footer-title">CCES Ontology v1.0.0</div>
+            <div>Standard Cost Model · Pellet SWRL</div>
           </div>
-          <button type="button" class="btn-cces-outline" id="cces-logout-btn" title="Đăng xuất">
-            <i class="bi bi-box-arrow-right"></i>
-            <span class="d-none d-sm-inline">Đăng xuất</span>
-          </button>
         </div>
-      </header>
+      </aside>
 
-      <main class="cces-content">
-        {% block content %}{% endblock %}
-      </main>
+      <!-- Main Area -->
+      <div class="cces-main-wrap">
+        <main class="cces-content">
+          {% if breadcrumb %}
+          <nav class="cces-breadcrumb-wrap" aria-label="Breadcrumb">
+            <ol class="cces-breadcrumb">
+              {% for label, href in breadcrumb %}
+                {% if not forloop.first %}<li aria-hidden="true"><i class="bi bi-chevron-right" style="font-size:11px;"></i></li>{% endif %}
+                <li>
+                  {% if href %}<a href="{{ href }}">{{ label }}</a>{% else %}<span class="current">{{ label }}</span>{% endif %}
+                </li>
+              {% endfor %}
+            </ol>
+          </nav>
+          {% endif %}
+
+          {% block content %}{% endblock %}
+        </main>
+      </div>
     </div>
   </div>
 

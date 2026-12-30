@@ -15,14 +15,14 @@
     host.innerHTML = runs.map((r) => `
       <div class="cces-list-item ${activeRun && activeRun.analysis_run_id === r.analysis_run_id ? "selected" : ""}"
            role="button" tabindex="0" data-run-id="${CCES.escapeHtml(r.analysis_run_id)}">
-        <div class="d-flex justify-content-between align-items-center gap-2">
-          <span class="cces-mono fw-bold" style="font-size:12.5px;color:var(--cces-blue);">${CCES.escapeHtml(r.analysis_run_id)}</span>
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <span class="cces-id-cell fw-semibold" style="color:var(--hust-red);min-width:0;" title="${CCES.escapeHtml(r.analysis_run_id)}">${CCES.escapeHtml(r.analysis_run_id).replace(/_/g, "_<wbr>")}</span>
           ${CCES.statusBadge(r.processing_status)}
         </div>
-        <div class="mt-1 fw-semibold" style="font-size:13px;">${CCES.escapeHtml(r.version_id)}</div>
-        <div class="mt-1 d-flex justify-content-between" style="font-size:12px;color:var(--cces-text-secondary);">
+        <div class="mt-1 fw-medium" style="font-size:13px;">${CCES.escapeHtml(r.version_id)}</div>
+        <div class="mt-1 d-flex justify-content-between gap-2" style="font-size:12px;color:var(--cces-text-secondary);">
           <span>${r.revision_count} phiên bản tri thức</span>
-          <span>${CCES.formatDateTimeVN(r.created_at)}</span>
+          <span style="white-space:nowrap;">${CCES.formatDateTimeVN(r.created_at)}</span>
         </div>
       </div>`).join("");
 
@@ -68,16 +68,19 @@
           </div>
         </div>
 
-        <div class="p-3 rounded-3 mb-3" style="background:var(--cces-surface-subtle);border:1px solid var(--cces-border);">
-          <div class="fw-semibold mb-2" style="font-size:13px;">Phạm vi điều khoản đã chọn (${scopeProvs.length})</div>
-          <div class="d-flex flex-wrap gap-2">
-            ${scopeProvs.length ? scopeProvs.map((p) => `<span class="cces-badge cces-badge-neutral cces-mono">${CCES.escapeHtml(p)}</span>`).join("") : '<span class="text-muted">Không có danh sách điều khoản chi tiết.</span>'}
+        <div class="p-3 mb-3" style="background:var(--cces-surface-subtle);border:1px solid var(--cces-border);border-radius:4px;">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <div class="fw-semibold" style="font-size:13px;">Phạm vi điều khoản đã chọn (${scopeProvs.length})</div>
+            ${scopeProvs.length > 12 ? `<button type="button" class="btn-cces-outline py-0 px-2" id="btn-toggle-scope" style="font-size:12px;">Xem tất cả ${scopeProvs.length} điều khoản</button>` : ""}
+          </div>
+          <div class="d-flex flex-wrap gap-1" id="scope-provs-wrap">
+            ${scopeProvs.length ? scopeProvs.map((p, idx) => `<span class="cces-badge cces-badge-neutral cces-mono ${idx >= 12 ? "d-none scope-extra" : ""}">${CCES.escapeHtml(p)}</span>`).join("") : '<span class="text-muted">Không có danh sách điều khoản chi tiết.</span>'}
           </div>
         </div>
 
         <!-- Prepare Knowledge Panel -->
-        <div class="p-3 rounded-3" style="border:1px solid var(--cces-border);background:#FFFFFF;">
-          <div class="fw-bold mb-2" style="font-size:14px;"><i class="bi bi-cpu text-primary me-1"></i> Chuẩn bị tri thức pháp lý (Trích xuất → KG → Pellet SWRL)</div>
+        <div class="p-3" style="border:1px solid var(--cces-border);border-radius:4px;background:#FFFFFF;">
+          <div class="fw-semibold mb-2" style="font-size:14.5px;color:var(--cces-text);"><i class="bi bi-cpu me-1" style="color:var(--hust-red);"></i> Chuẩn bị tri thức pháp lý (Trích xuất → KG → Pellet SWRL)</div>
           <p class="mb-3" style="font-size:13px;color:var(--cces-text-secondary);">
             Backend luôn chạy <strong>Actual Pellet 2.3.1</strong> sau khi dựng Đồ thị Tri thức. Chế độ mặc định là <strong>CACHE_ONLY</strong> để bảo vệ API quota.
           </p>
@@ -139,6 +142,18 @@
           </table>
         </div>
       </div>`;
+
+    const toggleScopeBtn = document.getElementById("btn-toggle-scope");
+    if (toggleScopeBtn) {
+      let expanded = false;
+      toggleScopeBtn.addEventListener("click", () => {
+        expanded = !expanded;
+        document.querySelectorAll("#scope-provs-wrap .scope-extra").forEach((el) => {
+          el.classList.toggle("d-none", !expanded);
+        });
+        toggleScopeBtn.textContent = expanded ? "Thu gọn danh sách" : `Xem tất cả ${scopeProvs.length} điều khoản`;
+      });
+    }
 
     document.getElementById("btn-run-prepare").addEventListener("click", () => {
       const checked = document.querySelector('input[name="prep-mode"]:checked');

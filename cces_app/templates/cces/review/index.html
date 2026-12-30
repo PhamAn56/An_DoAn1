@@ -8,7 +8,7 @@
     <p class="cces-page-desc">Đối chiếu nguyên văn điều khoản, bằng chứng trích xuất, chẩn đoán phân loại Pellet SWRL và ghi nhận quyết định xác nhận của Chuyên viên.</p>
   </div>
   <div class="d-flex align-items-center gap-2 flex-wrap">
-    <select id="revision-selector" class="form-select form-select-sm" style="width:310px;border-radius:10px;" aria-label="Chọn KnowledgeRevision">
+    <select id="revision-selector" class="form-select form-select-sm cces-select-wide" aria-label="Chọn KnowledgeRevision">
       <option value="">Đang tải danh sách phiên bản tri thức...</option>
     </select>
     <a id="btn-goto-params" href="{% url 'cces-parameters' %}" class="btn-cces-outline">
@@ -28,8 +28,8 @@
         <h2 class="cces-card-title"><i class="bi bi-list-check"></i> Điều khoản trong phạm vi</h2>
       </div>
       <div class="d-flex gap-2 mb-3">
-        <input type="search" id="rev-search" class="form-control form-control-sm" placeholder="Tìm điều khoản..." style="border-radius:8px;">
-        <select id="rev-filter" class="form-select form-select-sm" style="width:140px;border-radius:8px;" aria-label="Lọc trạng thái rà soát">
+        <input type="search" id="rev-search" class="form-control form-control-sm" placeholder="Tìm điều khoản...">
+        <select id="rev-filter" class="form-select form-select-sm" style="width:140px;" aria-label="Lọc trạng thái rà soát">
           <option value="">Tất cả</option>
           <option value="PENDING">Chờ rà soát</option>
           <option value="DECIDED">Đã chọn quyết định</option>

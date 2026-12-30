@@ -1,62 +1,73 @@
 /* ==========================================================================
-   CCES Design System — Enterprise LegalTech & Knowledge Management Platform
+   CCES Design System — HUST / FaMI Institutional Identity
+   Compliance Cost Estimation System (Đại học Bách khoa Hà Nội · Khoa Toán – Tin)
    Tokens, Layout Shell, Components, Accessibility & Responsive Rules
    ========================================================================== */
 
 :root {
-  /* Brand & Surface Palette */
-  --cces-navy: #0B1F33;
-  --cces-navy-2: #0F2942;
-  --cces-blue: #176B87;
-  --cces-teal: #0D9488;
-  --cces-cyan: #06B6D4;
-  --cces-bg: #F5F7FA;
-  --cces-surface: #FFFFFF;
-  --cces-surface-subtle: #F8FAFC;
-  --cces-text: #172B4D;
-  --cces-text-secondary: #64748B;
-  --cces-border: #E2E8F0;
-  --cces-border-strong: #CBD5E1;
+  /* HUST Official Brand Palette */
+  --hust-red: #C8102E;
+  --hust-red-dark: #A40923;
+  --hust-red-soft: #FCE8EB;
+  --hust-red-border: #F5C2CA;
 
-  /* Semantic Status */
-  --cces-success: #16A34A;
+  /* Core Neutral Palette */
+  --cces-surface: #FFFFFF;
+  --cces-bg: #F5F5F5;
+  --cces-surface-subtle: #F8F9FA;
+  --cces-border: #D8DCE0;
+  --cces-border-strong: #BFC5CC;
+  --cces-text: #262626;
+  --cces-text-secondary: #64748B;
+
+  /* Backward-compatible semantic aliases (for existing inline styles in templates/JS) */
+  --cces-navy: #262626;
+  --cces-navy-2: #334155;
+  --cces-blue: #C8102E;
+  --cces-teal: #A40923;
+  --cces-cyan: #0369A1;
+
+  /* Semantic Status Colors (Preserved Business Meaning) */
+  --cces-success: #15803D;
   --cces-success-bg: #ECFDF3;
   --cces-success-border: #BBF7D0;
-  --cces-warning: #D97706;
+  --cces-warning: #B45309;
   --cces-warning-bg: #FFFBEB;
   --cces-warning-border: #FDE68A;
-  --cces-error: #DC2626;
+  --cces-error: #C8102E;
   --cces-error-bg: #FEF2F2;
   --cces-error-border: #FECACA;
-  --cces-info: #0284C7;
+  --cces-info: #0369A1;
   --cces-info-bg: #F0F9FF;
   --cces-info-border: #BAE6FD;
 
-  /* KG Entity Colors */
-  --kg-doc: #0B1F33;
+  /* KG Entity Colors (Preserved Semantic Distinction) */
+  --kg-doc: #A40923;
   --kg-prov: #1D4ED8;
-  --kg-proc: #7C3AED;
+  --kg-proc: #6D28D9;
   --kg-subj: #475569;
-  --kg-act: #D97706;
-  --kg-document: #0891B2;
-  --kg-comp: #0D9488;
-  --kg-est: #16A34A;
-  --kg-param: #6D28D9;
+  --kg-act: #B45309;
+  --kg-document: #0369A1;
+  --kg-comp: #0F766E;
+  --kg-est: #15803D;
+  --kg-param: #7C3AED;
   --kg-ext: #64748B;
 
-  /* Typography & Scale */
+  /* Typography */
   --cces-font: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --cces-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --cces-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
-  /* Layout & Spacing (4px / 8px grid) */
-  --sidebar-width: 252px;
-  --sidebar-collapsed: 76px;
-  --topbar-height: 64px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --shadow-card: 0 1px 2px rgba(11, 31, 51, 0.04), 0 4px 16px rgba(11, 31, 51, 0.035);
-  --shadow-hover: 0 4px 12px rgba(11, 31, 51, 0.08);
+  /* Layout & Geometry (Restrained 2-6px institutional corners) */
+  --header-height: 72px;
+  --brandbar-height: 38px;
+  --top-chrome-height: calc(var(--header-height) + var(--brandbar-height));
+  --sidebar-width: 236px;
+  --sidebar-collapsed: 60px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --shadow-card: none;
+  --shadow-hover: 0 1px 3px rgba(38, 38, 38, 0.08);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -66,230 +77,391 @@ html, body {
   margin: 0;
   font-family: var(--cces-font);
   font-size: 14px;
-  line-height: 1.55;
+  font-weight: 400;
+  line-height: 1.5;
   color: var(--cces-text);
-  background: var(--cces-bg);
+  background: var(--cces-surface);
   -webkit-font-smoothing: antialiased;
 }
 
 .font-mono, .cces-mono {
   font-family: var(--cces-mono);
-  font-size: 0.875em;
+  font-size: 0.86em;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Focus accessibility */
+code {
+  color: var(--hust-red-dark);
+  font-family: var(--cces-mono);
+  font-size: 0.88em;
+}
+
+/* Focus Accessibility */
 :focus-visible {
-  outline: 2px solid var(--cces-teal);
+  outline: 2px solid var(--hust-red);
   outline-offset: 2px;
 }
 
+/* Bootstrap Form Controls Standardization */
+.form-control,
+.form-select {
+  font-family: var(--cces-font);
+  font-size: 13.5px;
+  color: var(--cces-text);
+  border-color: var(--cces-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--cces-surface);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--hust-red);
+  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.14);
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cces-text);
+  margin-bottom: 5px;
+}
+
 /* ==========================================================================
-   Application Shell (Sidebar + Topbar + Main Canvas)
+   Application Shell: Top Institutional Header + Red Brand Bar + Light Sidebar
    ========================================================================== */
 .cces-shell {
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
+  background: var(--cces-surface);
 }
 
-.cces-sidebar {
-  width: var(--sidebar-width);
-  flex-shrink: 0;
-  background: var(--cces-navy);
-  color: #E2E8F0;
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1030;
-  transition: width 0.2s ease, transform 0.2s ease;
-  overflow: hidden;
-  background-image:
-    radial-gradient(ellipse 140% 45% at 15% 100%, rgba(13, 148, 136, 0.28) 0%, rgba(23, 107, 135, 0.10) 48%, transparent 72%),
-    radial-gradient(ellipse 90% 30% at 85% 92%, rgba(6, 182, 212, 0.16) 0%, transparent 65%);
-}
-
-.cces-shell.sidebar-collapsed .cces-sidebar {
-  width: var(--sidebar-collapsed);
-}
-
-.cces-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 20px 20px 18px;
-  text-decoration: none;
-  color: #FFFFFF;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.cces-brand-mark {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(13, 148, 136, 0.24), rgba(6, 182, 212, 0.14));
-  border: 1px solid rgba(6, 182, 212, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #5EEAD4;
-}
-
-.cces-brand-text {
-  min-width: 0;
-  transition: opacity 0.15s ease;
-}
-
-.cces-brand-title {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  color: #FFFFFF;
-}
-
-.cces-brand-sub {
-  font-size: 11px;
-  color: #94A3B8;
-  line-height: 1.3;
-  margin-top: 2px;
-}
-
-.cces-shell.sidebar-collapsed .cces-brand-text,
-.cces-shell.sidebar-collapsed .cces-nav-label,
-.cces-shell.sidebar-collapsed .cces-nav-section-title,
-.cces-shell.sidebar-collapsed .cces-sidebar-footer-text {
-  display: none;
-}
-
-.cces-nav {
-  flex: 1;
-  padding: 14px 12px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.cces-nav-section-title {
-  font-size: 10.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #64748B;
-  padding: 12px 12px 6px;
-}
-
-.cces-nav-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  color: #CBD5E1;
-  text-decoration: none;
-  font-size: 13.5px;
-  font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  white-space: nowrap;
-}
-
-.cces-nav-link i {
-  font-size: 17px;
-  width: 20px;
-  text-align: center;
-  flex-shrink: 0;
-  opacity: 0.85;
-}
-
-.cces-nav-link:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: #FFFFFF;
-}
-
-.cces-nav-link.active {
-  background: linear-gradient(90deg, var(--cces-teal) 0%, var(--cces-blue) 100%);
-  color: #FFFFFF;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
-}
-
-.cces-nav-link.active i {
-  opacity: 1;
-}
-
-.cces-sidebar-footer {
-  padding: 14px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 11.5px;
-  color: #94A3B8;
-}
-
-/* Main Column */
-.cces-main-wrap {
-  flex: 1;
-  min-width: 0;
-  margin-left: var(--sidebar-width);
-  display: flex;
-  flex-direction: column;
-  transition: margin-left 0.2s ease;
-}
-
-.cces-shell.sidebar-collapsed .cces-main-wrap {
-  margin-left: var(--sidebar-collapsed);
-}
-
-.cces-topbar {
-  height: var(--topbar-height);
+/* Top White Header with HUST & FaMI Official Logos */
+.cces-inst-header {
+  height: var(--header-height);
   background: var(--cces-surface);
   border-bottom: 1px solid var(--cces-border);
-  padding: 0 28px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   position: sticky;
   top: 0;
-  z-index: 1020;
+  z-index: 1040;
 }
 
-.cces-topbar-left {
+.cces-inst-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.cces-logo-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.cces-logo-img {
+  height: 52px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.cces-logo-divider {
+  width: 1px;
+  height: 42px;
+  background: var(--cces-border);
+  flex-shrink: 0;
+}
+
+.cces-inst-titles {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.25;
+  min-width: 0;
+  padding-left: 2px;
+}
+
+.cces-inst-uni {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--hust-red);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cces-inst-faculty {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--cces-text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.cces-inst-right {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-shrink: 0;
+}
+
+.cces-user-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+}
+
+.cces-user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cces-text);
+  white-space: nowrap;
+}
+
+.cces-user-role {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--cces-text-secondary);
+  white-space: nowrap;
+}
+
+.cces-header-vsep {
+  width: 1px;
+  height: 26px;
+  background: var(--cces-border);
+}
+
+.btn-cces-logout {
+  background: var(--cces-surface);
+  border: 1px solid var(--hust-red);
+  color: var(--hust-red);
+  font-family: var(--cces-font);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-cces-logout:hover {
+  background: var(--hust-red-soft);
+  color: var(--hust-red-dark);
+  border-color: var(--hust-red-dark);
+}
+
+/* Full-width HUST Red System Bar */
+.cces-brand-bar {
+  height: var(--brandbar-height);
+  background: var(--hust-red);
+  color: #FFFFFF;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: var(--header-height);
+  z-index: 1035;
+}
+
+.cces-brand-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
 
 .cces-sidebar-toggle {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid var(--cces-border);
-  background: var(--cces-surface);
-  color: var(--cces-text-secondary);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #FFFFFF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease;
+  flex-shrink: 0;
 }
 
 .cces-sidebar-toggle:hover {
+  background: var(--hust-red-dark);
+}
+
+.cces-system-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cces-system-sep {
+  opacity: 0.65;
+  margin: 0 6px;
+  font-weight: 400;
+}
+
+/* Workspace Body (Sidebar + Main Area) */
+.cces-body-wrap {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - var(--top-chrome-height));
+  background: var(--cces-surface);
+}
+
+/* Light Institutional Sidebar */
+.cces-sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
   background: var(--cces-bg);
+  border-right: 1px solid var(--cces-border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: var(--top-chrome-height);
+  height: calc(100vh - var(--top-chrome-height));
+  z-index: 1020;
+  transition: width 0.18s ease, transform 0.18s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.cces-shell.sidebar-collapsed .cces-sidebar {
+  width: var(--sidebar-collapsed);
+}
+
+.cces-nav {
+  flex: 1;
+  padding: 6px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cces-nav-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cces-text-secondary);
+  padding: 12px 16px 5px;
+  white-space: nowrap;
+}
+
+.cces-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 16px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid #E8EBEE;
   color: var(--cces-text);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.12s ease, color 0.12s ease;
+  white-space: nowrap;
+}
+
+.cces-nav-link i {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+  color: #475569;
+}
+
+.cces-nav-link:hover {
+  background: #ECEEF1;
+  color: var(--cces-text);
+}
+
+.cces-nav-link.active {
+  background: var(--hust-red-soft);
+  color: var(--hust-red-dark);
+  font-weight: 600;
+  border-left-color: var(--hust-red);
+}
+
+.cces-nav-link.active i {
+  color: var(--hust-red);
+}
+
+.cces-shell.sidebar-collapsed .cces-nav-label,
+.cces-shell.sidebar-collapsed .cces-nav-section-title,
+.cces-shell.sidebar-collapsed .cces-sidebar-footer-text {
+  display: none;
+}
+
+.cces-shell.sidebar-collapsed .cces-nav-link {
+  justify-content: center;
+  padding: 11px 0;
+}
+
+.cces-sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--cces-border);
+  font-size: 11.5px;
+  color: var(--cces-text-secondary);
+  background: var(--cces-bg);
+}
+
+.cces-sidebar-footer-title {
+  color: var(--cces-text);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+/* Main Column */
+.cces-main-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--cces-surface);
+}
+
+.cces-content {
+  padding: 18px 26px 36px;
+  flex: 1;
+  max-width: 1520px;
+  width: 100%;
+}
+
+/* Breadcrumb Bar (Inline above Page Header) */
+.cces-breadcrumb-wrap {
+  margin-bottom: 10px;
 }
 
 .cces-breadcrumb {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
+  gap: 7px;
+  font-size: 13px;
   color: var(--cces-text-secondary);
   margin: 0;
   padding: 0;
@@ -302,82 +474,30 @@ html, body {
 }
 
 .cces-breadcrumb a:hover {
-  color: var(--cces-blue);
+  color: var(--hust-red);
+  text-decoration: underline;
 }
 
 .cces-breadcrumb .current {
-  color: var(--cces-text);
+  color: var(--hust-red);
   font-weight: 600;
 }
 
-.cces-topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.cces-user-chip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 12px 5px 6px;
-  border-radius: 999px;
-  background: var(--cces-surface-subtle);
-  border: 1px solid var(--cces-border);
-}
-
-.cces-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--cces-blue), var(--cces-teal));
-  color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-transform: uppercase;
-}
-
-.cces-user-meta {
-  line-height: 1.2;
-}
-
-.cces-user-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--cces-text);
-}
-
-.cces-user-role {
-  font-size: 11px;
-  color: var(--cces-text-secondary);
-}
-
-/* Main Content Area */
-.cces-content {
-  padding: 24px 28px 36px;
-  flex: 1;
-  max-width: 1600px;
-  width: 100%;
-  margin: 0 auto;
-}
-
+/* Page Header */
 .cces-page-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
 .cces-page-title {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--cces-text);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--hust-red);
   margin: 0;
 }
 
@@ -388,14 +508,50 @@ html, body {
 }
 
 /* ==========================================================================
-   Cards, Buttons, Badges, Tables, States
+   Panels, Cards, Buttons, Badges, Tables, Alerts
    ========================================================================== */
 .cces-card {
   background: var(--cces-surface);
   border: 1px solid var(--cces-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  padding: 22px 24px;
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+/* Institutional Panel with Subtle Gray Header Strip (Matches Concept) */
+.cces-panel {
+  background: var(--cces-surface);
+  border: 1px solid var(--cces-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.cces-panel-header {
+  background: var(--cces-bg);
+  border-bottom: 1px solid var(--cces-border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cces-panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cces-text);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cces-panel-title i {
+  color: var(--cces-text-secondary);
+  font-size: 15px;
+}
+
+.cces-panel-body {
+  padding: 14px 16px;
 }
 
 .cces-card-header {
@@ -403,12 +559,14 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--cces-border);
 }
 
 .cces-card-title {
-  font-size: 15.5px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--cces-text);
   margin: 0;
   display: flex;
@@ -417,34 +575,36 @@ html, body {
 }
 
 .cces-card-title i {
-  color: var(--cces-blue);
+  color: var(--hust-red);
 }
 
-/* Buttons */
+/* Primary & Outline Buttons */
 .btn-cces-primary {
-  background: linear-gradient(135deg, var(--cces-blue) 0%, var(--cces-teal) 100%);
-  border: none;
+  background: var(--hust-red);
+  border: 1px solid var(--hust-red);
   color: #FFFFFF;
-  font-weight: 600;
-  font-size: 13.5px;
-  padding: 9px 16px;
-  border-radius: 10px;
+  font-family: var(--cces-font);
+  font-weight: 500;
+  font-size: 14px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  gap: 7px;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
   text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn-cces-primary:hover {
+  background: var(--hust-red-dark);
+  border-color: var(--hust-red-dark);
   color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(23, 107, 135, 0.28);
-  transform: translateY(-1px);
 }
 
 .btn-cces-primary:disabled {
   opacity: 0.55;
-  transform: none;
   cursor: not-allowed;
 }
 
@@ -452,69 +612,56 @@ html, body {
   background: var(--cces-surface);
   border: 1px solid var(--cces-border-strong);
   color: var(--cces-text);
+  font-family: var(--cces-font);
   font-weight: 500;
   font-size: 13.5px;
-  padding: 8px 14px;
-  border-radius: 10px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
 }
 
 .btn-cces-outline:hover {
-  background: var(--cces-surface-subtle);
-  border-color: var(--cces-blue);
-  color: var(--cces-blue);
+  background: var(--cces-bg);
+  border-color: var(--hust-red);
+  color: var(--hust-red);
 }
 
-/* Active Analysis Hero Banner (Inspired by CCES Reference UI) */
+/* Active Analysis Summary Banner (Clean Institutional — No Dark Gradient) */
 .cces-hero-banner {
-  background: linear-gradient(115deg, #0B1F33 0%, #113954 55%, #12586D 100%);
-  border-radius: var(--radius-lg);
-  padding: 22px 24px 24px;
-  color: #FFFFFF;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 8px 24px rgba(11, 31, 51, 0.14);
-}
-
-.cces-hero-banner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 50% 90% at 88% 15%, rgba(6, 182, 212, 0.22) 0%, transparent 65%),
-    radial-gradient(ellipse 40% 70% at 68% 95%, rgba(13, 148, 136, 0.18) 0%, transparent 65%);
-  pointer-events: none;
-}
-
-.cces-hero-banner > * {
-  position: relative;
-  z-index: 1;
+  background: var(--cces-surface);
+  border: 1px solid var(--cces-border);
+  border-top: 3px solid var(--hust-red);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  color: var(--cces-text);
 }
 
 .cces-hero-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .cces-hero-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(13, 148, 136, 0.28);
-  border: 1px solid rgba(94, 234, 212, 0.35);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--hust-red-soft);
+  border: 1px solid var(--hust-red-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  color: #5EEAD4;
+  font-size: 18px;
+  color: var(--hust-red);
   flex-shrink: 0;
 }
 
@@ -522,20 +669,22 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #FFFFFF;
-  color: var(--cces-navy);
+  background: var(--cces-bg);
+  border: 1px solid var(--cces-border);
+  color: var(--cces-text);
   font-family: var(--cces-mono);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 12px;
-  padding: 4px 11px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
 }
 
-/* Horizontal Workflow Stepper Card */
+/* Horizontal Workflow Stepper */
 .cces-stepper-card {
-  background: #FFFFFF;
-  border-radius: 12px;
-  padding: 18px 20px;
+  background: var(--cces-surface-subtle);
+  border: 1px solid var(--cces-border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
   color: var(--cces-text);
 }
 
@@ -559,32 +708,32 @@ html, body {
 .cces-step:not(:last-child)::after {
   content: "";
   position: absolute;
-  top: 15px;
-  left: calc(50% + 18px);
-  right: calc(-50% + 18px);
+  top: 14px;
+  left: calc(50% + 16px);
+  right: calc(-50% + 16px);
   height: 2px;
   background: var(--cces-border);
   z-index: 0;
 }
 
 .cces-step.done:not(:last-child)::after {
-  background: var(--cces-teal);
+  background: var(--cces-success);
 }
 
 .cces-step-dot {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 600;
   position: relative;
   z-index: 1;
-  background: #F1F5F9;
-  color: #64748B;
-  border: 2px solid var(--cces-border);
+  background: var(--cces-surface);
+  color: var(--cces-text-secondary);
+  border: 2px solid var(--cces-border-strong);
 }
 
 .cces-step.done .cces-step-dot {
@@ -594,10 +743,9 @@ html, body {
 }
 
 .cces-step.current .cces-step-dot {
-  background: var(--cces-blue);
-  border-color: var(--cces-blue);
+  background: var(--hust-red);
+  border-color: var(--hust-red);
   color: #FFFFFF;
-  box-shadow: 0 0 0 4px rgba(23, 107, 135, 0.18);
 }
 
 .cces-step.failed .cces-step-dot {
@@ -607,15 +755,16 @@ html, body {
 }
 
 .cces-step-label {
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--cces-text-secondary);
 }
 
 .cces-step.done .cces-step-label,
 .cces-step.current .cces-step-label {
   color: var(--cces-text);
+  font-weight: 600;
 }
 
 /* KPI Cards */
@@ -623,29 +772,31 @@ html, body {
   background: var(--cces-surface);
   border: 1px solid var(--cces-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-  padding: 18px 20px;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   height: 100%;
 }
 
 .cces-kpi-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 18px;
   flex-shrink: 0;
+  background: var(--cces-bg);
+  color: var(--cces-text);
+  border: 1px solid var(--cces-border);
 }
 
-.cces-kpi-icon.blue { background: #EFF6FF; color: var(--cces-blue); }
-.cces-kpi-icon.teal { background: #F0FDFA; color: var(--cces-teal); }
-.cces-kpi-icon.cyan { background: #ECFEFF; color: #0891B2; }
-.cces-kpi-icon.green { background: #ECFDF3; color: var(--cces-success); }
+.cces-kpi-icon.blue  { background: var(--hust-red-soft); color: var(--hust-red); border-color: var(--hust-red-border); }
+.cces-kpi-icon.teal  { background: var(--cces-info-bg); color: var(--cces-info); border-color: var(--cces-info-border); }
+.cces-kpi-icon.cyan  { background: var(--cces-bg); color: var(--cces-text); border-color: var(--cces-border); }
+.cces-kpi-icon.green { background: var(--cces-success-bg); color: var(--cces-success); border-color: var(--cces-success-border); }
 
 .cces-kpi-label {
   font-size: 12.5px;
@@ -654,61 +805,68 @@ html, body {
 }
 
 .cces-kpi-value {
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.15;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--cces-text);
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
 }
 
-/* Semantic Status Badges (Icon + Text for Accessibility) */
+/* Semantic Status Badges (Clean Institutional Pills, 4px radius or compact badge) */
 .cces-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   border: 1px solid transparent;
 }
 
 .cces-badge-success { background: var(--cces-success-bg); color: #15803D; border-color: var(--cces-success-border); }
-.cces-badge-warning { background: var(--cces-warning-bg); color: #B45309; border-color: var(--cces-warning-border); }
+.cces-badge-warning { background: var(--cces-warning-bg); color: #92400E; border-color: var(--cces-warning-border); }
 .cces-badge-error   { background: var(--cces-error-bg); color: #B91C1C; border-color: var(--cces-error-border); }
 .cces-badge-info    { background: var(--cces-info-bg); color: #0369A1; border-color: var(--cces-info-border); }
 .cces-badge-neutral { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }
 
-/* Tables */
+/* Traditional Business Data Tables */
 .cces-table-wrap {
   overflow-x: auto;
+  border: 1px solid var(--cces-border);
+  border-radius: var(--radius-sm);
 }
 
 .cces-table {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
+  border-collapse: collapse;
   font-size: 13.5px;
+  line-height: 1.45;
+  margin: 0;
 }
 
 .cces-table thead th {
-  background: var(--cces-surface-subtle);
-  color: var(--cces-text-secondary);
-  font-size: 12px;
+  background: var(--cces-bg);
+  color: var(--cces-text);
+  font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--cces-border);
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--cces-border-strong);
   white-space: nowrap;
+  text-align: left;
 }
 
 .cces-table tbody td {
-  padding: 13px 14px;
-  border-bottom: 1px solid var(--cces-border);
+  padding: 11px 12px;
+  border-bottom: 1px solid #E2E6EA;
   vertical-align: middle;
+  color: var(--cces-text);
+}
+
+.cces-table tbody tr:nth-child(even) td {
+  background: #FCFCFD;
 }
 
 .cces-table tbody tr:last-child td {
@@ -716,16 +874,94 @@ html, body {
 }
 
 .cces-table tbody tr:hover td {
-  background: #F8FAFC;
+  background: #F5F7F9;
 }
 
-/* Preview Warning Banner */
+/* Technical Identifier Wrapping & Tooltip Helpers */
+.cces-id-cell {
+  font-family: var(--cces-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--cces-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.cces-sub-id {
+  font-family: var(--cces-mono);
+  font-size: 11.5px;
+  color: var(--cces-text-secondary);
+  display: block;
+  max-width: 165px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.cces-select-wide {
+  min-width: 380px;
+  max-width: 620px;
+  width: 100%;
+}
+
+.cces-formula-box {
+  background: var(--cces-surface-subtle);
+  border: 1px solid var(--cces-border);
+  border-left: 3px solid var(--hust-red);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-family: var(--cces-mono);
+  font-size: 13px;
+  color: var(--cces-text);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.cces-copy-mini {
+  border: none;
+  background: transparent;
+  color: var(--cces-text-secondary);
+  padding: 0 3px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.cces-copy-mini:hover {
+  color: var(--hust-red);
+}
+
+/* Results Run Header & Metadata */
+.cces-run-heading {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--hust-red);
+  margin: 0;
+  font-family: var(--cces-mono);
+  letter-spacing: -0.01em;
+}
+
+.cces-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 12.5px;
+  color: var(--cces-text-secondary);
+  margin-top: 6px;
+}
+
+.cces-meta-sep {
+  color: var(--cces-border-strong);
+}
+
+/* Technical Preview Warning Banner */
 .cces-preview-alert {
   background: var(--cces-warning-bg);
   border: 1px solid var(--cces-warning-border);
-  border-left: 4px solid var(--cces-warning);
-  border-radius: var(--radius-md);
-  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
   color: #92400E;
   display: flex;
   align-items: flex-start;
@@ -733,18 +969,27 @@ html, body {
   font-size: 13.5px;
 }
 
+/* Aggregation Safety Note Box */
+.cces-info-box {
+  background: var(--cces-surface-subtle);
+  border: 1px solid var(--cces-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
 /* Empty & Loading States */
 .cces-empty-state {
   text-align: center;
-  padding: 36px 20px;
+  padding: 32px 20px;
   color: var(--cces-text-secondary);
 }
 
 .cces-empty-state i {
-  font-size: 32px;
+  font-size: 28px;
   color: #94A3B8;
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 /* Traceability Chain Cards */
@@ -758,137 +1003,148 @@ html, body {
 
 .cces-trace-node {
   flex: 1;
-  min-width: 170px;
+  min-width: 165px;
   background: var(--cces-surface-subtle);
   border: 1px solid var(--cces-border);
-  border-radius: 12px;
-  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
   overflow: hidden;
 }
 
 .cces-trace-node .cces-mono {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
 }
 
 .cces-trace-arrow {
   display: flex;
   align-items: center;
-  color: var(--cces-teal);
-  font-size: 18px;
+  color: var(--hust-red);
+  font-size: 16px;
   flex-shrink: 0;
 }
 
-/* Split View (Documents & Knowledge Review) */
+/* Split View (Documents, Workspace, Knowledge Review) */
 .cces-split-grid {
   display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 20px;
+  grid-template-columns: 330px 1fr;
+  gap: 18px;
   align-items: start;
 }
 
 .cces-list-item {
   border: 1px solid var(--cces-border);
-  border-radius: 10px;
-  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
   background: var(--cces-surface);
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .cces-list-item:hover {
-  border-color: var(--cces-blue);
-  background: #F8FAFC;
+  border-color: var(--hust-red);
+  background: #FAFAFA;
 }
 
 .cces-list-item.selected {
-  border-color: var(--cces-teal);
-  background: #F0FDFA;
-  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
+  border-color: var(--hust-red);
+  background: var(--hust-red-soft);
 }
 
 /* Evidence Highlight Box */
 .cces-evidence-box {
-  background: #F0FDFA;
-  border: 1px solid #99F6E4;
-  border-left: 4px solid var(--cces-teal);
-  border-radius: 10px;
-  padding: 12px 14px;
+  background: #FAFAFA;
+  border: 1px solid var(--cces-border);
+  border-left: 3px solid var(--hust-red);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
   font-size: 13px;
-  color: #134E4A;
+  color: var(--cces-text);
 }
 
 /* Cytoscape Knowledge Graph Explorer */
 .cces-graph-layout {
   display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
   align-items: stretch;
+}
+
+.cces-graph-layout > * {
+  min-width: 0;
+}
+
+.cces-graph-layout.panel-collapsed {
+  grid-template-columns: 1fr;
+}
+
+.cces-graph-layout.panel-collapsed #entity-detail-panel {
+  display: none !important;
 }
 
 .cces-cy-canvas {
   width: 100%;
-  height: 600px;
-  background: #FAFCFF;
+  height: calc(100vh - 335px);
+  min-height: 460px;
+  max-height: 620px;
+  background: #FAFAFA;
   border: 1px solid var(--cces-border);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 
 .cces-legend-dot {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   display: inline-block;
   flex-shrink: 0;
 }
 
-/* Login Page */
+/* Login Page (Institutional Split / Clean Card) */
 .cces-login-page {
   min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  display: flex;
+  flex-direction: column;
   background: var(--cces-bg);
 }
 
-.cces-login-brand-panel {
-  background: linear-gradient(155deg, #0B1F33 0%, #0F2E4A 52%, #115368 100%);
-  color: #FFFFFF;
-  padding: 48px 56px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-}
-
-.cces-login-brand-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 80% 80%, rgba(13, 148, 136, 0.30), transparent 55%),
-    radial-gradient(circle at 18% 20%, rgba(6, 182, 212, 0.16), transparent 48%);
-  pointer-events: none;
-}
-
-.cces-login-brand-panel > * { position: relative; z-index: 1; }
-
-.cces-login-form-panel {
+.cces-login-main {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 28px;
+  padding: 36px 20px;
 }
 
 .cces-login-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   background: var(--cces-surface);
   border: 1px solid var(--cces-border);
-  border-radius: 18px;
-  padding: 36px 34px;
-  box-shadow: 0 10px 30px rgba(11, 31, 51, 0.06);
+  border-top: 4px solid var(--hust-red);
+  border-radius: var(--radius-md);
+  padding: 30px 30px 28px;
+}
+
+/* Modals */
+.modal-content {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--cces-border) !important;
+}
+
+/* Nav Tabs Override */
+.nav-tabs {
+  border-bottom-color: var(--cces-border);
+}
+.nav-tabs .nav-link {
+  color: var(--cces-text-secondary);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  font-size: 13.5px;
+}
+.nav-tabs .nav-link.active {
+  color: var(--hust-red);
+  border-color: var(--cces-border) var(--cces-border) var(--cces-surface);
 }
 
 /* Responsive */
@@ -901,11 +1157,19 @@ html, body {
 }
 
 @media (max-width: 900px) {
-  .cces-login-page { grid-template-columns: 1fr; }
-  .cces-login-brand-panel { display: none; }
-  .cces-sidebar { transform: translateX(-100%); }
-  .cces-shell.mobile-open .cces-sidebar { transform: translateX(0); }
-  .cces-main-wrap { margin-left: 0 !important; }
-  .cces-content { padding: 18px 16px 28px; }
-  .cces-topbar { padding: 0 16px; }
+  .cces-inst-uni { font-size: 15px; }
+  .cces-inst-faculty { font-size: 12px; }
+  .cces-logo-img { height: 36px; }
+  .cces-sidebar {
+    position: fixed;
+    top: var(--top-chrome-height);
+    left: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.12);
+  }
+  .cces-shell.mobile-open .cces-sidebar {
+    transform: translateX(0);
+  }
+  .cces-content { padding: 16px 14px 28px; }
 }

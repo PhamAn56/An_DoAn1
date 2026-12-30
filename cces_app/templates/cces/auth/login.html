@@ -6,76 +6,66 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>Đăng nhập — CCES</title>
+
+  <!-- Local Vendor Assets (Offline Ready — Zero External CDN Dependency) -->
+  <link href="{% static 'cces/vendor/fonts/be-vietnam-pro/be-vietnam-pro.css' %}" rel="stylesheet">
   <link href="{% static 'cces/vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
   <link href="{% static 'cces/vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
   <link href="{% static 'cces/css/design-system.css' %}" rel="stylesheet">
 </head>
 <body>
   <div class="cces-login-page">
-    <!-- Brand Story Panel -->
-    <section class="cces-login-brand-panel" aria-label="Giới thiệu hệ thống CCES">
-      <div class="d-flex align-items-center gap-3">
-        <div class="cces-brand-mark" style="width:46px;height:46px;">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-            <polyline points="2 12 12 17 22 12"></polyline>
-            <polyline points="2 17 12 22 22 17"></polyline>
-          </svg>
+    <!-- Institutional White Header with Official HUST & FaMI Logos -->
+    <header class="cces-inst-header">
+      <div class="cces-inst-left">
+        <div class="cces-logo-group">
+          <img src="{% static 'cces/img/hust-logo.png' %}" alt="Logo Đại học Bách khoa Hà Nội" class="cces-logo-img">
+          <span class="cces-logo-divider" aria-hidden="true"></span>
+          <img src="{% static 'cces/img/fami-logo.png' %}" alt="Logo Khoa Toán – Tin" class="cces-logo-img">
         </div>
-        <div>
-          <div style="font-size:20px;font-weight:700;letter-spacing:0.05em;">CCES</div>
-          <div style="font-size:12.5px;color:#94A3B8;">Compliance Cost Estimation System</div>
+        <div class="cces-inst-titles">
+          <span class="cces-inst-uni">ĐẠI HỌC BÁCH KHOA HÀ NỘI</span>
+          <span class="cces-inst-faculty">KHOA TOÁN – TIN</span>
         </div>
       </div>
-
-      <div style="max-width:460px;">
-        <h1 style="font-size:30px;font-weight:700;line-height:1.28;letter-spacing:-0.02em;margin-bottom:16px;">
-          Ước tính chi phí tuân thủ văn bản quy phạm pháp luật có khả năng truy vết
-        </h1>
-        <p style="font-size:14.5px;color:#CBD5E1;line-height:1.7;margin-bottom:28px;">
-          Nền tảng kết hợp Mô hình Quy trình Nghiệp vụ (BPM), Ontology &amp; Suy luận SWRL Pellet, Đồ thị Tri thức (Knowledge Graph) và Mô hình Chi phí Tiêu chuẩn (SCM).
-        </p>
-        <div class="d-flex flex-column gap-3" style="font-size:13.5px;color:#E2E8F0;">
-          <div class="d-flex align-items-center gap-2"><i class="bi bi-check2-circle text-info"></i> Trích xuất nghĩa vụ pháp lý có kiểm chứng nguyên văn</div>
-          <div class="d-flex align-items-center gap-2"><i class="bi bi-check2-circle text-info"></i> Phân loại chi phí bằng Pellet SWRL &amp; Rà soát Chuyên viên</div>
-          <div class="d-flex align-items-center gap-2"><i class="bi bi-check2-circle text-info"></i> Truy vết đầy đủ từ điều khoản đến từng ước tính chi phí</div>
-        </div>
+      <div class="d-none d-md-block text-end" style="font-size:12.5px;color:var(--cces-text-secondary);">
+        Đồ án 1 — Chuyên ngành Hệ thống thông tin quản lý
       </div>
+    </header>
 
-      <div style="font-size:12px;color:#94A3B8;">
-        Đồ án 1 — Hệ thống thông tin quản lý · Đại học Bách khoa Hà Nội
+    <!-- HUST Red System Identity Bar -->
+    <div class="cces-brand-bar" role="banner">
+      <div class="cces-system-name">
+        CCES<span class="cces-system-sep">|</span>Hệ thống ước tính chi phí tuân thủ văn bản quy phạm pháp luật
       </div>
-    </section>
+    </div>
 
-    <!-- Login Form Panel -->
-    <main class="cces-login-form-panel">
+    <!-- Centered Institutional Login Card -->
+    <main class="cces-login-main">
       <div class="cces-login-card">
-        <div class="mb-4">
-          <div class="d-flex align-items-center gap-2 mb-2 d-lg-none">
-            <span class="cces-badge cces-badge-info">CCES</span>
-          </div>
-          <h2 style="font-size:22px;font-weight:700;margin:0;color:var(--cces-text);">Đăng nhập hệ thống</h2>
+        <div class="mb-4 pb-3" style="border-bottom:1px solid var(--cces-border);">
+          <h1 style="font-size:22px;font-weight:600;margin:0;color:var(--hust-red);">Đăng nhập hệ thống</h1>
           <p class="mt-1 mb-0" style="font-size:13.5px;color:var(--cces-text-secondary);">
             Sử dụng tài khoản Chuyên viên phân tích hoặc Quản trị viên được cấp.
           </p>
         </div>
 
-        <div id="login-error" class="alert alert-danger d-none py-2 px-3" role="alert" style="font-size:13px;border-radius:10px;"></div>
+        <div id="login-error" class="alert alert-danger d-none py-2 px-3" role="alert" style="font-size:13px;border-radius:4px;"></div>
 
         <form id="cces-login-form" novalidate>
           {% csrf_token %}
           <input type="hidden" id="login-next" value="{{ next_url|default:'/' }}">
 
           <div class="mb-3">
-            <label for="username" class="form-label fw-semibold" style="font-size:13px;">Tên đăng nhập</label>
+            <label for="username" class="form-label">Tên đăng nhập</label>
             <input type="text" class="form-control" id="username" name="username" autocomplete="username" required
-                   placeholder="Nhập tên đăng nhập" style="padding:10px 12px;border-radius:10px;">
+                   placeholder="Nhập tên đăng nhập" style="padding:9px 12px;">
           </div>
 
           <div class="mb-4">
-            <label for="password" class="form-label fw-semibold" style="font-size:13px;">Mật khẩu</label>
+            <label for="password" class="form-label">Mật khẩu</label>
             <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required
-                   placeholder="Nhập mật khẩu" style="padding:10px 12px;border-radius:10px;">
+                   placeholder="Nhập mật khẩu" style="padding:9px 12px;">
           </div>
 
           <button type="submit" class="btn-cces-primary w-100 justify-content-center py-2" id="login-submit">
@@ -83,6 +73,11 @@
             <span id="login-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
           </button>
         </form>
+
+        <div class="mt-4 pt-3" style="border-top:1px solid var(--cces-border);font-size:12px;color:var(--cces-text-secondary);line-height:1.55;">
+          <div><strong>CCES Ontology v1.0.0</strong> · Standard Cost Model · Pellet SWRL</div>
+          <div>Nền tảng hỗ trợ trích xuất nghĩa vụ pháp lý, suy luận đồ thị tri thức và truy vết ước tính chi phí tuân thủ.</div>
+        </div>
       </div>
     </main>
   </div>

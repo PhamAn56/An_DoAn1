@@ -2,67 +2,84 @@
 {% load static %}
 
 {% block content %}
-<div class="cces-page-header">
+<div class="cces-page-header mb-2">
   <div>
     <h1 class="cces-page-title">Khám phá Đồ thị Tri thức (Knowledge Graph Explorer)</h1>
     <p class="cces-page-desc">Trực quan hóa đồ thị nghiệp vụ CCES từ RDF/OWL thực tế (loại trừ TBox, RDF lists và SWRL atoms).</p>
   </div>
   <div class="d-flex gap-2 align-items-center flex-wrap">
-    <select id="graph-calc-selector" class="form-select form-select-sm" style="width:300px;border-radius:10px;" aria-label="Chọn CalculationRun">
-      <option value="">Đang tải danh sách phiên tính toán...</option>
-    </select>
-    <button type="button" class="btn-cces-outline d-none" id="btn-reset-full-graph">
+    <button type="button" class="btn-cces-primary d-none py-1 px-3" id="btn-reset-full-graph" style="font-size:13px;">
       <i class="bi bi-arrows-fullscreen"></i> Xem toàn bộ đồ thị
     </button>
   </div>
 </div>
 
-<!-- Toolbar & Filters -->
-<section class="cces-card py-3 mb-3" aria-label="Công cụ điều khiển đồ thị">
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <input type="search" id="graph-search" class="form-control form-control-sm" placeholder="Tìm thực thể (node)..." style="width:210px;border-radius:8px;">
-      <select id="graph-type-filter" class="form-select form-select-sm" style="width:185px;border-radius:8px;" aria-label="Lọc loại thực thể">
-        <option value="">Tất cả loại thực thể</option>
-      </select>
-      <select id="graph-layout-select" class="form-select form-select-sm" style="width:155px;border-radius:8px;" aria-label="Chọn bố cục đồ thị">
-        <option value="cose">Bố cục Force (COSE)</option>
-        <option value="breadthfirst">Phân cấp (Tree)</option>
-        <option value="circle">Vòng tròn (Circle)</option>
-      </select>
+<!-- Row 1: CalculationRun Selector + Search / Filter / Layout / Controls -->
+<section class="cces-card py-2 px-3 mb-2" aria-label="Công cụ điều khiển đồ thị">
+  <div class="row g-2 align-items-center">
+    <div class="col-12 col-xl-5">
+      <div class="d-flex align-items-center gap-2">
+        <label for="graph-calc-selector" class="form-label mb-0 text-nowrap" style="font-size:12.5px;color:var(--cces-text-secondary);">Phiên tính:</label>
+        <select id="graph-calc-selector" class="form-select form-select-sm flex-grow-1" aria-label="Chọn CalculationRun">
+          <option value="">Đang tải danh sách phiên tính toán...</option>
+        </select>
+      </div>
     </div>
-    <div class="d-flex align-items-center gap-1">
-      <button type="button" class="btn-cces-outline py-1 px-2" id="btn-zoom-in" title="Phóng to" aria-label="Phóng to"><i class="bi bi-zoom-in"></i></button>
-      <button type="button" class="btn-cces-outline py-1 px-2" id="btn-zoom-out" title="Thu nhỏ" aria-label="Thu nhỏ"><i class="bi bi-zoom-out"></i></button>
-      <button type="button" class="btn-cces-outline py-1 px-2" id="btn-fit" title="Vừa khung hình" aria-label="Vừa khung hình"><i class="bi bi-aspect-ratio"></i></button>
-      <button type="button" class="btn-cces-outline py-1 px-2" id="btn-reset-layout" title="Đặt lại bố cục" aria-label="Đặt lại bố cục"><i class="bi bi-arrow-counterclockwise"></i></button>
+    <div class="col-12 col-xl-7">
+      <div class="d-flex flex-wrap align-items-center justify-content-xl-end gap-2">
+        <input type="search" id="graph-search" class="form-control form-control-sm" placeholder="Tìm thực thể hoặc URI..." style="width:185px;">
+        <select id="graph-type-filter" class="form-select form-select-sm" style="width:210px;" aria-label="Lọc loại thực thể">
+          <option value="">Tất cả loại thực thể</option>
+        </select>
+        <select id="graph-layout-select" class="form-select form-select-sm" style="width:205px;" aria-label="Chọn bố cục đồ thị">
+          <option value="cose">Bố cục Force (Tổng thể)</option>
+          <option value="layered">Phân tầng ngang (Truy vết)</option>
+          <option value="breadthfirst">Cây phân cấp (Tree)</option>
+          <option value="circle">Vòng tròn (Circle)</option>
+        </select>
+        <button type="button" class="btn-cces-outline py-1 px-2 d-none" id="btn-clear-filter" style="font-size:12.5px;">
+          <i class="bi bi-x-circle"></i> Bỏ lọc
+        </button>
+        <div class="d-inline-flex align-items-center gap-1">
+          <button type="button" class="btn-cces-outline py-1 px-2" id="btn-zoom-in" title="Phóng to" aria-label="Phóng to"><i class="bi bi-zoom-in"></i></button>
+          <button type="button" class="btn-cces-outline py-1 px-2" id="btn-zoom-out" title="Thu nhỏ" aria-label="Thu nhỏ"><i class="bi bi-zoom-out"></i></button>
+          <button type="button" class="btn-cces-outline py-1 px-2" id="btn-fit" title="Vừa khung hình (Fit to View)" aria-label="Vừa khung hình"><i class="bi bi-aspect-ratio"></i></button>
+          <button type="button" class="btn-cces-outline py-1 px-2" id="btn-reset-layout" title="Đặt lại bố cục" aria-label="Đặt lại bố cục"><i class="bi bi-arrow-counterclockwise"></i></button>
+          <button type="button" class="btn-cces-outline py-1 px-2" id="btn-toggle-detail-panel" title="Mở rộng / thu gọn bảng chi tiết" aria-label="Mở rộng hoặc thu gọn bảng chi tiết" style="font-size:12.5px;">
+            <i class="bi bi-layout-sidebar-inset"></i> <span class="d-none d-md-inline">Chi tiết</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<div id="graph-warnings-slot" class="mb-3"></div>
+<div id="graph-warnings-slot" class="mb-2"></div>
 
-<!-- Main Graph Canvas + Entity Detail Side Panel -->
-<div class="cces-graph-layout" data-initial-calc="{{ initial_calc_id }}" data-initial-root="{{ initial_root_uri }}">
-  <section class="cces-card p-3 d-flex flex-column">
-    <div class="d-flex justify-content-between align-items-center mb-2 px-1" style="font-size:12.5px;color:var(--cces-text-secondary);">
-      <span id="graph-stats">Đang tải đồ thị...</span>
-      <span>Nhấp chọn thực thể để tô sáng lân cận và xem thuộc tính</span>
+<!-- Main Graph Canvas + Collapsible Entity Detail Side Panel (Collapsed by default until node tap) -->
+<div class="cces-graph-layout panel-collapsed" id="cces-graph-layout" data-initial-calc="{{ initial_calc_id }}" data-initial-root="{{ initial_root_uri }}">
+  <section class="cces-card p-2 px-3 d-flex flex-column">
+    <!-- Stats + Inline Legend (Always visible inside viewport) -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-2 mb-2 border-bottom" style="font-size:12.5px;">
+      <span id="graph-stats" class="fw-semibold" style="color:var(--cces-text);">Đang tải đồ thị...</span>
+      <span id="graph-hint" style="color:var(--cces-text-secondary);font-size:12px;">Nhấp chọn thực thể để phóng tới cụm lân cận &amp; mở chi tiết · Cuộn chuột để phóng to/thu nhỏ</span>
     </div>
-    <div id="cy-canvas" class="cces-cy-canvas" role="img" aria-label="Biểu đồ Knowledge Graph CCES"></div>
+    <div class="d-flex flex-wrap align-items-center gap-x-3 gap-y-1 pb-2 mb-2" style="gap:6px 14px;font-size:11.5px;color:var(--cces-text);" id="graph-legend"></div>
 
-    <!-- Legend -->
-    <div class="d-flex flex-wrap gap-3 mt-3 pt-2 border-top" style="font-size:12px;color:var(--cces-text-secondary);" id="graph-legend"></div>
+    <div id="cy-canvas" class="cces-cy-canvas" role="img" aria-label="Biểu đồ Knowledge Graph CCES"></div>
   </section>
 
   <aside class="cces-card d-flex flex-column" id="entity-detail-panel" aria-label="Chi tiết thực thể được chọn">
     <div class="cces-card-header">
       <h2 class="cces-card-title"><i class="bi bi-info-circle"></i> Chi tiết thực thể</h2>
+      <button type="button" class="btn-cces-outline py-0 px-2" id="btn-close-detail-panel" title="Thu gọn bảng chi tiết" style="font-size:12px;">
+        <i class="bi bi-x-lg"></i>
+      </button>
     </div>
     <div id="entity-detail-body" class="flex-grow-1">
-      <div class="cces-empty-state py-5">
+      <div class="cces-empty-state py-4">
         <i class="bi bi-cursor"></i>
-        <div>Nhấp vào một nút (node) bất kỳ trên đồ thị để xem thuộc tính, quan hệ và khám phá đồ thị con.</div>
+        <div>Nhấp vào một nút (node) bất kỳ trên đồ thị để xem URI đầy đủ, thuộc tính RDF, quan hệ và khám phá đồ thị con truy vết.</div>
       </div>
     </div>
   </aside>

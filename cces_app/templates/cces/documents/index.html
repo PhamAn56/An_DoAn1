@@ -38,9 +38,9 @@
         <h2 class="cces-card-title" id="selected-doc-title"><i class="bi bi-file-text"></i> Điều khoản thuộc phiên bản</h2>
         <div id="selected-doc-meta" style="font-size:12.5px;color:var(--cces-text-secondary);margin-top:2px;">Chọn một phiên bản bên trái để xem điều khoản.</div>
       </div>
-      <div class="d-flex gap-2 flex-wrap">
-        <input type="search" id="prov-search" class="form-control form-control-sm" placeholder="Tìm mã hoặc nội dung điều khoản..." style="width:230px;border-radius:8px;">
-        <select id="prov-status-filter" class="form-select form-select-sm" style="width:160px;border-radius:8px;" aria-label="Lọc trạng thái điều khoản">
+      <div class="d-flex gap-2 flex-wrap w-100 mt-2">
+        <input type="search" id="prov-search" class="form-control form-control-sm" placeholder="Tìm mã hoặc nội dung điều khoản..." style="min-width:270px;flex:1 1 270px;">
+        <select id="prov-status-filter" class="form-select form-select-sm" style="min-width:190px;width:auto;" aria-label="Lọc trạng thái điều khoản">
           <option value="">Tất cả trạng thái</option>
         </select>
         <button type="button" class="btn-cces-outline py-1 px-2" id="btn-select-all-valid" style="font-size:12.5px;">Chọn tất cả hợp lệ</button>
@@ -48,7 +48,7 @@
       </div>
     </div>
 
-    <div class="cces-table-wrap" style="max-height:460px;overflow-y:auto;">
+    <div class="cces-table-wrap">
       <table class="cces-table">
         <thead>
           <tr>
@@ -70,7 +70,7 @@
 <!-- Provision Verbatim Modal -->
 <div class="modal fade" id="provisionModal" tabindex="-1" aria-labelledby="provisionModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
-    <div class="modal-content" style="border-radius:16px;border:1px solid var(--cces-border);">
+    <div class="modal-content">
       <div class="modal-header">
         <div>
           <h5 class="modal-title fw-bold" id="provisionModalLabel">Nội dung nguyên văn điều khoản</h5>

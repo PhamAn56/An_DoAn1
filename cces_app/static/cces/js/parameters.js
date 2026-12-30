@@ -106,10 +106,10 @@
       (c.workbook_reference_values || []).forEach((w) => { wbMap[w.parameter_key] = w; });
 
       return `
-        <div class="p-3 rounded-3 mb-3" style="border:1px solid var(--cces-border);background:var(--cces-surface-subtle);" data-comp-idx="${cIdx}" data-comp-uri="${CCES.escapeHtml(c.component_uri)}">
+        <div class="p-3 mb-3" style="border:1px solid var(--cces-border);border-radius:4px;background:var(--cces-surface-subtle);" data-comp-idx="${cIdx}" data-comp-uri="${CCES.escapeHtml(c.component_uri)}">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <div>
-              <span class="cces-mono fw-bold" style="color:var(--cces-blue);">${CCES.escapeHtml(CCES.localName(c.component_uri))}</span>
+            <div style="min-width:0;">
+              <span class="cces-id-cell fw-semibold" style="color:var(--hust-red);" title="${CCES.escapeHtml(CCES.localName(c.component_uri))}">${CCES.escapeHtml(CCES.localName(c.component_uri)).replace(/_/g, "_<wbr>")}</span>
               <span class="text-muted ms-2" style="font-size:12.5px;">Điều khoản: <strong>${CCES.escapeHtml(c.provision_id || "—")}</strong></span>
             </div>
             <div class="d-flex gap-2 align-items-center">

@@ -22,11 +22,11 @@
     host.innerHTML = documents.map((d) => `
       <div class="cces-list-item ${activeDoc && activeDoc.document_version_id === d.document_version_id ? "selected" : ""}"
            role="button" tabindex="0" data-doc-ver="${CCES.escapeHtml(d.document_version_id)}">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-          <div class="fw-bold" style="font-size:13.5px;">${CCES.escapeHtml(d.document_number)}</div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="fw-semibold" style="font-size:14px;white-space:nowrap;">${CCES.escapeHtml(d.document_number)}</div>
           <span class="cces-badge cces-badge-info">${CCES.escapeHtml(d.version_id)}</span>
         </div>
-        <div class="mt-1" style="font-size:12.5px;color:var(--cces-text-secondary);">${CCES.escapeHtml(d.title)}</div>
+        <div class="mt-2" style="font-size:12.5px;color:var(--cces-text-secondary);line-height:1.45;">${CCES.escapeHtml(d.title)}</div>
         <div class="mt-2 d-flex justify-content-between align-items-center" style="font-size:12px;color:var(--cces-text-secondary);">
           <span><i class="bi bi-list-ol me-1"></i>${d.provision_count} điều khoản</span>
           <span class="cces-mono">${CCES.escapeHtml(d.document_id)}</span>

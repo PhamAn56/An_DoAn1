@@ -9,10 +9,10 @@
     UNRESOLVED: "Chưa phân loại",
   };
   const CLASS_COLORS = {
-    AdministrativeCost: "#176B87",
-    InvestmentCost: "#0D9488",
-    FeeCost: "#06B6D4",
-    UNRESOLVED: "#94A3B8",
+    AdministrativeCost: "#C8102E",
+    InvestmentCost: "#B45309",
+    FeeCost: "#15803D",
+    UNRESOLVED: "#64748B",
   };
 
   function computeWorkflowSteps(run) {
@@ -38,11 +38,11 @@
       host.innerHTML = `
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div>
-            <h2 style="font-size:18px;font-weight:700;margin:0;">Chưa có phiên phân tích nào</h2>
-            <p class="mb-0 mt-1" style="color:#CBD5E1;font-size:13.5px;">Chọn một phiên bản văn bản pháp luật để bắt đầu quy trình ước tính chi phí tuân thủ.</p>
+            <h2 style="font-size:17px;font-weight:600;margin:0;color:var(--cces-text);">Chưa có phiên phân tích nào</h2>
+            <p class="mb-0 mt-1" style="color:var(--cces-text-secondary);font-size:13.5px;">Chọn một phiên bản văn bản pháp luật để bắt đầu quy trình ước tính chi phí tuân thủ.</p>
           </div>
-          <a href="/documents/" class="btn btn-light fw-semibold" style="border-radius:10px;color:var(--cces-navy);">
-            <i class="bi bi-journal-text me-1"></i> Chọn văn bản pháp luật
+          <a href="/documents/" class="btn-cces-primary">
+            <i class="bi bi-journal-text"></i> Chọn văn bản pháp luật
           </a>
         </div>`;
       return;
@@ -64,11 +64,11 @@
         <div class="d-flex align-items-center gap-3">
           <div class="cces-hero-icon"><i class="bi bi-file-earmark-check"></i></div>
           <div>
-            <div style="font-size:16.5px;font-weight:700;">Phiên phân tích đang theo dõi</div>
+            <div style="font-size:16px;font-weight:600;color:var(--cces-text);">Phiên phân tích đang theo dõi</div>
             <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
               <span class="cces-run-pill">${CCES.escapeHtml(run.analysis_run_id)}</span>
-              <span style="color:#CBD5E1;font-size:13px;">
-                <i class="bi bi-bookmark me-1"></i>${CCES.escapeHtml(run.document_number)} · <strong>${CCES.escapeHtml(run.version_id)}</strong>
+              <span style="color:var(--cces-text-secondary);font-size:13px;">
+                <i class="bi bi-bookmark me-1"></i>${CCES.escapeHtml(run.document_number)} · <strong style="color:var(--cces-text);">${CCES.escapeHtml(run.version_id)}</strong>
                 (${run.provision_count} điều khoản)
               </span>
             </div>
@@ -77,8 +77,8 @@
         <div class="d-flex align-items-center gap-2 flex-wrap">
           ${CCES.statusBadge(run.processing_status)}
           ${run.latest_review_status ? CCES.statusBadge(run.latest_review_status) : ""}
-          <a href="${nextHref}" class="btn btn-light fw-semibold" style="border-radius:10px;font-size:13px;color:var(--cces-navy);">
-            ${nextLabel} <i class="bi bi-arrow-right ms-1"></i>
+          <a href="${nextHref}" class="btn-cces-outline">
+            ${nextLabel} <i class="bi bi-arrow-right"></i>
           </a>
         </div>
       </div>
@@ -142,7 +142,7 @@
           label: "Số CostComponent",
           data,
           backgroundColor: colors,
-          borderRadius: 8,
+          borderRadius: 4,
           maxBarThickness: 44,
         }],
       },

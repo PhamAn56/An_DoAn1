@@ -22,13 +22,13 @@
     document.getElementById("cnt-calcs").textContent = fCalcs.length;
     document.getElementById("hist-calcs-tbody").innerHTML = fCalcs.length ? fCalcs.map((c) => `
       <tr>
-        <td class="cces-mono fw-semibold">${CCES.escapeHtml(c.calculation_run_id)}</td>
+        <td class="cces-id-cell fw-semibold" style="max-width:225px;" title="${CCES.escapeHtml(c.calculation_run_id)}">${CCES.escapeHtml(c.calculation_run_id).replace(/_/g, "_<wbr>")}</td>
         <td><span class="cces-badge cces-badge-info">${CCES.escapeHtml(c.version_id)}</span></td>
-        <td class="cces-mono text-muted" style="font-size:12px;">${CCES.escapeHtml(c.revision_id)}</td>
+        <td class="cces-id-cell text-muted" style="max-width:175px;" title="${CCES.escapeHtml(c.revision_id)}">${CCES.escapeHtml(c.revision_id).replace(/_/g, "_<wbr>")}</td>
         <td>${CCES.statusBadge(c.execution_status)}</td>
         <td>${CCES.statusBadge(c.result_status)}</td>
-        <td style="font-size:12.5px;color:var(--cces-text-secondary);">${CCES.formatDateTimeVN(c.created_at)}</td>
-        <td class="text-end">
+        <td style="font-size:12.5px;color:var(--cces-text-secondary);white-space:nowrap;">${CCES.formatDateTimeVN(c.created_at)}</td>
+        <td class="text-end" style="white-space:nowrap;">
           <div class="d-inline-flex gap-1">
             <a href="/results/${encodeURIComponent(c.calculation_run_id)}/" class="btn-cces-outline py-1 px-2" style="font-size:12px;">Báo cáo</a>
             <a href="/graph/${encodeURIComponent(c.calculation_run_id)}/" class="btn-cces-outline py-1 px-2" style="font-size:12px;">Đồ thị</a>
@@ -48,7 +48,7 @@
     document.getElementById("cnt-runs").textContent = fRuns.length;
     document.getElementById("hist-runs-tbody").innerHTML = fRuns.length ? fRuns.map((r) => `
       <tr>
-        <td class="cces-mono fw-semibold">${CCES.escapeHtml(r.analysis_run_id)}</td>
+        <td class="cces-id-cell fw-semibold" style="max-width:240px;" title="${CCES.escapeHtml(r.analysis_run_id)}">${CCES.escapeHtml(r.analysis_run_id).replace(/_/g, "_<wbr>")}</td>
         <td><span class="cces-badge cces-badge-info">${CCES.escapeHtml(r.version_id)}</span></td>
         <td>${CCES.statusBadge(r.processing_status)}</td>
         <td>${r.revision_count}</td>
@@ -68,7 +68,7 @@
     document.getElementById("cnt-cfgs").textContent = fCfgs.length;
     document.getElementById("hist-cfgs-tbody").innerHTML = fCfgs.length ? fCfgs.map((cfg) => `
       <tr>
-        <td class="cces-mono fw-semibold">${CCES.escapeHtml(cfg.configuration_id)}</td>
+        <td class="cces-id-cell fw-semibold" style="max-width:220px;" title="${CCES.escapeHtml(cfg.configuration_id)}">${CCES.escapeHtml(cfg.configuration_id).replace(/_/g, "_<wbr>")}</td>
         <td class="fw-semibold">${CCES.escapeHtml(cfg.scenario_name)}</td>
         <td>
           <span class="cces-badge cces-badge-info">${CCES.escapeHtml(cfg.version_id)}</span>

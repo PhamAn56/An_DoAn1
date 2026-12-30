@@ -159,7 +159,7 @@ window.CCES = (function () {
     };
     const el = document.createElement("div");
     el.setAttribute("role", "alert");
-    el.style.cssText = `${palette[type] || palette.info}padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(11,31,51,0.12);font-size:13.5px;font-weight:500;display:flex;align-items:center;gap:10px;`;
+    el.style.cssText = `${palette[type] || palette.info}padding:11px 14px;border-radius:4px;box-shadow:0 2px 8px rgba(38,38,38,0.12);font-size:13.5px;font-weight:500;display:flex;align-items:center;gap:10px;`;
     el.innerHTML = `<span style="flex:1">${escapeHtml(message)}</span><button type="button" aria-label="Đóng" style="border:none;background:none;cursor:pointer;color:inherit;font-size:16px;line-height:1;">&times;</button>`;
     el.querySelector("button").addEventListener("click", () => el.remove());
     container.appendChild(el);
@@ -171,6 +171,28 @@ window.CCES = (function () {
       await apiRequest("/api/auth/logout/", { method: "POST" });
     } finally {
       window.location.href = "/login/";
+    }
+  }
+
+  function syncSelectTooltip(sel) {
+    if (!sel || sel.tagName !== "SELECT") return;
+    const opt = sel.options[sel.selectedIndex];
+    const txt = opt ? opt.textContent.trim() : "";
+    if (txt) sel.setAttribute("title", txt);
+  }
+
+  function initSelectTooltips() {
+    document.querySelectorAll("select").forEach(syncSelectTooltip);
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.tagName === "SELECT") {
+        syncSelectTooltip(e.target);
+      }
+    });
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      const obs = new MutationObserver(() => {
+        document.querySelectorAll("select").forEach(syncSelectTooltip);
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
     }
   }
 
@@ -193,6 +215,7 @@ window.CCES = (function () {
         logout();
       });
     }
+    initSelectTooltips();
   }
 
   document.addEventListener("DOMContentLoaded", initShell);

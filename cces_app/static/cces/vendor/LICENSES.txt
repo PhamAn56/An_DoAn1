@@ -24,3 +24,8 @@ without requiring external CDN access or a Node.js build pipeline.
    - Files: cytoscape/cytoscape.min.js
    - Upstream: https://github.com/cytoscape/cytoscape.js
    - License: MIT License (Copyright (c) 2016-2024 The Cytoscape Consortium)
+
+5. Be Vietnam Pro (via @fontsource/be-vietnam-pro 5.2.5)
+   - Files: fonts/be-vietnam-pro/be-vietnam-pro.css, fonts/be-vietnam-pro/be-vietnam-pro-*.woff2, fonts/be-vietnam-pro/OFL-LICENSE.txt
+   - Upstream: https://github.com/bettergui/BeVietnamPro
+   - License: SIL Open Font License 1.1 (see fonts/be-vietnam-pro/OFL-LICENSE.txt)

@@ -64,11 +64,11 @@
       <section class="cces-card mb-4">
         <div class="row g-3 align-items-center">
           <div class="col-md-5">
-            <div style="font-size:12px;font-weight:600;text-transform:uppercase;color:var(--cces-text-secondary);">Giá trị ước tính chi phí</div>
-            <div class="fw-bold tabular-nums mt-1" style="font-size:28px;color:var(--cces-navy);">
-              ${CCES.formatDecimalVN(t.amount)} <span style="font-size:16px;color:var(--cces-teal);">${CCES.escapeHtml(t.currency || "VND")}</span>
+            <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--cces-text-secondary);">Giá trị ước tính chi phí</div>
+            <div class="fw-semibold tabular-nums mt-1" style="font-size:26px;color:var(--cces-text);">
+              ${CCES.formatDecimalVN(t.amount)} <span style="font-size:15px;color:var(--hust-red);">${CCES.escapeHtml(t.currency || "VND")}</span>
             </div>
-            <div class="mt-1" style="font-size:13px;color:var(--cces-text-secondary);">Cơ sở tính: <strong>${CCES.escapeHtml(t.calculation_basis || "—")}</strong></div>
+            <div class="mt-1" style="font-size:13px;color:var(--cces-text-secondary);">Cơ sở tính: <strong class="cces-mono text-dark">${CCES.escapeHtml(t.calculation_basis || "—")}</strong></div>
           </div>
           <div class="col-md-7 d-flex flex-wrap gap-2 justify-content-md-end">
             ${CCES.statusBadge(t.cost_type || "UNRESOLVED")}
@@ -139,8 +139,13 @@
         <div class="col-12 col-lg-6">
           <section class="cces-card h-100">
             <h3 class="cces-card-title mb-3"><i class="bi bi-calculator"></i> Công thức &amp; Tham số thực tế đã dùng</h3>
-            <div class="p-3 rounded-3 mb-3 cces-mono" style="background:#0B1F33;color:#5EEAD4;font-size:13px;">
-              ${CCES.escapeHtml(t.formula || "—")}
+            <div class="cces-formula-box mb-3" title="Công thức tính toán chính thức từ Cost Engine">
+              <div class="fw-semibold" style="font-size:13.5px;color:var(--cces-text);">
+                ${CCES.escapeHtml((t.formula || "—").replace(/\b\d+\.\d+\b/g, (m) => CCES.formatDecimalVN(m)))}
+              </div>
+              <div class="mt-1 pt-1 border-top" style="font-size:11.5px;color:var(--cces-text-secondary);">
+                Công thức gốc (Decimal): ${CCES.escapeHtml(t.formula || "—")}
+              </div>
             </div>
             <div class="cces-table-wrap">
               <table class="cces-table">
