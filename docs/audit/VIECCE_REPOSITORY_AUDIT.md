@@ -21,7 +21,7 @@
 ### 1.2. Trạng thái bản sao trên workspace `D:\Đồ án 1\REPO CCES` (Đã xác minh)
 - Trước khi thao tác, thư mục `D:\Đồ án 1\REPO CCES` hoàn toàn trống (0 tệp/thư mục).
 - **`VieCCE_Original/`**: Clone trực tiếp từ `https://github.com/CygnuS2610/Doan_1` (branch `main`, commit `a4849ac476a8fb05737529daacae94b085c606b2`), chỉ dùng để đọc, tham khảo và đối chiếu (`git status` sạch).
-- **`CCES/`**: Bản sao độc lập (sao chép toàn bộ 52 file từ `VieCCE_Original`, loại trừ `.git`), đã khởi tạo Git repository mới cục bộ trên nhánh `main` (commit gốc `9a37478`), **không cấu hình bất kỳ remote nào** (`git remote -v` rỗng) nhằm loại trừ nguy cơ push nhầm lên repository gốc. Tệp `LICENSE` được bảo toàn nguyên vẹn.
+- **`CCES/`**: Bản sao độc lập (sao chép toàn bộ 52 file từ `VieCCE_Original`, loại trừ `.git`), đã khởi tạo Git repository mới cục bộ trên nhánh `main` (commit khởi điểm chuẩn hóa `46e213e`), **không cấu hình bất kỳ remote nào** (`git remote -v` rỗng) nhằm loại trừ nguy cơ push nhầm lên repository gốc. Tệp `LICENSE` được bảo toàn nguyên vẹn.
 - **Tài liệu chưa tìm thấy trong workspace:**
   - Không tìm thấy workbook `Legal_Compliance_Dataset_v2(1).xlsx` (hoặc các phiên bản dataset mới 4 Sheet / V1–V2–V3 / 159 đơn vị phân tích) trong `D:\Đồ án 1\REPO CCES`.
   - Không tìm thấy toàn văn bài báo VieCCE gốc (`.pdf`, `.docx`, `.tex`) trong workspace hay trong `VieCCE_Original` (chỉ có 1 trích đoạn bảng LaTeX tại `result/baselines_reviewed/baseline_section.tex` và ghi chú nhắc tới bản thảo `CSoNet_2026_Huy__Copy_ (1)` tại `result/traceability_audit_notes.md#L38`).

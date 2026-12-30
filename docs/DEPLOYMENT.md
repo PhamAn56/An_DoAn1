@@ -1,6 +1,6 @@
 # Hướng dẫn Triển khai & Vận hành Cục bộ — CCES
 
-> **Phiên bản đồng bộ:** CCES MVP — HUST Design System (`c91a974`), Django `5.2.20` LTS + SQLite + RDFLib `7.6.0` + Owlready2 `0.47` + Actual Pellet `2.3.1`.
+> **Phiên bản đồng bộ:** CCES MVP — HUST Design System (`8d3dd0b`), Django `5.2.20` LTS + SQLite + RDFLib `7.6.0` + Owlready2 `0.47` + Actual Pellet `2.3.1`.
 > **Lưu ý:** Không sử dụng `run_all.py` của VieCCE để chạy hệ thống CCES. Entrypoint chính thức của CCES là `manage.py`.
 
 ---

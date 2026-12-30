@@ -5,7 +5,7 @@
 ## 1. Căn cứ và phạm vi
 - Quyết định của người dùng ngày 08/12/2026: dataset chính thức `Legal_Compliance_Dataset_v2(3).xlsx` (SHA-256 `00666de1721c65d73892851f0dc1da8c2bbd0e851ff3995ed840d2a05e0cf51b`, không sửa đổi); giữ 49 lớp; không tạo `LegalVersion` / `AnalysisRun` / `CalculationRun` / BPM class; chấp thuận 3 object properties + 26 datatype properties để thử nghiệm; C01–C03 là bộ luật thử nghiệm, chưa là bộ luật bao phủ toàn bộ dataset.
 - Phase 1 đã đối chiếu trực tiếp: `CCES_Business_Process_Model_Final` (3 Figures), `CCES_Use_Case_Diagram` (UC01–UC09), `CCES_System_Architecture_Only`, `CCES_Architecture_Sequence_Final` (chỉ sử dụng trang 2–7: SD01–SD06, bỏ trang 1), và `CCES_ERD_Final` (8 bảng, 7 FK).
-- `VieCCE_Original` (branch `main`, commit `a4849ac476a8fb05737529daacae94b085c606b2`) giữ nguyên chỉ đọc; mọi thao tác chỉ thực hiện trên `CCES` (commit nền `9a37478`, không có remote). Đã tạo `CCES/AGENTS.md` lưu quy tắc repository safety lâu dài.
+- `VieCCE_Original` (branch `main`, commit `a4849ac476a8fb05737529daacae94b085c606b2`) giữ nguyên chỉ đọc; mọi thao tác chỉ thực hiện trên `CCES` (commit khởi điểm chuẩn hóa `46e213e`, không có remote). Đã tạo `CCES/AGENTS.md` lưu quy tắc repository safety lâu dài.
 - Lưu ý tài liệu đầu vào: tệp bài báo VieCCE đính kèm có đuôi `.pdf.crdownload` (tải chưa hoàn tất) nên không đọc trực tiếp được; `step6_calculated_kg.owl` đã được đối chiếu từ trước.
 
 ## 2. Sản phẩm và kết quả kiểm thử Pellet thực tế (08/12/2026)

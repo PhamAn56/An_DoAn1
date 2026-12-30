@@ -49,7 +49,7 @@ CCES tích hợp chuỗi quy trình nghiệp vụ và kỹ thuật biểu diễn
 | **Ontology & KG** | Python (`3.12.7`), RDFLib (`7.6.0`), Owlready2 (`0.47`), OWL/RDF, SWRL, Pellet (`2.3.1`, OpenJDK `11.0.25`) | **Đã triển khai & kiểm chứng** (`ontology/cces_tbox_v1/`, `src/knowledge_graph/`, `src/reasoning/`) |
 | **Truy vấn & Tích hợp LLM** | SPARQL, Google Gemini REST API (`v1beta`, `urllib`) | **Đã triển khai & kiểm chứng** (`src/extraction/`, `src/reporting/`, hỗ trợ `LIVE_EXTRACTION` và `CACHE_ONLY`) |
 | **Backend & Database** | Django (`5.2.20` LTS), SQLite | **Đã triển khai & kiểm chứng** (`cces_backend/`, `cces_app/`, 8 bảng ERD / 7 FK, RBAC/CSRF) |
-| **Frontend & Trực quan hóa** | HTML/CSS/JavaScript, Bootstrap (`5.3.3`), Bootstrap Icons (`1.11.3`), Chart.js (`4.4.4`), Cytoscape.js (`3.30.2`), font `Be Vietnam Pro` (WOFF2 + OFL 1.1) | **Đã triển khai & nghiệm thu** (`c91a974`; nhận diện HUST/FaMI, đóng gói 100% cục bộ tại `cces_app/static/cces/`, hỗ trợ demo offline) |
+| **Frontend & Trực quan hóa** | HTML/CSS/JavaScript, Bootstrap (`5.3.3`), Bootstrap Icons (`1.11.3`), Chart.js (`4.4.4`), Cytoscape.js (`3.30.2`), font `Be Vietnam Pro` (WOFF2 + OFL 1.1) | **Đã triển khai & nghiệm thu** (`8d3dd0b`; nhận diện HUST/FaMI, đóng gói 100% cục bộ tại `cces_app/static/cces/`, hỗ trợ demo offline) |
 
 ---
 
@@ -89,7 +89,7 @@ CCES/
 ├── AGENTS.md                                   # [CCES_ACTIVE] Quy tắc làm việc & an toàn repository
 ├── LICENSE                                     # MIT License (bảo toàn gốc VieCCE + bổ sung thông báo đóng góp CCES)
 ├── .gitignore                                  # [CCES_ACTIVE] Quy tắc loại trừ file tạm, môi trường ảo, DB dev
-├── manage.py                                   # [CCES_ACTIVE] Django CLI entrypoint (Task 14)
+├── manage.py                                   # [CCES_ACTIVE] Django CLI entrypoint
 ├── cces_backend/                               # [CCES_ACTIVE] Django settings, URLs, WSGI
 ├── cces_app/                                   # [CCES_ACTIVE] 8 bảng ERD, Admin, Artifact Storage, Services, REST API, Tests
 ├── .env.example                                # Mẫu biến môi trường (không chứa khóa thật)
@@ -129,7 +129,7 @@ CCES/
 
 ## 7. Cài đặt và kiểm thử (Đã kiểm chứng)
 
-Cài đặt phụ thuộc tối thiểu của CCES MVP trong môi trường ảo Python 3.12 (`pip install -r requirements-cces.txt`). Cần OpenJDK (`java` trên `PATH`) để chạy Pellet Reasoner 2.3.1 (`Task 08`, `Task 11`, `prepare`/`review` trên Web). Toàn bộ thư viện Frontend (Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Chart.js 4.4.4, Cytoscape.js 3.30.2, font `Be Vietnam Pro` WOFF2 và logo gốc HUST/FaMI) đã được lưu cục bộ tại `cces_app/static/cces/` (kèm `LICENSES.txt`), cho phép mở lại báo cáo pilot và KG Explorer **hoàn toàn offline** (riêng chế độ `LIVE_EXTRACTION` vẫn cần kết nối Internet và `GEMINI_API_KEY` trong `.env`). Xem hướng dẫn chi tiết tại [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) và [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+Cài đặt phụ thuộc tối thiểu của CCES MVP trong môi trường ảo Python 3.12 (`pip install -r requirements-cces.txt`). Cần OpenJDK (`java` trên `PATH`) để chạy Pellet Reasoner 2.3.1 (kiểm chứng Ontology, suy luận SWRL và các luồng `prepare`/`review` trên Web). Toàn bộ thư viện Frontend (Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Chart.js 4.4.4, Cytoscape.js 3.30.2, font `Be Vietnam Pro` WOFF2 và logo gốc HUST/FaMI) đã được lưu cục bộ tại `cces_app/static/cces/` (kèm `LICENSES.txt`), cho phép mở lại báo cáo pilot và KG Explorer **hoàn toàn offline** (riêng chế độ `LIVE_EXTRACTION` vẫn cần kết nối Internet và `GEMINI_API_KEY` trong `.env`). Xem hướng dẫn chi tiết tại [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) và [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
 
 ```bash
 python manage.py check
@@ -152,7 +152,7 @@ python manage.py runserver 127.0.0.1:8000
 
 ## 8. Acknowledgements & Third-Party Attribution
 
-- **Nguồn khởi tạo repository:** Dự án **CCES** được phát triển bởi **Phạm Thùy An** trong khuôn khổ học phần **Đồ án 1** (Đại học Bách khoa Hà Nội). Repository được khởi tạo từ bản sao đối chứng của dự án **VieCCE** tại commit khởi điểm `9a37478` và giữ nguyên lịch sử Git để bảo đảm minh bạch nguồn gốc học thuật.
+- **Nguồn khởi tạo repository:** Dự án **CCES** được phát triển bởi **Phạm Thùy An** trong khuôn khổ học phần **Đồ án 1** (Đại học Bách khoa Hà Nội). Repository được khởi tạo từ bản sao đối chứng của dự án **VieCCE** tại commit khởi điểm `46e213e`; lịch sử Git của CCES đã được chuẩn hóa theo nhóm chức năng, đồng thời bảo toàn nguồn gốc, attribution và bản sao lưu lịch sử ban đầu.
 - **Repository nguồn tham chiếu:** https://github.com/CygnuS2610/Doan_1
 - **Commit tham chiếu:** `a4849ac476a8fb05737529daacae94b085c606b2` (nhánh `main`)
 - **Giấy phép:** Tệp [LICENSE](LICENSE) (MIT License) bảo toàn nguyên văn thông báo bản quyền gốc từ repository nguồn (hiện còn placeholder `[Tên của bạn]` chờ xác nhận tác giả nguồn) và bổ sung dòng thông báo bản quyền riêng cho phần đóng góp/sửa đổi của CCES (`Copyright (c) 2026 Phạm Thùy An — CCES-specific contributions and modifications.`).

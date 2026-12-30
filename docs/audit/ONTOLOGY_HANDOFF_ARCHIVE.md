@@ -10,7 +10,7 @@
 1. **Kiểm tra workspace & tạo bản sao an toàn:**
    - Kiểm tra `D:\Đồ án 1\REPO CCES` (ban đầu trống, không làm ảnh hưởng dữ liệu sẵn có).
    - Clone chỉ đọc repository nguồn `https://github.com/CygnuS2610/Doan_1` (nhánh `main`, commit `a4849ac476a8fb05737529daacae94b085c606b2`) vào `VieCCE_Original/`.
-   - Tạo bản sao độc lập `CCES/` (52 file, bảo toàn `LICENSE`), khởi tạo Git cục bộ nhánh `main` (commit nền `9a37478`), **không cấu hình remote** (`git remote -v` rỗng).
+   - Tạo bản sao độc lập `CCES/` (52 file, bảo toàn `LICENSE`), khởi tạo Git cục bộ nhánh `main` (commit khởi điểm chuẩn hóa `46e213e`), **không cấu hình remote** (`git remote -v` rỗng).
 2. **Kiểm toán trực tiếp toàn bộ mã nguồn VieCCE:**
    - Đọc trực tiếp toàn bộ script lõi (`step2_extract.py`, `step2_5_split_data.py`, `step3_map_data.py`, `step4_labeling.py`, `step5_store.py`, `step6_calculate.py`, `step7_8_report_traceability.py`), tiện ích (`audit_traceability.py`), điều phối (`run_all.py`, `.bat`, `.sh`), demo SPARQL (`demo_chay_query.py`, `demo_sparql.py`), 5 script baselines, 2 file config và các tài liệu `docs/`, `result/`.
 3. **Kiểm toán chuyên sâu Ontology, SWRL & 4 file KG trung gian:**

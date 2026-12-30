@@ -1,6 +1,6 @@
 # Hướng dẫn Tái lập Thực nghiệm và Kiểm chứng CCES
 
-Tài liệu này tổng hợp danh mục hiện vật (artifacts), mã băm toàn vẹn (SHA-256), điều kiện tái lập và các lệnh kiểm chứng của nguyên mẫu **CCES** (*Compliance Cost Estimation System*) tại mốc nghiệm thu giao diện HUST (`c91a9746d6d8d84394b2045d505038698801e972`). Tài liệu không chứa khóa API, mật khẩu hay dữ liệu nhạy cảm.
+Tài liệu này tổng hợp danh mục hiện vật (artifacts), mã băm toàn vẹn (SHA-256), điều kiện tái lập và các lệnh kiểm chứng của nguyên mẫu **CCES** (*Compliance Cost Estimation System*) tại mốc nghiệm thu giao diện HUST (`8d3dd0bcfa3fa87aa6e71c26a410a77c0601a225`). Tài liệu không chứa khóa API, mật khẩu hay dữ liệu nhạy cảm.
 
 ---
 
