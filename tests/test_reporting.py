@@ -40,7 +40,7 @@ from src.reporting import (
     SPARQLQueryService,
     sanitize_csv_cell,
 )
-from tests.test_task12_cost_engine import _build_synthetic_confirmed_kg
+from tests.test_cost_engine import _build_synthetic_confirmed_kg
 
 CCES_NS = Namespace("https://example.org/cces/ontology#")
 CALC_PILOT_DIR = PROJECT_ROOT / "tmp" / "task12_cost_engine_pilot_02"

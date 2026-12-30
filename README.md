@@ -4,20 +4,20 @@
 
 **Compliance Cost Estimation System (CCES)** là hệ thống thông tin hỗ trợ phân tích nghĩa vụ pháp lý và ước tính chi phí tuân thủ văn bản quy phạm pháp luật (VBPL) tiếng Việt.
 
-- **Tên đề tài (Tiếng Việt):** *“Ước tính chi phí tuân thủ văn bản quy phạm pháp luật bằng việc xây dựng Business Process Model, Ontology và Knowledge Graph”*
+- **Tên đề tài (Tiếng Việt):** *“Ước tính chi phí tuân thủ văn bản quy phạm pháp luật bằng việc xây dựng Mô hình hóa quy trình nghiệp vụ, Ontology và Đồ thị tri thức”*
 - **Tên đề tài (Tiếng Anh):** *“Compliance Cost Estimation of Legal Regulations Using Business Process Modeling, Ontology and Knowledge Graphs”*
 - **Sinh viên thực hiện:** Phạm Thùy An
 - **Trường:** Đại học Bách khoa Hà Nội
 - **Chuyên ngành:** Hệ thống thông tin quản lý (Học phần: Đồ án 1)
 - **Repository:** `PhamAn56/An_DoAn1`
 
-Mục tiêu của dự án là xây dựng một nguyên mẫu ứng dụng web tích hợp cơ sở dữ liệu ứng dụng (SQLite) và đồ thị tri thức ngữ nghĩa (OWL/RDF Knowledge Graph), kế thừa nền tảng phương pháp và mã nguồn lõi của **VieCCE**, đồng thời khắc phục các hạn chế về quản lý phiên bản pháp luật, tách biệt `CostComponent` – `CostEstimate`, bảo toàn tham số thiếu (không mặc định bằng `0`) và khả năng truy vết ngược về điều khoản gốc.
+Mục tiêu của dự án là xây dựng một nguyên mẫu ứng dụng web tích hợp cơ sở dữ liệu ứng dụng (SQLite) và đồ thị tri thức ngữ nghĩa (OWL/RDF Knowledge Graph) nhằm hỗ trợ phân tích nghĩa vụ pháp lý và ước tính chi phí tuân thủ theo mô hình chi phí chuẩn (SCM). Repository được khởi tạo từ bản sao nền của dự án **VieCCE** (`CygnuS2610/Doan_1`, commit `a4849ac4`) để tham khảo và đối chứng, nhưng toàn bộ hệ thống CCES đang vận hành (`manage.py`, `cces_backend/`, `cces_app/`, `src/extraction/`, `src/knowledge_graph/`, `src/reasoning/`, `src/cost_engine/`, `src/reporting/`, `ontology/cces_tbox_v1/`) được thiết kế và xây dựng mới hoặc điều chỉnh độc lập — **không** nhập khẩu (import) hay thực thi bất kỳ tệp nào trong `src/core/`, `src/utils/`, `src/baselines/` hay `legacy/viecce_reference/` khi chạy ứng dụng. CCES tập trung giải quyết các bài toán về mô hình hóa quy trình nghiệp vụ có cổng rà soát tri thức, quản lý đa phiên bản pháp luật, tách biệt `CostComponent` – `CostEstimate`, bảo toàn tham số thiếu (không mặc định bằng `0`) và truy xuất nguồn gốc ngược về điều khoản gốc.
 
 ---
 
 ## 2. Phạm vi nghiên cứu
 
-- **Lĩnh vực pháp luật:** Các văn bản quy phạm pháp luật về phát triển **điện mặt trời mái nhà tự sản xuất, tự tiêu thụ** tại Việt Nam (dataset chính thức `Legal_Compliance_Dataset_v2(3).xlsx`, 159 đơn vị phân tích).
+- **Lĩnh vực pháp luật:** Các văn bản quy phạm pháp luật về phát triển **điện mặt trời mái nhà tự sản xuất, tự tiêu thụ** tại Việt Nam (dataset chính thức `Legal_Compliance_Dataset_v2.xlsx`, 159 đơn vị phân tích).
 - **Ba trạng thái pháp luật độc lập:**
   - `V1_ND135` (Nghị định 135/2024/NĐ-CP)
   - `V2_ND58_PRE` (Nghị định 58/2025/NĐ-CP trước sửa đổi)
@@ -28,7 +28,7 @@ Mục tiêu của dự án là xây dựng một nguyên mẫu ứng dụng web 
 
 ## 3. Phương pháp
 
-CCES kế thừa phương pháp nền tảng của **VieCCE**, tích hợp chuỗi quy trình nghiệp vụ và kỹ thuật tri thức:
+CCES tích hợp chuỗi quy trình nghiệp vụ và kỹ thuật biểu diễn tri thức gồm bảy thành phần chính (tham khảo có chọn lọc một số khái niệm Ontology, kỹ thuật gọi Pellet và mẫu truy vấn SPARQL từ công trình liên quan VieCCE):
 
 1. **Business Process Modeling (BPM):** Mô hình hóa quy trình nghiệp vụ vận hành của hệ thống thông tin CCES.
 2. **LLM Information Extraction:** Trích xuất có cấu trúc nghĩa vụ pháp lý, chủ thể, hành động, tần suất, hồ sơ và điều kiện áp dụng từ VBPL.
@@ -46,32 +46,37 @@ CCES kế thừa phương pháp nền tảng của **VieCCE**, tích hợp chu�
 
 | Nhóm | Công nghệ | Trạng thái hiện tại trong repository |
 |---|---|---|
-| **Ontology & KG** | Python (`3.12.7`), RDFLib (`7.6.0`), Owlready2 (`0.47`), OWL/RDF, SWRL, Pellet (`2.3.1`, OpenJDK `11.0.25`) | **Đã sử dụng & kiểm chứng** trong Task 08 (`ontology/cces_tbox_v1/`) |
-| **Truy vấn & Tích hợp LLM** | SPARQL, External LLM API (`openai` SDK) | **Kế thừa nền tảng** trong `src/core/` (chưa tích hợp vào Web App CCES) |
-| **Backend & Database** | Django, SQLite | **Dự kiến triển khai** ở các Task tiếp theo (chưa hoàn thành) |
-| **Frontend & Trực quan hóa** | HTML/CSS/JavaScript, Bootstrap, Chart.js, Cytoscape.js | **Dự kiến triển khai** ở các Task tiếp theo (chưa hoàn thành) |
+| **Ontology & KG** | Python (`3.12.7`), RDFLib (`7.6.0`), Owlready2 (`0.47`), OWL/RDF, SWRL, Pellet (`2.3.1`, OpenJDK `11.0.25`) | **Đã triển khai & kiểm chứng** (`ontology/cces_tbox_v1/`, `src/knowledge_graph/`, `src/reasoning/`) |
+| **Truy vấn & Tích hợp LLM** | SPARQL, Google Gemini REST API (`v1beta`, `urllib`) | **Đã triển khai & kiểm chứng** (`src/extraction/`, `src/reporting/`, hỗ trợ `LIVE_EXTRACTION` và `CACHE_ONLY`) |
+| **Backend & Database** | Django (`5.2.20` LTS), SQLite | **Đã triển khai & kiểm chứng** (`cces_backend/`, `cces_app/`, 8 bảng ERD / 7 FK, RBAC/CSRF) |
+| **Frontend & Trực quan hóa** | HTML/CSS/JavaScript, Bootstrap (`5.3.3`), Bootstrap Icons (`1.11.3`), Chart.js (`4.4.4`), Cytoscape.js (`3.30.2`), font `Be Vietnam Pro` (WOFF2 + OFL 1.1) | **Đã triển khai & nghiệm thu** (`c91a974`; nhận diện HUST/FaMI, đóng gói 100% cục bộ tại `cces_app/static/cces/`, hỗ trợ demo offline) |
 
 ---
 
-## 5. Tiến độ thực hiện
+## 5. Các module chính đã triển khai
 
-- **Phase 1 (Thiết kế hệ thống):** Hoàn thành thiết kế (BPM 3 biểu đồ, Use Case UC01–UC09, System Architecture, Sequence Diagrams SD01–SD06, ERD 8 bảng / 7 khóa ngoại).
-- **Task 08 (Ontology Engineering & Reasoner Validation):** **ĐÃ NGHIỆM THU MVP** (`cces_tbox.owl` v1.0.0, namespace `https://example.org/cces/ontology#`, 49 Classes, 16 Object Properties, 46 Data Properties, 3 luật SWRL `C01`–`C03`, 14/14 Structural + 14/14 Actual Pellet Tests PASS).
-- **Task 09 (LLM Information Extraction):** **ĐÃ NGHIỆM THU MVP** (tích hợp Google Gemini REST `v1beta` độc lập nhà cung cấp, 29/29 offline tests PASS, Actual Pilot 8/10 điều khoản thành công).
-- **Task 10 (Knowledge Graph Construction):** **ĐÃ NGHIỆM THU MVP** (3 Draft/Asserted KG snapshots cô lập theo phiên bản, 22/22 tests PASS).
-- **Task 11 (SWRL Reasoning Integration):** **ĐÃ NGHIỆM THU MVP** (Actual Pellet 2.3.1 `3/3 CONSISTENT`, `5 AdministrativeCost`, `2 InvestmentCost`, `0 FeeCost`, `1 UNRESOLVED`, 20/20 tests PASS).
-- **Task 12 (Compliance Cost Engine & Parameter Binding):** **ĐÃ NGHIỆM THU MVP** (`c3657e2`; SCM Eq. 7–10, Parameter Binding, audit fixes P01–P09, 14/14 tests PASS).
-- **Task 13 (KG Query, Traceability & Reporting):** **ĐÃ NGHIỆM THU MVP** (`ccc3988`; SPARQL Query Service, Traceability, Cytoscape.js Graph JSON, Dashboard Contract, JSON/CSV Export, 6/6 tests PASS).
-- **Task 14 (Django Backend, Database & API Integration):** **ĐÃ NGHIỆM THU MVP** (`53b1d79`; Django 5.2.20 LTS + SQLite 8 bảng ERD / 7 FK, Private Artifact Storage, Server-side ExtractionService + Cache, Mandatory Actual Pellet 2.3.1, Structured Analyst Review, RBAC/CSRF).
-- **Phase 3 — Tasks 15–17 (UI/UX Design, Frontend Web Workspace, Cost Dashboard & KG Explorer):** **ĐÃ NGHIỆM THU MVP** (`ba11c64`; 10 màn hình Django Templates + CSS Design System + Bootstrap 5 + Chart.js + Cytoscape.js).
-- **Task 18 (System Integration & Final Web Workflow):** **ĐÃ NGHIỆM THU MVP** (`9d76f13`; P01–P05 parameter contract/provenance, structured Knowledge Review, XSS fixes, Dashboard semantic integrity).
-- **Task 19 (System Testing & Demo Readiness + Final Business Logic Patch):** Hoàn thành ma trận nghiệm thu **UC01–UC09** (`10/10` PASS), **24-step Full Browser E2E** cô lập (Actual Pellet 2.3.1 + Offline Network Block), đóng gói **Local Vendor Assets** (Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Chart.js 4.4.4, Cytoscape.js 3.30.2), và bản vá đồng bộ nghiệp vụ cuối (**P01–P05**: thực thi quyết định `review_decisions.json` trong Cost Engine trước khi tạo `CostEstimate`, kiểm chứng toàn vẹn dữ liệu tham chiếu SQLite vs Workbook chính thức `4` bản ghi / `3` phiên bản / `159` điều khoản, mở rộng kiểm thử Parameter Revision & ma trận `2×2` Production/Technical Preview). Kết quả: `12/12` Django tests PASS + `20/20` Task 12–13 regression tests PASS (`103/103` toàn bộ bộ test tự động PASS). Đang dừng tại **Final Business Logic Acceptance (Task 18–19)**.
-- **Task 20–21 (Experimental Evaluation & Final Thesis Report):** Chưa hoàn thành.
+Hệ thống CCES được tổ chức thành 7 khối chức năng hoàn chỉnh theo kiến trúc Modular Monolith:
 
-### Chuẩn hóa 3 sơ đồ quy trình chính thức (v2) & Kiến trúc Shared Knowledge Graph
-- **Figure 1 (`CCES_Figure_1_Business_Process_Model_v2.drawio`):** Mô hình quy trình nghiệp vụ mức tổng quan gồm hai tác nhân **Analyst** và **Administrator**.
-- **Figure 2 (`CCES_Figure_2_System_Operational_Process_Model_v2.drawio`):** Mô hình quy trình vận hành hệ thống phân tách rõ tương tác giữa **User/Analyst**, **Frontend** và **Backend**.
-- **Figure 3 (`CCES_Figure_3_Compliance_Cost_Estimation_Framework_v2.drawio`):** Khung phương pháp ước tính chi phí tuân thủ gồm **8 Stage kế thừa VieCCE** kết hợp các bước rà soát tri thức (`Knowledge Review`) và chuẩn bị tham số (`Parameter Preparation`) của CCES.
+- **Mô hình hóa hệ thống & Thiết kế dữ liệu:** Bộ 3 sơ đồ quy trình chính thức (Business Process Model, System Operational Process Model, Compliance Cost Estimation Framework 8 giai đoạn), Use Case (UC01–UC09), Sequence Diagrams (SD01–SD06) và ERD/Class Diagram 8 bảng thực thể / 7 khóa ngoại (`on_delete=PROTECT`).
+- **Ontology & Kiểm chứng suy luận (`ontology/cces_tbox_v1/`):** Lược đồ sản xuất `cces_tbox.owl` v1.0.0 (`https://example.org/cces/ontology#`, 49 lớp, 16 thuộc tính đối tượng, 46 thuộc tính dữ liệu, 3 luật SWRL `C01`–`C03`, tiên đề rời nhau 5 lớp chi phí), đạt `14/14` kiểm tra cấu trúc và `14/14` kiểm thử Actual Pellet 2.3.1.
+- **Trích xuất thông tin pháp luật (`src/extraction/`):** Dataset Loader kiểm chứng SHA-256, schema đầu ra kiểm soát từ vựng, bộ nhớ đệm theo nhà cung cấp và kết nối Google Gemini REST API (`v1beta`) độc lập nhà cung cấp (`CACHE_ONLY` / `LIVE_EXTRACTION`).
+- **Xây dựng Đồ thị Tri thức & Suy luận Pellet (`src/knowledge_graph/`, `src/reasoning/`):** Dựng bản chụp ABox cô lập theo từng phiên bản pháp luật (`V1_ND135`, `V2_ND58_PRE`, `V3_ND58_POST243`) và suy luận bắt buộc bằng Actual Pellet 2.3.1.
+- **Định lượng chi phí & Liên kết tham số (`src/cost_engine/`):** Áp dụng công thức Standard Cost Model (SCM), bảo toàn tham số thiếu (`Unknown`/`NULL`), snapshot tham số bất biến, cổng kiểm soát `CONFIRMED` trước khi chạy `PRODUCTION` và thực thi quyết định rà soát `review_decisions.json`.
+- **Truy vấn SPARQL, Truy xuất nguồn gốc & Báo cáo (`src/reporting/`):** Truy vấn chuỗi nguồn gốc ngược về nguyên văn điều khoản, xuất JSON/CSV an toàn chống CSV injection và chuẩn bị dữ liệu đồ thị Cytoscape.js.
+- **Ứng dụng Web Django & Giao diện HUST (`cces_backend/`, `cces_app/`):** 10 màn hình ứng dụng Web theo nhận diện Đại học Bách khoa Hà Nội – Khoa Toán – Tin (`#C8102E`, 2 logo gốc HUST/FaMI, font `Be Vietnam Pro` WOFF2 ngoại tuyến), RBAC/CSRF, cùng **KG Explorer** hỗ trợ bố cục Force, panel chi tiết thu gọn mặc định và đồ thị con truy vết phân tầng ngang (`14/50` thực thể, `17/70` quan hệ khớp 100% RDF thực tế).
+- **Báo cáo Đồ án 1:** Hoàn thiện bản báo cáo học thuật 61 trang (biên dịch XeLaTeX kèm 5 hình minh họa giao diện HUST độ phân giải cao; không công khai tệp PDF báo cáo trên GitHub khi chưa có xác nhận).
+
+### Tổng hợp trạng thái kiểm thử (Minh bạch theo môi trường)
+- **Kiểm thử phần mềm tự động cục bộ:** **103/103 PASS** (`29` Extraction + `22` KG + `20` SWRL/Pellet + `14` Cost Engine + `6` Reporting + `12` Django/API kèm Actual Pellet 2.3.1), tách biệt với **14/14** kiểm tra cấu trúc và **14/14** kiểm thử Pellet Ontology.
+- **Kiểm thử E2E trình duyệt cô lập (`tests/e2e_full_browser_creation.py`):** **24/24 bước PASS** trên giao diện HUST mới nhất (DB cô lập, bộ nhớ đệm tương thích, Actual Pellet 2.3.1, chặn mạng ngoài, `0` lỗi console/exception).
+- **Kiểm thử E2E trên DB phát triển cục bộ (`tests/e2e_browser_workflow.py`):** Không tuyên bố PASS toàn bộ trên `db.sqlite3` cục bộ hiện tại do revision mới nhất trong DB đó (`rev_28951a9bc281`) là bản thử nghiệm cũ có 0 nghĩa vụ nên bộ chọn mặc định trên `/review/` không có ô `.edit-subj-std`.
+- **CI / Bản clone mới:** Repository chưa cấu hình GitHub Actions CI; các ca kiểm thử phụ thuộc vào workbook cục bộ (`data/input/Legal_Compliance_Dataset_v2.xlsx`) và pilot snapshots tại `tmp/` cần dữ liệu cục bộ tương ứng để tái lập đầy đủ.
+- **Giới hạn nghiên cứu còn tồn tại:** Chưa có thẩm định độc lập bộ nhãn 159 đơn vị bởi chuyên gia pháp lý và chưa thực hiện đánh giá định lượng toàn tập (Accuracy, Precision, Recall, F1-score, Macro-F1).
+
+### Chuẩn hóa 3 sơ đồ quy trình chính thức & Kiến trúc Shared Knowledge Graph
+- **Figure 1 (`CCES_Figure_1_Business_Process_Model`):** Mô hình quy trình nghiệp vụ mức tổng quan gồm hai tác nhân **Analyst** và **Administrator**.
+- **Figure 2 (`CCES_Figure_2_System_Operational_Process_Model`):** Mô hình quy trình vận hành hệ thống phân tách rõ tương tác giữa **User/Analyst**, **Frontend** và **Backend**.
+- **Figure 3 (`CCES_Figure_3_Compliance_Cost_Estimation_Framework`):** Khung phương pháp ước tính chi phí tuân thủ gồm **8 giai đoạn (Stages 1–8)** kết hợp hai điểm kiểm soát của chuyên viên là rà soát tri thức (`Knowledge Review`) và chuẩn bị tham số (`Parameter Preparation`).
 - **Lưu trữ Shared Knowledge Graph:** Về mặt logic, CCES vận hành trên một kho tri thức dùng chung (*Shared Knowledge Graph*). Về mặt triển khai vật lý, hệ thống lưu các **OWL snapshots bất biến** theo từng `KnowledgeRevision` và `CalculationRun` (không dùng một file OWL mutable ghi đè trực tiếp) nhằm bảo toàn provenance, immutability và historical traceability. Việc chuẩn hóa bộ Figure không làm thay đổi phương pháp nghiên cứu, kiến trúc hay phạm vi CCES.
 
 ---
@@ -89,28 +94,29 @@ CCES/
 ├── cces_app/                                   # [CCES_ACTIVE] 8 bảng ERD, Admin, Artifact Storage, Services, REST API, Tests
 ├── .env.example                                # Mẫu biến môi trường (không chứa khóa thật)
 ├── requirements-cces.txt                       # [CCES_ACTIVE] Phụ thuộc runtime tối thiểu đã kiểm chứng cho CCES MVP
-├── requirements.txt                            # [INHERITED_SOURCE] Phụ thuộc gốc VieCCE (chỉ dùng tham chiếu baselines cũ)
+├── requirements.txt                            # [LEGACY_REFERENCE] Phụ thuộc gốc VieCCE (chỉ dùng tham chiếu baselines cũ; CCES không dùng)
 ├── data/
 │   └── input/                                  # [CCES_ACTIVE] Khu vực đặt dataset CCES chính thức (Legal_Compliance_Dataset_v2.xlsx — giữ cục bộ, không commit)
-├── ontology/                                   # [CCES_ACTIVE] Sản phẩm Task 08
+├── ontology/                                   # [CCES_ACTIVE] Lược đồ Ontology & kiểm chứng Pellet
 │   ├── cces_tbox_v1/                           # Ontology sản xuất v1.0.0, script build/test & bằng chứng Pellet
-│   └── task08_experimental/                    # Bản thử nghiệm v0.3 được bảo toàn đối chiếu
+│   └── experimental_v03/                       # Bản thử nghiệm v0.3 được bảo toàn đối chiếu
 ├── docs/
-│   ├── PHASE2_HANDOFF.md                       # [CCES_ACTIVE] Tài liệu chuyển giao tiến độ Phase 2 mới nhất
-│   ├── audit/                                  # [CCES_ACTIVE] Báo cáo audit nguồn VieCCE & Reuse Mapping
-│   └── DEPLOYMENT.md                           # [CCES_ACTIVE] Hướng dẫn môi trường cục bộ hiện hành
+│   ├── SYSTEM_HANDOFF.md                       # [CCES_ACTIVE] Tài liệu tổng hợp kiến trúc & chuyển giao kỹ thuật
+│   ├── REPRODUCIBILITY.md                      # [CCES_ACTIVE] Bảng kiểm SHA-256 và hướng dẫn tái lập thực nghiệm
+│   ├── audit/                                  # [CCES_ACTIVE] Báo cáo kiểm toán nguồn VieCCE, Ontology & Reuse Mapping
+│   └── DEPLOYMENT.md                           # [CCES_ACTIVE] Hướng dẫn triển khai & vận hành cục bộ
 ├── src/
-│   ├── extraction/                             # [CCES_ACTIVE] Task 09 — Dataset Loader, Prompt, Schema, Gemini Client, Validator
-│   ├── knowledge_graph/                        # [CCES_ACTIVE] Task 10 — Normalized Contract & Draft/Asserted KG Builder
-│   ├── reasoning/                              # [CCES_ACTIVE] Task 11 — Actual Pellet SWRL Reasoning Service
-│   ├── cost_engine/                            # [CCES_ACTIVE] Task 12 — Parameter Loader/Binding, Validator & SCM Cost Engine
-│   ├── reporting/                              # [CCES_ACTIVE] Task 13 — SPARQL Queries, Traceability, Graph Explorer & JSON/CSV Export
-│   ├── core/                                   # [INHERITED_SOURCE] Mã nguồn nền tảng VieCCE (step2–step8)
-│   ├── utils/                                  # [INHERITED_SOURCE] Tiện ích VieCCE gốc
-│   └── baselines/                              # [INHERITED_SOURCE] Các script đánh giá đối chứng của VieCCE cũ
-├── tests/                                      # [CCES_ACTIVE] Bộ kiểm thử Task 09–13 (test_task09..13_*.py)
-├── run_all.py, run_all.bat, run_all.sh         # [INHERITED_SOURCE] Script điều phối CLI VieCCE cũ
-├── demo_chay_query.py, demo_sparql.py          # [INHERITED_SOURCE] Demo SPARQL console VieCCE cũ
+│   ├── extraction/                             # [CCES_ACTIVE] Dataset Loader, Prompt, Schema, Gemini Client, Validator
+│   ├── knowledge_graph/                        # [CCES_ACTIVE] Normalized Contract & Draft/Asserted KG Builder
+│   ├── reasoning/                              # [CCES_ACTIVE] Actual Pellet SWRL Reasoning Service
+│   ├── cost_engine/                            # [CCES_ACTIVE] Parameter Loader/Binding, Validator & SCM Cost Engine
+│   ├── reporting/                              # [CCES_ACTIVE] SPARQL Queries, Traceability, Graph Explorer & JSON/CSV Export
+│   ├── core/                                   # [LEGACY_REFERENCE] Mã nguồn gốc VieCCE (step2–step8; lưu trữ đối chứng, 0 import từ CCES)
+│   ├── utils/                                  # [LEGACY_REFERENCE] Tiện ích VieCCE gốc (lưu trữ đối chứng, 0 import từ CCES)
+│   └── baselines/                              # [LEGACY_REFERENCE] Script đánh giá đối chứng của VieCCE cũ (0 import từ CCES)
+├── tests/                                      # [CCES_ACTIVE] Bộ kiểm thử đơn vị/tích hợp (test_*.py) & E2E trình duyệt (103 + 24 bước)
+├── run_all.py, run_all.bat, run_all.sh         # [LEGACY_REFERENCE] Script điều phối CLI VieCCE cũ (không dùng để chạy CCES)
+├── demo_chay_query.py, demo_sparql.py          # [LEGACY_REFERENCE] Demo SPARQL console VieCCE cũ (không dùng trong CCES)
 └── legacy/
     └── viecce_reference/                       # [LEGACY_REFERENCE] Dữ liệu, KG, báo cáo & tài liệu VieCCE cũ (không phải kết quả CCES)
         ├── README.md
@@ -123,7 +129,7 @@ CCES/
 
 ## 7. Cài đặt và kiểm thử (Đã kiểm chứng)
 
-Cài đặt phụ thuộc tối thiểu của CCES MVP trong môi trường ảo Python 3.12 (`pip install -r requirements-cces.txt`). Cần OpenJDK 11 (`java` trên `PATH`) để chạy Pellet Reasoner (`Task 08`, `Task 11`, `prepare`/`review` trên Web). Toàn bộ thư viện Frontend (Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Chart.js 4.4.4, Cytoscape.js 3.30.2) đã được lưu cục bộ tại `cces_app/static/cces/vendor/` (kèm `LICENSES.txt`), cho phép mở lại báo cáo pilot và KG Explorer **hoàn toàn offline** (riêng chế độ `LIVE_EXTRACTION` vẫn cần kết nối Internet và `GEMINI_API_KEY` trong `.env`).
+Cài đặt phụ thuộc tối thiểu của CCES MVP trong môi trường ảo Python 3.12 (`pip install -r requirements-cces.txt`). Cần OpenJDK (`java` trên `PATH`) để chạy Pellet Reasoner 2.3.1 (`Task 08`, `Task 11`, `prepare`/`review` trên Web). Toàn bộ thư viện Frontend (Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Chart.js 4.4.4, Cytoscape.js 3.30.2, font `Be Vietnam Pro` WOFF2 và logo gốc HUST/FaMI) đã được lưu cục bộ tại `cces_app/static/cces/` (kèm `LICENSES.txt`), cho phép mở lại báo cáo pilot và KG Explorer **hoàn toàn offline** (riêng chế độ `LIVE_EXTRACTION` vẫn cần kết nối Internet và `GEMINI_API_KEY` trong `.env`). Xem hướng dẫn chi tiết tại [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) và [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
 
 ```bash
 python manage.py check
@@ -133,7 +139,7 @@ python manage.py import_cces_dataset         # Yêu cầu workbook cục bộ t�
 python manage.py import_pilot_artifacts      # Yêu cầu các snapshot pilot cục bộ tại tmp/
 python manage.py createsuperuser             # Tạo tài khoản Quản trị / Chuyên viên
 python manage.py test cces_app --verbosity=2
-python -m unittest tests/test_task09_extraction.py tests/test_task10_kg_construction.py tests/test_task11_reasoning.py tests/test_task12_cost_engine.py tests/test_task13_reporting.py
+python -m unittest discover -s tests -p "test_*.py" -v
 python tests/e2e_full_browser_creation.py    # 24-step Full Browser E2E cô lập + Offline Demo check
 python manage.py runserver 127.0.0.1:8000
 ```
@@ -146,10 +152,11 @@ python manage.py runserver 127.0.0.1:8000
 
 ## 8. Acknowledgements & Third-Party Attribution
 
-- **Nguồn kế thừa:** Dự án **CCES** được phát triển bởi **Phạm Thùy An** trong khuôn khổ học phần **Đồ án 1** (Đại học Bách khoa Hà Nội), kế thừa phương pháp nghiên cứu và một phần mã nguồn nền tảng từ hệ thống **VieCCE**.
-- **Repository nguồn:** https://github.com/CygnuS2610/Doan_1
-- **Commit nền tảng được kế thừa:** `a4849ac476a8fb05737529daacae94b085c606b2` (nhánh `main`)
-- **Giấy phép:** Tệp [LICENSE](LICENSE) (MIT License) bảo toàn nguyên văn thông báo bản quyền kế thừa của VieCCE (kèm placeholder `[Tên của bạn]` chưa hoàn thiện từ repo nguồn) và bổ sung dòng thông báo bản quyền riêng cho phần đóng góp/sửa đổi của CCES (`Copyright (c) 2026 Phạm Thùy An — CCES-specific contributions and modifications.`).
-- **Phân định đóng góp:**
-  - *Kế thừa từ VieCCE:* Phương pháp nền tảng (LLM Extraction → OWL/SWRL → SCM → Traceability), mã nguồn khởi điểm trong `src/`, và 49 lớp lõi cùng 16 luật SWRL lưu trữ trong `inherited_schema_rules_archive.owl`. Toàn bộ dữ liệu, kết quả và tài liệu trong `legacy/viecce_reference/` thuộc nghiên cứu VieCCE cũ, không phải kết quả thực nghiệm của CCES.
-  - *Phát triển mới của CCES:* Thiết kế hệ thống Phase 1 (BPM, Use Case, Architecture, SD01–SD06, ERD), kiểm toán & lập bản đồ tái sử dụng (`docs/audit/`), Ontology TBox sản xuất `v1.0.0` (`https://example.org/cces/ontology#`) với 29 thuộc tính mở rộng, bộ luật thử nghiệm `C01`–`C03` tách căn cứ chi phí, cùng quy trình kiểm thử Pellet thực tế (`ontology/cces_tbox_v1/`).
+- **Nguồn khởi tạo repository:** Dự án **CCES** được phát triển bởi **Phạm Thùy An** trong khuôn khổ học phần **Đồ án 1** (Đại học Bách khoa Hà Nội). Repository được khởi tạo từ bản sao đối chứng của dự án **VieCCE** tại commit khởi điểm `9a37478` và giữ nguyên lịch sử Git để bảo đảm minh bạch nguồn gốc học thuật.
+- **Repository nguồn tham chiếu:** https://github.com/CygnuS2610/Doan_1
+- **Commit tham chiếu:** `a4849ac476a8fb05737529daacae94b085c606b2` (nhánh `main`)
+- **Giấy phép:** Tệp [LICENSE](LICENSE) (MIT License) bảo toàn nguyên văn thông báo bản quyền gốc từ repository nguồn (hiện còn placeholder `[Tên của bạn]` chờ xác nhận tác giả nguồn) và bổ sung dòng thông báo bản quyền riêng cho phần đóng góp/sửa đổi của CCES (`Copyright (c) 2026 Phạm Thùy An — CCES-specific contributions and modifications.`).
+- **Phân định phạm vi sử dụng dựa trên kiểm toán mã nguồn (53 tệp Python đang hoạt động):**
+  - *Lưu trữ tham khảo/đối chứng (không tham gia vận hành CCES, 0 lệnh `import` từ ứng dụng CCES):* `src/core/`, `src/utils/`, `src/baselines/`, `run_all.*`, `demo_chay_query.py`, `demo_sparql.py`, `requirements.txt`, `legacy/viecce_reference/` và `ontology/cces_tbox_v1/generated/inherited_schema_rules_archive.owl`. Toàn bộ dữ liệu và kết quả trong `legacy/viecce_reference/` thuộc nghiên cứu VieCCE cũ, không phải kết quả thực nghiệm của CCES.
+  - *Tham chiếu, tái sử dụng có chọn lọc hoặc điều chỉnh:* Lược đồ cơ sở 49 lớp, thuộc tính ban đầu và tiên đề rời nhau 5 lớp chi phí được trích xuất ở thời điểm xây dựng TBox từ `step6_calculated_kg.owl` rồi chuyển sang không gian tên `https://example.org/cces/ontology#`; một số kỹ thuật xử lý được điều chỉnh lại trong mã nguồn viết mới của CCES (hàm `safe_name()` trong `src/knowledge_graph/builder.py`, kỹ thuật gọi Pellet/classpath Windows trong `src/reasoning/service.py`, mẫu truy vấn SPARQL trong `src/reporting/sparql_queries.py`, ý tưởng từ vựng kiểm soát trong `src/extraction/prompt.py`, khung công thức SCM trong `src/cost_engine/engine.py`); và một số tham số thời gian tham chiếu (`Param_FilingAction`, `Param_RegistrationAction`) trong trang tính `Cost_Parameters`.
+  - *Thiết kế và phát triển mới trong CCES:* Bộ sơ đồ BPMN 2.0.2, Use Case, Class Diagram (8 lớp / 7 quan hệ); bộ dữ liệu 4 trang tính đa phiên bản (`159` đơn vị, 3 trạng thái `V1/V2/V3`); 29 thuộc tính Ontology mở rộng và 3 luật SWRL mới (`C01`–`C03`) kèm 28 ca kiểm thử Ontology/Pellet; toàn bộ pipeline mới trong `src/extraction/`, `src/knowledge_graph/`, `src/reasoning/`, `src/cost_engine/`, `src/reporting/`; ứng dụng web Django 5.2 + SQLite (`cces_backend/`, `cces_app/`, 10 màn hình, RBAC/CSRF, lưu trữ bản chụp bất biến, tài nguyên cục bộ offline); và 103 ca kiểm thử tự động cùng 24 bước E2E trình duyệt.

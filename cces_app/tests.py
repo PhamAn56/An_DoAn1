@@ -39,7 +39,7 @@ from cces_app.storage import ArtifactSecurityError, ArtifactStorage, sha256_file
 from cces_app.views import ensure_cces_groups
 from src.cost_engine import BASIS_PER_EVENT_PER_ENTITY, MODE_PRODUCTION
 from src.extraction.client import LLMCompletionResult
-from tests.test_task12_cost_engine import _build_synthetic_confirmed_kg
+from tests.test_cost_engine import _build_synthetic_confirmed_kg
 
 User = get_user_model()
 
